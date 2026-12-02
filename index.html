@@ -6,32 +6,50 @@
   <title>MasterView</title>
   <style>
     :root {
-      --bg: #eef2f6;
+      --bg: #e9eff6;
       --surface: #ffffff;
       --surface-subtle: #f8fafc;
       --surface-hover: #f1f5f9;
       --ink: #0f172a;
       --ink-muted: #64748b;
-      --header-bg: #0b172a;
-      --header-border: #1e293b;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-tint: #eff6ff;
-      --line: #dbe3ec;
-      --ok: #059669;
+      --navy-950: #071120;
+      --navy-900: #0d1d35;
+      --navy-800: #162b4d;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --line: #d6e0ec;
+      --ok: #047857;
       --ok-bg: #ecfdf5;
-      --info: #0284c7;
+      --info: #0369a1;
       --info-bg: #f0f9ff;
-      --warn: #d97706;
+      --warn: #b45309;
       --warn-bg: #fffbeb;
-      --err: #dc2626;
+      --err: #b91c1c;
       --err-bg: #fef2f2;
-      --col1-w: 72px;
+      --col1-w: 76px;
+      --radius-xl: 14px;
+      --radius-lg: 10px;
+      --radius-md: 7px;
+      --shadow-card: 0 2px 8px rgba(7, 17, 32, 0.05), 0 1px 2px rgba(7, 17, 32, 0.04);
+      --shadow-header: 0 8px 24px rgba(7, 17, 32, 0.11);
     }
 
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-size: clamp(12px, 0.9vw, 13px); }
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    }
 
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: clamp(12px, 0.9vw, 13px);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Fixed Top Bar + Filter + KPI Strip */
     .fixed-header {
       position: fixed;
       top: 0;
@@ -40,35 +58,73 @@
       z-index: 50;
       background: var(--bg);
       border-bottom: 1px solid var(--line);
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      box-shadow: var(--shadow-header);
     }
 
     .topbar {
-      background: linear-gradient(90deg, #0b172a 0%, #13233c 100%);
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 60%, var(--navy-800) 100%);
       color: #ffffff;
-      border-bottom: 1px solid var(--header-border);
-      padding: 9px clamp(14px, 1.8vw, 22px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 10px clamp(14px, 1.8vw, 24px);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
-    .brand-group { display: flex; align-items: center; gap: clamp(12px, 1.6vw, 22px); flex-wrap: wrap; min-width: 0; }
-    .brand-title { font-size: clamp(14px, 1.2vw, 16px); font-weight: 700; letter-spacing: 0.01em; color: #f8fafc; white-space: nowrap; }
-    .brand-sub { font-size: 11px; color: #94a3b8; margin-top: 1px; white-space: nowrap; }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 1.8vw, 26px);
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: clamp(15px, 1.25vw, 17px);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
 
     .nav-pills {
       display: inline-flex;
-      background: #132238;
+      background: rgba(7, 17, 32, 0.65);
       padding: 3px;
-      border-radius: 8px;
-      border: 1px solid #1e293b;
-      gap: 3px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      gap: 4px;
+      flex-wrap: wrap;
     }
+
     .nav-pill {
-      height: clamp(28px, 2.4vw, 32px);
-      padding: 0 clamp(11px, 1.2vw, 16px);
+      height: clamp(29px, 2.4vw, 33px);
+      padding: 0 clamp(12px, 1.3vw, 16px);
       border-radius: 6px;
       border: none;
       background: transparent;
@@ -80,14 +136,30 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
-    .nav-pill.active { background: #ffffff; color: var(--header-bg); }
 
-    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .nav-pill:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .nav-pill.active {
+      background: #ffffff;
+      color: var(--navy-950);
+      box-shadow: 0 2px 6px rgba(7, 17, 32, 0.25);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .btn {
-      height: clamp(28px, 2.4vw, 32px);
-      padding: 0 clamp(10px, 1.1vw, 15px);
-      border-radius: 7px;
+      height: clamp(29px, 2.4vw, 33px);
+      padding: 0 clamp(12px, 1.2vw, 16px);
+      border-radius: var(--radius-md);
       border: 1px solid transparent;
       font-size: clamp(11.5px, 0.9vw, 12.5px);
       font-weight: 600;
@@ -96,90 +168,157 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      transition: all 0.15s ease;
     }
-    .btn-primary { background: var(--primary); color: #ffffff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-light { background: #ffffff; color: var(--ink); border-color: var(--line); }
-    .btn-light:hover { background: var(--surface-hover); }
+
+    .btn-primary {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #3b82f6;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-light {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .btn-light:hover {
+      background: var(--surface-hover);
+      border-color: #cbd5e1;
+    }
 
     .frozen-body {
-      padding: 9px clamp(12px, 1.5vw, 20px) 11px;
+      padding: 10px clamp(12px, 1.6vw, 22px) 12px;
       background: var(--bg);
     }
 
     .filter-strip {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 8px clamp(10px, 1.2vw, 15px);
+      border-radius: var(--radius-lg);
+      padding: 8px clamp(12px, 1.2vw, 16px);
       margin-bottom: 10px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+      box-shadow: var(--shadow-card);
     }
+
     .filter-label {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--ink-muted);
-      margin-right: 2px;
+      letter-spacing: 0.07em;
+      color: var(--navy-800);
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      padding: 4px 8px;
+      border-radius: 6px;
       white-space: nowrap;
     }
+
     .filter-strip input[type="search"],
     .filter-strip select {
-      height: clamp(28px, 2.3vw, 31px);
-      padding: 0 10px;
-      border-radius: 7px;
+      height: clamp(29px, 2.4vw, 32px);
+      padding: 0 11px;
+      border-radius: var(--radius-md);
       border: 1px solid var(--line);
       background: var(--surface-subtle);
       color: var(--ink);
       font-size: clamp(11.5px, 0.9vw, 12.5px);
       min-width: 0;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
-    .filter-strip input[type="search"] { flex: 1 1 180px; max-width: 260px; }
-    .filter-strip select { flex: 0 1 auto; min-width: 115px; }
+
+    .filter-strip input[type="search"] {
+      flex: 1 1 200px;
+      max-width: 290px;
+    }
+
+    .filter-strip select {
+      flex: 0 1 auto;
+      min-width: 125px;
+    }
+
     .filter-strip input[type="search"]:focus,
     .filter-strip select:focus {
       outline: none;
-      border-color: var(--primary);
+      border-color: var(--accent);
       background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
     }
 
+    /* KPI Row */
     .kpi-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(clamp(140px, 16vw, 195px), 1fr));
-      gap: clamp(8px, 1vw, 13px);
+      grid-template-columns: repeat(auto-fit, minmax(clamp(145px, 16vw, 200px), 1fr));
+      gap: clamp(9px, 1vw, 14px);
     }
+
     .kpi-box {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-left: 4px solid var(--primary);
-      border-radius: 10px;
-      padding: clamp(10px, 0.95vw, 13px) clamp(12px, 1.15vw, 15px);
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius-lg);
+      padding: clamp(10px, 1vw, 13px) clamp(12px, 1.2vw, 16px);
+      box-shadow: var(--shadow-card);
       min-width: 0;
     }
-    .kpi-box.ok { border-left-color: var(--ok); }
-    .kpi-box.info { border-left-color: var(--info); }
-    .kpi-box.slate { border-left-color: #334155; }
-    .kpi-title { font-size: clamp(10px, 0.8vw, 11px); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .kpi-num { font-size: clamp(18px, 1.7vw, 23px); font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; color: var(--ink); }
+
+    .kpi-box.slate { border-top-color: var(--navy-900); }
+    .kpi-box.ok { border-top-color: var(--ok); }
+    .kpi-box.info { border-top-color: var(--info); }
+
+    .kpi-title {
+      font-size: clamp(10px, 0.8vw, 11px);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-num {
+      font-size: clamp(19px, 1.75vw, 24px);
+      font-weight: 700;
+      margin-top: 5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
     .kpi-num.ok { color: var(--ok); }
     .kpi-num.info { color: var(--info); }
 
-    .page { width: 100%; max-width: 1440px; margin: 0 auto 28px; padding: 205px clamp(12px, 1.5vw, 20px) 0; overflow-x: clip; }
-    .page.wide { max-width: 100%; }
+    /* Main Content */
+    .page {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto 32px;
+      padding: 210px clamp(12px, 1.6vw, 22px) 0;
+      overflow-x: clip;
+    }
+
+    .page.wide {
+      max-width: 100%;
+    }
 
     .dash-grid {
       display: grid;
-      grid-template-columns: minmax(340px, 460px) minmax(0, 1fr);
+      grid-template-columns: minmax(350px, 470px) minmax(0, 1fr);
       gap: 16px;
       align-items: start;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
+
     @media (max-width: 1024px) {
       .dash-grid { grid-template-columns: 1fr; }
     }
@@ -187,60 +326,101 @@
     .panel {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 10px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
       overflow: hidden;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
       min-width: 0;
     }
+
     .panel-head {
-      padding: 11px 15px;
+      padding: 12px 16px;
       border-bottom: 1px solid var(--line);
-      background: var(--surface-subtle);
+      background: linear-gradient(180deg, #ffffff 0%, var(--surface-subtle) 100%);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    .panel-title { margin: 0; font-size: 13px; font-weight: 700; color: var(--ink); }
-    .panel-sub { font-size: 11px; color: var(--ink-muted); white-space: nowrap; }
 
-    .table-scroll { overflow: auto; max-height: 480px; }
-    .centre-table-wrap { overflow: auto; max-height: calc(100vh - var(--header-h, 210px) - 36px); min-height: 320px; }
+    .panel-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy-950);
+      letter-spacing: -0.005em;
+    }
 
-    table { width: 100%; border-collapse: collapse; font-size: clamp(11.5px, 0.9vw, 12.5px); }
+    .panel-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .table-scroll {
+      overflow: auto;
+      max-height: 500px;
+    }
+
+    .grid-table-wrap {
+      overflow: auto;
+      max-height: calc(100vh - var(--header-h, 215px) - 42px);
+      min-height: 320px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: clamp(11.5px, 0.9vw, 12.5px);
+    }
+
     th, td {
-      padding: 8px 11px;
+      padding: 9px 12px;
       border-bottom: 1px solid var(--line);
       text-align: left;
       vertical-align: middle;
       word-break: normal;
       overflow-wrap: break-word;
     }
+
     th {
-      background: var(--surface-subtle);
-      color: #475569;
+      background: var(--navy-950);
+      color: #e2e8f0;
       font-size: 10.5px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       position: sticky;
       top: 0;
       z-index: 2;
       white-space: nowrap;
     }
 
-    .full-grid-table { table-layout: auto; width: 100%; }
-    .full-grid-table th, .full-grid-table td { padding: 8px 11px; font-size: clamp(11.5px, 0.88vw, 12.5px); }
+    .full-grid-table {
+      table-layout: auto;
+      width: 100%;
+    }
+
+    .full-grid-table th,
+    .full-grid-table td {
+      padding: 9px 12px;
+      font-size: clamp(11.5px, 0.88vw, 12.5px);
+    }
+
     .full-grid-table td.centre-col,
     td.wrap-col {
       white-space: normal;
-      min-width: 200px;
-      max-width: 520px;
+      min-width: 190px;
+      max-width: 480px;
     }
-    .full-grid-table td:not(.centre-col),
-    .full-grid-table th { white-space: nowrap; }
 
+    .full-grid-table td:not(.centre-col):not(.wrap-col),
+    .full-grid-table th {
+      white-space: nowrap;
+    }
+
+    /* Sticky First Two Columns on Centre-Wise Grid */
     .full-grid-table th.sticky-col-1,
     .full-grid-table td.sticky-col-1 {
       position: sticky;
@@ -249,63 +429,100 @@
       z-index: 3;
       box-shadow: 1px 0 0 var(--line);
     }
+
     .full-grid-table th.sticky-col-2,
     .full-grid-table td.sticky-col-2 {
       position: sticky;
-      left: var(--col1-w, 72px);
+      left: var(--col1-w, 76px);
       background: var(--surface);
       z-index: 3;
-      box-shadow: 2px 0 6px rgba(15, 23, 42, 0.06);
+      box-shadow: 3px 0 8px rgba(7, 17, 32, 0.06);
     }
+
     .full-grid-table th.sticky-col-1,
     .full-grid-table th.sticky-col-2 {
-      background: var(--surface-subtle);
+      background: var(--navy-950);
       z-index: 4;
     }
+
+    .full-grid-table tbody tr:nth-child(even) td {
+      background: #fbfdff;
+    }
+
+    .full-grid-table tbody tr:nth-child(even) td.sticky-col-1,
+    .full-grid-table tbody tr:nth-child(even) td.sticky-col-2 {
+      background: #fbfdff;
+    }
+
+    .full-grid-table tbody tr.row-click:hover td,
     .full-grid-table tbody tr.row-click:hover td.sticky-col-1,
     .full-grid-table tbody tr.row-click:hover td.sticky-col-2 {
       background: var(--surface-hover);
     }
+
+    .full-grid-table tbody tr.row-selected td,
     .full-grid-table tbody tr.row-selected td.sticky-col-1,
     .full-grid-table tbody tr.row-selected td.sticky-col-2 {
-      background: var(--primary-tint);
+      background: var(--accent-soft);
     }
 
-    tbody tr.row-click { cursor: pointer; }
-    tbody tr.row-click:hover { background: var(--surface-hover); }
-    tbody tr.row-selected { background: var(--primary-tint); }
-    .num { text-align: center; font-variant-numeric: tabular-nums; }
+    tbody tr.row-click {
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
 
-    .rate-wrap { display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
+    tbody tr.row-click:hover {
+      background: var(--surface-hover);
+    }
+
+    tbody tr.row-selected {
+      background: var(--accent-soft);
+    }
+
+    .num {
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rate-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
     .mini-bar {
       position: relative;
       display: inline-block;
-      width: clamp(40px, 4vw, 56px);
+      width: clamp(44px, 4.2vw, 60px);
       height: 7px;
       background: #e2e8f0;
-      border: 1px solid #cbd5e1;
       border-radius: 999px;
       overflow: hidden;
       flex-shrink: 0;
     }
+
     .mini-fill {
       display: block;
       height: 100%;
-      background: var(--primary);
+      background: var(--accent);
       border-radius: 999px;
       transition: width 0.2s ease;
     }
+
     .mini-fill.high { background: var(--ok); }
     .mini-fill.low { background: var(--warn); }
 
     .pill {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 600;
       white-space: nowrap;
     }
+
     .pill-ok { background: var(--ok-bg); color: var(--ok); }
     .pill-na { background: var(--info-bg); color: var(--info); }
     .pill-err { background: var(--err-bg); color: var(--err); }
@@ -320,13 +537,17 @@
   <div class="fixed-header" id="fixedHeader">
     <header class="topbar">
       <div class="brand-group">
-        <div>
-          <div class="brand-title">MasterView</div>
-          <div class="brand-sub" id="syncStatus">Initializing...</div>
+        <div class="brand-mark">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <div>
+            <div class="brand-title">MasterView</div>
+            <div class="brand-sub" id="syncStatus">Initializing...</div>
+          </div>
         </div>
         <nav class="nav-pills" aria-label="Dashboard Sections">
           <button class="nav-pill active" id="pillOverview" onclick="setView('overview')">Overview</button>
           <button class="nav-pill" id="pillCentres" onclick="setView('centres')">Centre-Wise</button>
+          <button class="nav-pill" id="pillRolls" onclick="setView('rolls')">Roll Number-Wise</button>
         </nav>
       </div>
       <div class="header-actions">
@@ -337,7 +558,7 @@
     <div class="frozen-body">
       <section class="filter-strip">
         <span class="filter-label">Filters</span>
-        <input id="searchBox" type="search" placeholder="Search code, RM, AM, city, centre..." oninput="renderAll()" />
+        <input id="searchBox" type="search" placeholder="Search roll no, code, RM, AM, city, name..." oninput="renderAll()" />
         <select id="rmFilter" onchange="onRmSelect()"><option value="">All RMs</option></select>
         <select id="amFilter" onchange="renderAll()"><option value="">All AMs</option></select>
         <select id="cityFilter" onchange="renderAll()"><option value="">All Cities</option></select>
@@ -370,6 +591,7 @@
   </div>
 
   <main class="page" id="pageWrap">
+    <!-- OVERVIEW TAB -->
     <div class="view-pane active" id="viewOverview">
       <section class="dash-grid">
         <div class="panel">
@@ -415,9 +637,14 @@
       </section>
     </div>
 
+    <!-- CENTRE-WISE TAB -->
     <div class="view-pane" id="viewCentres">
       <section class="panel">
-        <div class="centre-table-wrap">
+        <div class="panel-head">
+          <h2 class="panel-title">Centre-Wise Performance</h2>
+          <span class="panel-sub" id="centreCountMeta">0 centres • Click row for roll breakdown</span>
+        </div>
+        <div class="grid-table-wrap">
           <table class="full-grid-table" id="centreGridTable">
             <thead>
               <tr>
@@ -439,6 +666,35 @@
       </section>
     </div>
 
+    <!-- ROLL NUMBER-WISE TAB -->
+    <div class="view-pane" id="viewRolls">
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Roll Number-Wise Records</h2>
+          <span class="panel-sub" id="rollTabMeta">0 roll numbers</span>
+        </div>
+        <div class="grid-table-wrap">
+          <table class="full-grid-table">
+            <thead>
+              <tr>
+                <th>Roll No</th>
+                <th>Candidate Name</th>
+                <th>Code</th>
+                <th>RM</th>
+                <th>AM</th>
+                <th>City</th>
+                <th>Centre Name</th>
+                <th>Status</th>
+                <th>Reason / Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="rollWiseBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- CENTRE DRILLDOWN DRAWER -->
     <section class="panel drawer-panel" id="drawerPanel">
       <div class="panel-head">
         <h2 class="panel-title" id="drawerTitle">Centre Roll Breakdown</h2>
@@ -464,6 +720,7 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbw3bmYvz4IIcbg4pEFpNRypE9aasPCmaab7Q-2_yNqZ8iLH_0VyngLg7VYwdkNf-SYg/exec";
     let DATA = { rmMapping: [], nonAadhaar: [], transactions: [], rollReport: [], totalAllotted: null };
     let selectedCentreKey = null;
+    let currentView = "overview";
 
     const normCode = v => String(v ?? "").trim().replace(/^0+/, "") || "0";
     const fmtCode = v => String(v ?? "").trim().padStart(4, "0");
@@ -496,7 +753,7 @@
     function syncStickyCols() {
       const col1 = document.querySelector("#centreGridTable th.sticky-col-1");
       if (col1) {
-        const w = Math.ceil(col1.getBoundingClientRect().width) || 72;
+        const w = Math.ceil(col1.getBoundingClientRect().width) || 76;
         document.documentElement.style.setProperty("--col1-w", w + "px");
       }
     }
@@ -505,19 +762,22 @@
       const hdr = document.getElementById("fixedHeader");
       const page = document.getElementById("pageWrap");
       if (hdr && page) {
-        const h = Math.ceil(hdr.getBoundingClientRect().height) || 190;
+        const h = Math.ceil(hdr.getBoundingClientRect().height) || 195;
         document.documentElement.style.setProperty("--header-h", h + "px");
-        page.style.paddingTop = (h + 14) + "px";
+        page.style.paddingTop = (h + 16) + "px";
       }
       syncStickyCols();
     }
 
     function setView(viewName) {
+      currentView = viewName;
       document.getElementById("pillOverview").classList.toggle("active", viewName === "overview");
       document.getElementById("pillCentres").classList.toggle("active", viewName === "centres");
+      document.getElementById("pillRolls").classList.toggle("active", viewName === "rolls");
       document.getElementById("viewOverview").classList.toggle("active", viewName === "overview");
       document.getElementById("viewCentres").classList.toggle("active", viewName === "centres");
-      document.getElementById("pageWrap").classList.toggle("wide", viewName === "centres");
+      document.getElementById("viewRolls").classList.toggle("active", viewName === "rolls");
+      document.getElementById("pageWrap").classList.toggle("wide", viewName === "centres" || viewName === "rolls");
       syncHeaderOffset();
     }
 
@@ -754,6 +1014,7 @@
       ]);
       const centreRows = [];
       const rmStats = new Map();
+      const rollRows = [];
 
       let totalAllotted = 0, totalRolls = 0, adhaarDone = 0, nonAdhaarDone = 0;
 
@@ -776,8 +1037,52 @@
         let cAdh = 0, cNa = 0;
         rolls.forEach(r => {
           const txObj = txMap.get(r);
-          if (txObj && txObj.success) cAdh++;
-          else if (naMap.has(r)) cNa++;
+          const naName = naMap.get(r);
+          const candName = (txObj && txObj.name) || naName || "";
+          const reasonsText = txObj ? [...txObj.reasons].join(", ") : "";
+
+          if (txObj && txObj.success) {
+            cAdh++;
+            rollRows.push({
+              roll: r,
+              name: candName,
+              code: info.code,
+              rm: info.rm,
+              am: info.am,
+              city: info.city,
+              centreName: info.name,
+              statusType: "ok",
+              statusLabel: "Verified",
+              remarks: "Verified in Transactions"
+            });
+          } else if (naMap.has(r)) {
+            cNa++;
+            rollRows.push({
+              roll: r,
+              name: candName,
+              code: info.code,
+              rm: info.rm,
+              am: info.am,
+              city: info.city,
+              centreName: info.name,
+              statusType: "na",
+              statusLabel: "Non-Verified",
+              remarks: reasonsText || "Recorded in Non-Aadhaar"
+            });
+          } else {
+            rollRows.push({
+              roll: r,
+              name: candName,
+              code: info.code,
+              rm: info.rm,
+              am: info.am,
+              city: info.city,
+              centreName: info.name,
+              statusType: "err",
+              statusLabel: "Failed / Unmatched",
+              remarks: reasonsText || "No reason text"
+            });
+          }
         });
 
         const cTot = cAdh + cNa;
@@ -804,6 +1109,7 @@
       });
 
       centreRows.sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
+      rollRows.sort((a, b) => a.roll.localeCompare(b.roll, undefined, { numeric: true }) || a.code.localeCompare(b.code, undefined, { numeric: true }));
 
       const rmRows = [...rmStats.values()].map(r => {
         const denom = r.allotted > 0 ? r.allotted : r.rolls;
@@ -815,7 +1121,7 @@
         .sort((a, b) => b.count - a.count || a.reason.localeCompare(b.reason));
 
       return {
-        selRm, centreRows, rmRows, txReasons,
+        selRm, centreRows, rmRows, txReasons, rollRows,
         totalAllotted, totalRolls, adhaarDone, nonAdhaarDone,
         txByCentre, naByCentre, rmMap
       };
@@ -835,6 +1141,8 @@
 
       document.getElementById("rmCountMeta").textContent = st.rmRows.length + " RMs • Click to filter";
       document.getElementById("txReasonMeta").textContent = st.txReasons.length + " reasons";
+      document.getElementById("centreCountMeta").textContent = st.centreRows.length + " centres • Click row for roll breakdown";
+      document.getElementById("rollTabMeta").textContent = st.rollRows.length.toLocaleString() + " roll numbers";
 
       document.getElementById("rmSummaryBody").innerHTML = st.rmRows.map(r => {
         const active = st.selRm && st.selRm === r.rawRm ? "row-selected" : "";
@@ -879,6 +1187,23 @@
           </tr>
         `;
       }).join("") || `<tr><td colspan="10">No matching centres found.</td></tr>`;
+
+      document.getElementById("rollWiseBody").innerHTML = st.rollRows.map(item => {
+        const pillClass = item.statusType === "ok" ? "pill-ok" : (item.statusType === "na" ? "pill-na" : "pill-err");
+        return `
+          <tr>
+            <td><strong>${esc(item.roll)}</strong></td>
+            <td>${esc(item.name)}</td>
+            <td><strong>${esc(item.code)}</strong></td>
+            <td>${esc(item.rm)}</td>
+            <td>${esc(item.am)}</td>
+            <td>${esc(item.city)}</td>
+            <td class="centre-col">${esc(item.centreName)}</td>
+            <td><span class="pill ${pillClass}">${esc(item.statusLabel)}</span></td>
+            <td class="wrap-col">${esc(item.remarks)}</td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="9">No matching roll number records found.</td></tr>`;
 
       syncHeaderOffset();
     }
