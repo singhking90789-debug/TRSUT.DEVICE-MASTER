@@ -31,11 +31,13 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-size: 13px; }
 
-    /* Frozen Top Header & Filter Strip */
-    .sticky-top {
-      position: sticky;
+    /* Fixed Top Header & Filter Strip */
+    .fixed-header {
+      position: fixed;
       top: 0;
-      z-index: 40;
+      left: 0;
+      right: 0;
+      z-index: 50;
       background: var(--bg);
       box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
     }
@@ -136,7 +138,7 @@
     }
 
     /* Main Container */
-    .page { width: 100%; max-width: 1440px; margin: 16px auto 28px; padding: 0 18px; overflow-x: clip; }
+    .page { width: 100%; max-width: 1440px; margin: 0 auto 28px; padding: 118px 18px 0; overflow-x: clip; }
     .page.wide { max-width: 100%; }
 
     /* KPI Row */
@@ -266,7 +268,7 @@
   </style>
 </head>
 <body>
-  <div class="sticky-top">
+  <div class="fixed-header" id="fixedHeader">
     <header class="topbar">
       <div class="brand-group">
         <div>
@@ -506,6 +508,14 @@
       return "";
     };
 
+    function syncHeaderOffset() {
+      const hdr = document.getElementById("fixedHeader");
+      const page = document.getElementById("pageWrap");
+      if (hdr && page) {
+        page.style.paddingTop = (hdr.offsetHeight + 14) + "px";
+      }
+    }
+
     function setView(viewName) {
       currentView = viewName;
       document.getElementById("pillOverview").classList.toggle("active", viewName === "overview");
@@ -515,6 +525,7 @@
       document.getElementById("viewCentres").classList.toggle("active", viewName === "centres");
       document.getElementById("viewRmNonAdhaar").classList.toggle("active", viewName === "rmNonAdhaar");
       document.getElementById("pageWrap").classList.toggle("wide", viewName === "centres" || viewName === "rmNonAdhaar");
+      syncHeaderOffset();
     }
 
     async function loadPortalData() {
@@ -527,6 +538,8 @@
         document.getElementById("syncStatus").textContent = "Synced at " + new Date().toLocaleTimeString();
       } catch (err) {
         document.getElementById("syncStatus").textContent = "Sync error: " + err.message;
+      } finally {
+        syncHeaderOffset();
       }
     }
 
@@ -917,7 +930,11 @@
       document.getElementById("drawerPanel").classList.add("open");
     }
 
-    window.addEventListener("DOMContentLoaded", loadPortalData);
+    window.addEventListener("resize", syncHeaderOffset);
+    window.addEventListener("DOMContentLoaded", () => {
+      syncHeaderOffset();
+      loadPortalData();
+    });
   </script>
 </body>
 </html>
