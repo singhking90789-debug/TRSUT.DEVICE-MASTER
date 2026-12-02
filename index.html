@@ -6,7 +6,7 @@
   <title>MasterView</title>
   <style>
     :root {
-      --bg: #e9eff6;
+      --bg: #e7eef6;
       --surface: #ffffff;
       --surface-subtle: #f8fafc;
       --surface-hover: #f1f5f9;
@@ -15,10 +15,10 @@
       --navy-950: #071120;
       --navy-900: #0d1d35;
       --navy-800: #162b4d;
-      --accent: #1d4ed8;
-      --accent-hover: #1e40af;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
       --accent-soft: #eff6ff;
-      --line: #d6e0ec;
+      --line: #d5dfeb;
       --ok: #047857;
       --ok-bg: #ecfdf5;
       --info: #0369a1;
@@ -31,7 +31,7 @@
       --radius-xl: 14px;
       --radius-lg: 10px;
       --radius-md: 7px;
-      --shadow-card: 0 2px 8px rgba(7, 17, 32, 0.05), 0 1px 2px rgba(7, 17, 32, 0.04);
+      --shadow-card: 0 4px 14px rgba(7, 17, 32, 0.05), 0 1px 3px rgba(7, 17, 32, 0.04);
       --shadow-header: 0 8px 24px rgba(7, 17, 32, 0.11);
     }
 
@@ -171,13 +171,13 @@
     }
 
     .btn-primary {
-      background: #2563eb;
+      background: var(--accent);
       color: #ffffff;
       border-color: #3b82f6;
     }
 
     .btn-primary:hover {
-      background: #1d4ed8;
+      background: var(--accent-hover);
     }
 
     .btn-light {
@@ -250,7 +250,7 @@
       outline: none;
       border-color: var(--accent);
       background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
     .kpi-strip {
@@ -318,9 +318,9 @@
 
     .na-side-grid {
       display: grid;
-      grid-template-columns: minmax(360px, 500px) minmax(0, 1fr);
+      grid-template-columns: minmax(350px, 470px) minmax(0, 1fr);
       gap: 16px;
-      align-items: start;
+      align-items: stretch;
       margin-bottom: 18px;
     }
 
@@ -337,6 +337,8 @@
       overflow: hidden;
       margin-bottom: 18px;
       min-width: 0;
+      display: flex;
+      flex-direction: column;
     }
 
     .na-side-grid .panel {
@@ -346,13 +348,31 @@
     .panel-head {
       padding: 12px 16px;
       border-bottom: 1px solid var(--line);
-      background: linear-gradient(180deg, #ffffff 0%, var(--surface-subtle) 100%);
+      background: linear-gradient(180deg, #ffffff 0%, #f4f7fb 100%);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
+
+    .panel-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .panel-accent-bar {
+      width: 4px;
+      height: 15px;
+      border-radius: 999px;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .panel-accent-bar.err { background: var(--err); }
+    .panel-accent-bar.info { background: var(--info); }
 
     .panel-title {
       margin: 0;
@@ -362,21 +382,36 @@
       letter-spacing: -0.005em;
     }
 
-    .panel-sub {
+    .panel-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
       font-size: 11px;
-      color: var(--ink-muted);
+      font-weight: 600;
+      background: #eef3f9;
+      color: #334155;
+      border: 1px solid #dce5f0;
       white-space: nowrap;
+    }
+
+    .panel-badge.active-rm {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #bfdbfe;
     }
 
     .table-scroll {
       overflow: auto;
-      max-height: 460px;
+      max-height: 440px;
+      flex: 1 1 auto;
     }
 
     .grid-table-wrap {
       overflow: auto;
       max-height: calc(100vh - var(--header-h, 215px) - 42px);
       min-height: 320px;
+      flex: 1 1 auto;
     }
 
     table {
@@ -493,6 +528,30 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .code-chip {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      font-weight: 700;
+      font-size: 11px;
+      color: var(--navy-950);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .roll-chip {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      font-weight: 700;
+      font-size: 11px;
+      color: #1e3a8a;
+      font-variant-numeric: tabular-nums;
+    }
+
     .rate-wrap {
       display: inline-flex;
       align-items: center;
@@ -537,10 +596,15 @@
     .pill-err { background: var(--err-bg); color: var(--err); }
 
     .empty-side-note {
-      padding: 28px 18px;
+      padding: 36px 20px;
       text-align: center;
       color: var(--ink-muted);
       font-size: 12px;
+      background: linear-gradient(180deg, #ffffff 0%, #fafcff 100%);
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .view-pane { display: none; }
@@ -613,8 +677,11 @@
       <section class="dash-grid">
         <div class="panel">
           <div class="panel-head">
-            <h2 class="panel-title">RM Summary</h2>
-            <span class="panel-sub" id="rmCountMeta">Click row to filter</span>
+            <div class="panel-title-wrap">
+              <span class="panel-accent-bar"></span>
+              <h2 class="panel-title">RM Summary</h2>
+            </div>
+            <span class="panel-badge" id="rmCountMeta">Click row to filter</span>
           </div>
           <div class="table-scroll">
             <table>
@@ -634,8 +701,11 @@
 
         <div class="panel">
           <div class="panel-head">
-            <h2 class="panel-title">Failed Transaction Reasons</h2>
-            <span class="panel-sub" id="txReasonMeta">0 reasons</span>
+            <div class="panel-title-wrap">
+              <span class="panel-accent-bar err"></span>
+              <h2 class="panel-title">Failed Transaction Reasons</h2>
+            </div>
+            <span class="panel-badge" id="txReasonMeta">0 reasons</span>
           </div>
           <div class="table-scroll">
             <table>
@@ -657,8 +727,11 @@
       <section class="na-side-grid">
         <div class="panel">
           <div class="panel-head">
-            <h2 class="panel-title">Non-Aadhaar Unmatched by RM</h2>
-            <span class="panel-sub" id="naRmSummaryMeta">Click RM to view side details</span>
+            <div class="panel-title-wrap">
+              <span class="panel-accent-bar err"></span>
+              <h2 class="panel-title">Non-Aadhaar Unmatched by RM</h2>
+            </div>
+            <span class="panel-badge" id="naRmSummaryMeta">Click RM to view side details</span>
           </div>
           <div class="table-scroll">
             <table>
@@ -677,10 +750,13 @@
 
         <div class="panel" id="naSideDetailPanel">
           <div class="panel-head">
-            <h2 class="panel-title" id="naSideTitle">Unmatched Centres & Roll Numbers</h2>
-            <div style="display:flex;align-items:center;gap:8px">
-              <span class="panel-sub" id="naSideMeta">Select an RM on the left</span>
-              <button class="btn btn-light" id="naSideClearBtn" style="height:24px;padding:0 9px;display:none" onclick="clearSelectedNaRm()">Clear</button>
+            <div class="panel-title-wrap">
+              <span class="panel-accent-bar info"></span>
+              <h2 class="panel-title" id="naSideTitle">Unmatched Centres & Roll Numbers</h2>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="panel-badge" id="naSideMeta">Select an RM on the left</span>
+              <button class="btn btn-light" id="naSideClearBtn" style="height:25px;padding:0 10px;font-size:11px;display:none" onclick="clearSelectedNaRm()">Clear</button>
             </div>
           </div>
           <div class="table-scroll" id="naSideBodyWrap">
@@ -694,8 +770,11 @@
     <div class="view-pane" id="viewCentres">
       <section class="panel">
         <div class="panel-head">
-          <h2 class="panel-title">Centre-Wise Performance</h2>
-          <span class="panel-sub" id="centreCountMeta">0 centres • Click row for roll breakdown</span>
+          <div class="panel-title-wrap">
+            <span class="panel-accent-bar"></span>
+            <h2 class="panel-title">Centre-Wise Performance</h2>
+          </div>
+          <span class="panel-badge" id="centreCountMeta">0 centres • Click row for roll breakdown</span>
         </div>
         <div class="grid-table-wrap">
           <table class="full-grid-table" id="centreGridTable">
@@ -723,8 +802,11 @@
     <div class="view-pane" id="viewRolls">
       <section class="panel">
         <div class="panel-head">
-          <h2 class="panel-title">Roll Number-Wise Records</h2>
-          <span class="panel-sub" id="rollTabMeta">0 roll numbers</span>
+          <div class="panel-title-wrap">
+            <span class="panel-accent-bar info"></span>
+            <h2 class="panel-title">Roll Number-Wise Records</h2>
+          </div>
+          <span class="panel-badge" id="rollTabMeta">0 roll numbers</span>
         </div>
         <div class="grid-table-wrap">
           <table class="full-grid-table">
@@ -751,8 +833,11 @@
     <div class="view-pane" id="viewNaUnmatched">
       <section class="panel">
         <div class="panel-head">
-          <h2 class="panel-title">Non-Aadhaar Rolls Not Matched in Transactions</h2>
-          <span class="panel-sub" id="naUnmatchedMeta">0 unmatched rolls</span>
+          <div class="panel-title-wrap">
+            <span class="panel-accent-bar err"></span>
+            <h2 class="panel-title">Non-Aadhaar Rolls Not Matched in Transactions</h2>
+          </div>
+          <span class="panel-badge" id="naUnmatchedMeta">0 unmatched rolls</span>
         </div>
         <div class="grid-table-wrap">
           <table class="full-grid-table">
@@ -778,7 +863,10 @@
     <!-- CENTRE DRILLDOWN DRAWER -->
     <section class="panel drawer-panel" id="drawerPanel">
       <div class="panel-head">
-        <h2 class="panel-title" id="drawerTitle">Centre Roll Breakdown</h2>
+        <div class="panel-title-wrap">
+          <span class="panel-accent-bar info"></span>
+          <h2 class="panel-title" id="drawerTitle">Centre Roll Breakdown</h2>
+        </div>
         <button class="btn btn-light" style="height:26px;padding:0 10px" onclick="closeDrawer()">Close</button>
       </div>
       <div class="table-scroll" style="max-height:340px">
@@ -909,6 +997,7 @@
       const el = document.getElementById("rmFilter");
       el.value = (el.value === rmName) ? "" : rmName;
       selectedCentreKey = null;
+      selectedNaRm = null;
       closeDrawer();
       renderAll();
     }
@@ -924,6 +1013,7 @@
     }
 
     function toggleCentreDetail(cKey) {
+      selectedNaRm = null;
       selectedCentreKey = (selectedCentreKey === cKey) ? null : cKey;
       renderAll();
       if (selectedCentreKey) openDrawer(selectedCentreKey);
@@ -1122,7 +1212,7 @@
           if (selCity && info.city !== selCity) return;
           if (q) {
             const hay = `${roll} ${name} ${info.code} ${info.rm} ${info.am} ${info.city} ${info.name}`.toLowerCase();
-            if (!hay.includes(q)) return;
+            if (!hay.includes(q)) return false;
           }
 
           const dedupKey = `${cKey || "NO_CENTRE"}::${roll}`;
@@ -1306,6 +1396,7 @@
       if (!selectedNaRm) {
         titleEl.textContent = "Unmatched Centres & Roll Numbers";
         metaEl.textContent = "Select an RM on the left";
+        metaEl.classList.remove("active-rm");
         clearBtn.style.display = "none";
         wrapEl.innerHTML = `<div class="empty-side-note">Left table mein kisi bhi RM par click karein — uske centres aur roll numbers yahan side mein dikhenge.</div>`;
         return;
@@ -1316,6 +1407,7 @@
 
       titleEl.textContent = `${selectedNaRm} — Unmatched Centres & Roll Numbers`;
       metaEl.textContent = `${uniqueCentres.size} Centres • ${rows.length} Roll Nos`;
+      metaEl.classList.add("active-rm");
       clearBtn.style.display = "inline-flex";
 
       wrapEl.innerHTML = `
@@ -1334,10 +1426,10 @@
             ${rows.map((item, idx) => `
               <tr>
                 <td class="num">${idx + 1}</td>
-                <td><strong>${esc(item.code || "-")}</strong></td>
+                <td><span class="code-chip">${esc(item.code || "-")}</span></td>
                 <td class="centre-col">${esc(item.centreName)}</td>
                 <td>${esc(item.city)}</td>
-                <td><strong>${esc(item.roll)}</strong></td>
+                <td><span class="roll-chip">${esc(item.roll)}</span></td>
                 <td>${esc(item.name)}</td>
               </tr>
             `).join("") || `<tr><td colspan="6">No unmatched roll numbers found for ${esc(selectedNaRm)}.</td></tr>`}
@@ -1399,7 +1491,7 @@
           <tr class="row-click ${active}" onclick="selectNaRmSide('${esc(r.rawRm)}')">
             <td><strong>${esc(r.rm)}</strong></td>
             <td class="num">${r.centres.toLocaleString()}</td>
-            <td class="num">${r.unmatched.toLocaleString()}</td>
+            <td class="num"><strong>${r.unmatched.toLocaleString()}</strong></td>
             <td class="num">${rateCell(ratio)}</td>
           </tr>
         `;
@@ -1411,7 +1503,7 @@
         const active = selectedCentreKey === r.key ? "row-selected" : "";
         return `
           <tr class="row-click ${active}" onclick="toggleCentreDetail('${esc(r.key)}')">
-            <td class="sticky-col-1"><strong>${esc(r.code)}</strong></td>
+            <td class="sticky-col-1"><span class="code-chip">${esc(r.code)}</span></td>
             <td class="sticky-col-2">${esc(r.rm)}</td>
             <td>${esc(r.am)}</td>
             <td>${esc(r.city)}</td>
@@ -1429,9 +1521,9 @@
         const pillClass = item.statusType === "ok" ? "pill-ok" : (item.statusType === "na" ? "pill-na" : "pill-err");
         return `
           <tr>
-            <td><strong>${esc(item.roll)}</strong></td>
+            <td><span class="roll-chip">${esc(item.roll)}</span></td>
             <td>${esc(item.name)}</td>
-            <td><strong>${esc(item.code)}</strong></td>
+            <td><span class="code-chip">${esc(item.code)}</span></td>
             <td>${esc(item.rm)}</td>
             <td>${esc(item.am)}</td>
             <td>${esc(item.city)}</td>
@@ -1445,9 +1537,9 @@
       document.getElementById("naUnmatchedBody").innerHTML = st.naUnmatchedRows.map((item, idx) => `
         <tr>
           <td class="num">${idx + 1}</td>
-          <td><strong>${esc(item.roll)}</strong></td>
+          <td><span class="roll-chip">${esc(item.roll)}</span></td>
           <td>${esc(item.name)}</td>
-          <td><strong>${esc(item.code)}</strong></td>
+          <td><span class="code-chip">${esc(item.code)}</span></td>
           <td>${esc(item.rm)}</td>
           <td>${esc(item.am)}</td>
           <td>${esc(item.city)}</td>
@@ -1477,7 +1569,7 @@
         if (txObj && txObj.success) {
           return `
             <tr>
-              <td><strong>${esc(roll)}</strong></td>
+              <td><span class="roll-chip">${esc(roll)}</span></td>
               <td>${esc(candName)}</td>
               <td><span class="pill pill-ok">Verified</span></td>
               <td>Verified in Transactions</td>
@@ -1488,7 +1580,7 @@
           const reasons = txObj ? [...txObj.reasons].join(", ") : "";
           return `
             <tr>
-              <td><strong>${esc(roll)}</strong></td>
+              <td><span class="roll-chip">${esc(roll)}</span></td>
               <td>${esc(candName)}</td>
               <td><span class="pill pill-na">Non-Verified</span></td>
               <td>${esc(reasons || "Recorded in Non-Aadhaar")}</td>
@@ -1498,7 +1590,7 @@
         const reasons = txObj ? [...txObj.reasons].join(", ") : "";
         return `
           <tr>
-            <td><strong>${esc(roll)}</strong></td>
+            <td><span class="roll-chip">${esc(roll)}</span></td>
             <td>${esc(candName)}</td>
             <td><span class="pill pill-err">Failed / Unmatched</span></td>
             <td>${esc(reasons || "No reason in Col L")}</td>
