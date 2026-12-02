@@ -310,14 +310,10 @@
 
     .dash-grid {
       display: grid;
-      grid-template-columns: minmax(350px, 470px) minmax(0, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
       gap: 16px;
       align-items: start;
       margin-bottom: 18px;
-    }
-
-    @media (max-width: 1024px) {
-      .dash-grid { grid-template-columns: 1fr; }
     }
 
     .panel {
@@ -628,6 +624,26 @@
                 </tr>
               </thead>
               <tbody id="txReasonBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Non-Aadhaar Unmatched by RM</h2>
+            <span class="panel-sub" id="naRmSummaryMeta">0 unmatched</span>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>RM</th>
+                  <th class="num">Centres</th>
+                  <th class="num">Unmatched</th>
+                  <th class="num">Share %</th>
+                </tr>
+              </thead>
+              <tbody id="naRmSummaryBody"></tbody>
             </table>
           </div>
         </div>
@@ -1063,6 +1079,7 @@
               roll,
               name,
               code: info.code,
+              cKey: info.key,
               rm: info.rm,
               am: info.am,
               city: info.city,
@@ -1193,6 +1210,21 @@
         a.roll.localeCompare(b.roll, undefined, { numeric: true }) || a.code.localeCompare(b.code, undefined, { numeric: true })
       );
 
+      const naRmStatsMap = new Map();
+      naUnmatchedRows.forEach(item => {
+        if (!item.rm) return;
+        if (!naRmStatsMap.has(item.rm)) {
+          naRmStatsMap.set(item.rm, { rm: item.rm, rawRm: item.rm, centresSet: new Set(), unmatched: 0 });
+        }
+        const entry = naRmStatsMap.get(item.rm);
+        if (item.cKey) entry.centresSet.add(item.cKey);
+        entry.unmatched += 1;
+      });
+
+      const naRmRows = [...naRmStatsMap.values()]
+        .map(r => ({ rm: r.rm, rawRm: r.rawRm, centres: r.centresSet.size, unmatched: r.unmatched }))
+        .sort((a, b) => b.unmatched - a.unmatched || a.rm.localeCompare(b.rm));
+
       const rmRows = [...rmStats.values()].map(r => {
         const denom = r.allotted > 0 ? r.allotted : r.rolls;
         return { ...r, rate: denom ? (r.adh / denom) : 0 };
@@ -1203,7 +1235,7 @@
         .sort((a, b) => b.count - a.count || a.reason.localeCompare(b.reason));
 
       return {
-        selRm, centreRows, rmRows, txReasons, rollRows, naUnmatchedRows,
+        selRm, centreRows, rmRows, txReasons, rollRows, naUnmatchedRows, naRmRows,
         totalAllotted, totalRolls, adhaarDone, nonAdhaarDone,
         txByCentre, naByCentre, rmMap
       };
@@ -1223,6 +1255,7 @@
 
       document.getElementById("rmCountMeta").textContent = st.rmRows.length + " RMs • Click to filter";
       document.getElementById("txReasonMeta").textContent = st.txReasons.length + " reasons";
+      document.getElementById("naRmSummaryMeta").textContent = st.naUnmatchedRows.length.toLocaleString() + " unmatched";
       document.getElementById("centreCountMeta").textContent = st.centreRows.length + " centres • Click row for roll breakdown";
       document.getElementById("rollTabMeta").textContent = st.rollRows.length.toLocaleString() + " roll numbers";
       document.getElementById("naUnmatchedMeta").textContent = st.naUnmatchedRows.length.toLocaleString() + " unmatched rolls";
@@ -1252,6 +1285,20 @@
           </tr>
         `;
       }).join("") || `<tr><td colspan="4">No failed transaction reason records found.</td></tr>`;
+
+      const totalNaUnmatched = st.naRmRows.reduce((acc, item) => acc + item.unmatched, 0);
+      document.getElementById("naRmSummaryBody").innerHTML = st.naRmRows.map(r => {
+        const active = st.selRm && st.selRm === r.rawRm ? "row-selected" : "";
+        const ratio = totalNaUnmatched ? (r.unmatched / totalNaUnmatched) : 0;
+        return `
+          <tr class="row-click ${active}" onclick="toggleRmFilter('${esc(r.rawRm)}')">
+            <td><strong>${esc(r.rm)}</strong></td>
+            <td class="num">${r.centres.toLocaleString()}</td>
+            <td class="num">${r.unmatched.toLocaleString()}</td>
+            <td class="num">${rateCell(ratio)}</td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="4">No unmatched Non-Aadhaar records found.</td></tr>`;
 
       document.getElementById("centreBody").innerHTML = st.centreRows.map(r => {
         const active = selectedCentreKey === r.key ? "row-selected" : "";
