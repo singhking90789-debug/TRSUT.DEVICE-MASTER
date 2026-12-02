@@ -372,7 +372,7 @@
                 <tr>
                   <th class="num">#</th>
                   <th>Failed Transaction Reason</th>
-                  <th class="num">Tx Count</th>
+                  <th class="num">Unique Rolls</th>
                   <th class="num">Share %</th>
                 </tr>
               </thead>
@@ -594,7 +594,7 @@
       });
 
       const txByCentre = new Map();
-      const reasonCounts = new Map();
+      const reasonRollsMap = new Map();
 
       (DATA.transactions || []).forEach(tx => {
         const cKey = normCode(tx["Centre Code"]);
@@ -627,9 +627,10 @@
           return true;
         })();
 
-        if (matchesTxFilter && resp !== "SUCCESS") {
+        if (matchesTxFilter && resp !== "SUCCESS" && roll) {
           const label = reason || (resp ? `${resp} (No reason text)` : "No reason text");
-          reasonCounts.set(label, (reasonCounts.get(label) || 0) + 1);
+          if (!reasonRollsMap.has(label)) reasonRollsMap.set(label, new Set());
+          reasonRollsMap.get(label).add(`${cKey}::${roll}`);
         }
 
         if (!roll) return;
@@ -721,8 +722,8 @@
         return { ...r, rate: denom ? (r.adh / denom) : 0 };
       }).sort((a, b) => b.rolls - a.rolls || a.rm.localeCompare(b.rm));
 
-      const txReasons = [...reasonCounts.entries()]
-        .map(([reason, count]) => ({ reason, count }))
+      const txReasons = [...reasonRollsMap.entries()]
+        .map(([reason, rollSet]) => ({ reason, count: rollSet.size }))
         .sort((a, b) => b.count - a.count || a.reason.localeCompare(b.reason));
 
       return {
@@ -767,9 +768,9 @@
         `;
       }).join("") || `<tr><td colspan="5">No RM records available.</td></tr>`;
 
-      const totalReasonTx = st.txReasons.reduce((acc, item) => acc + item.count, 0);
+      const totalReasonRolls = st.txReasons.reduce((acc, item) => acc + item.count, 0);
       document.getElementById("txReasonBody").innerHTML = st.txReasons.map((item, idx) => {
-        const share = totalReasonTx ? ((item.count / totalReasonTx) * 100).toFixed(1) + "%" : "0.0%";
+        const share = totalReasonRolls ? ((item.count / totalReasonRolls) * 100).toFixed(1) + "%" : "0.0%";
         return `
           <tr>
             <td class="num">${idx + 1}</td>
