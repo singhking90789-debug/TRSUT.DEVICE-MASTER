@@ -466,10 +466,6 @@
 
     const normCode = v => String(v ?? "").trim().replace(/^0+/, "") || "0";
     const fmtCode = v => String(v ?? "").trim().padStart(4, "0");
-    const toNum = v => {
-      const n = Number(String(v ?? "").replace(/,/g, "").trim());
-      return Number.isFinite(n) ? n : 0;
-    };
 
     function findValByFuzzyKeys(obj, candidates) {
       if (!obj || typeof obj !== "object") return "";
@@ -493,7 +489,6 @@
     }
 
     const pickCode = obj => findValByFuzzyKeys(obj, ["Centre Code", "Center Code", "centre_code", "center_code", "Code", "code"]);
-    const pickAllotted = obj => toNum(findValByFuzzyKeys(obj, ["Total Allotted", "total_allotted", "Allotted", "allotted", "Allotted Count", "Total Candidates"]));
     const pickRollNo = obj => String(findValByFuzzyKeys(obj, ["Roll No", "RollNo", "roll_no", "Roll Number", "rollNumber", "Candidate Roll No"]) || "").trim();
     const pickTxReason = tx => String(findValByFuzzyKeys(tx, ["Reason", "reason", "REASON", "Failure Reason", "Remarks"]) || "").trim();
 
@@ -617,32 +612,21 @@
       const selAm = document.getElementById("amFilter").value;
       const selCity = document.getElementById("cityFilter").value;
       const q = document.getElementById("searchBox").value.trim().toLowerCase();
-      const filterActive = Boolean(selRm || selAm || selCity || q);
 
-      const allottedExplicitMap = new Map();
+      // Count unique Roll Nos per Centre Code from RollNumber_Report
       const allottedRollSets = new Map();
       const reportList = DATA.rollReport || DATA.rollNumberReport || [];
 
       reportList.forEach(row => {
         const rawCode = pickCode(row);
-        if (!rawCode) return;
-        const cKey = normCode(rawCode);
-        const explicitCount = pickAllotted(row);
         const rollNo = pickRollNo(row);
-
-        if (explicitCount > 0) {
-          allottedExplicitMap.set(cKey, (allottedExplicitMap.get(cKey) || 0) + explicitCount);
-        } else if (rollNo) {
-          if (!allottedRollSets.has(cKey)) allottedRollSets.set(cKey, new Set());
-          allottedRollSets.get(cKey).add(rollNo);
-        }
+        if (!rawCode || !rollNo) return;
+        const cKey = normCode(rawCode);
+        if (!allottedRollSets.has(cKey)) allottedRollSets.set(cKey, new Set());
+        allottedRollSets.get(cKey).add(rollNo);
       });
 
-      const getCentreAllotted = (cKey, fallbackVal) => {
-        if (allottedExplicitMap.has(cKey)) return allottedExplicitMap.get(cKey);
-        if (allottedRollSets.has(cKey)) return allottedRollSets.get(cKey).size;
-        return fallbackVal || 0;
-      };
+      const getCentreAllotted = cKey => allottedRollSets.has(cKey) ? allottedRollSets.get(cKey).size : 0;
 
       const rmMap = new Map();
       (DATA.rmMapping || []).forEach(r => {
@@ -655,7 +639,7 @@
           am: String(r["AM"] || "").trim(),
           city: String(r["City"] || "").trim(),
           name: String(r["Centre Name"] || "").trim(),
-          allotted: getCentreAllotted(k, pickAllotted(r))
+          allotted: getCentreAllotted(k)
         });
       });
 
@@ -677,7 +661,7 @@
           am: "",
           city: "",
           name: String(findValByFuzzyKeys(tx, ["Centre Name", "Center Name"]) || "").trim(),
-          allotted: getCentreAllotted(cKey, 0)
+          allotted: getCentreAllotted(cKey)
         };
         if (!rmMap.has(cKey) && (rawCode || info.name)) {
           rmMap.set(cKey, info);
@@ -763,7 +747,6 @@
         ...rmMap.keys(),
         ...txByCentre.keys(),
         ...naByCentre.keys(),
-        ...allottedExplicitMap.keys(),
         ...allottedRollSets.keys()
       ]);
       const centreRows = [];
@@ -779,7 +762,7 @@
           am: "",
           city: "",
           name: "",
-          allotted: getCentreAllotted(cKey, 0)
+          allotted: getCentreAllotted(cKey)
         };
         if (!matchesFilter(info)) return;
 
@@ -795,7 +778,7 @@
         });
 
         const cTot = cAdh + cNa;
-        const cAllotted = getCentreAllotted(cKey, info.allotted || 0);
+        const cAllotted = getCentreAllotted(cKey);
         const cDenom = cAllotted > 0 ? cAllotted : cTot;
         const cRate = cDenom ? (cAdh / cDenom) : 0;
 
@@ -818,10 +801,6 @@
           rmObj.adh += cAdh;
         }
       });
-
-      if (!filterActive && totalAllotted === 0 && DATA.totalAllotted !== undefined && DATA.totalAllotted !== null && String(DATA.totalAllotted).trim() !== "") {
-        totalAllotted = toNum(DATA.totalAllotted);
-      }
 
       centreRows.sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
 
