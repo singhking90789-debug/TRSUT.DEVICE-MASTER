@@ -270,7 +270,6 @@
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
-    /* Overview 4 Core KPI Cards */
     .overview-kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -393,7 +392,6 @@
     .hero-meter-fill.ok { background: var(--ok); }
     .hero-meter-fill.err { background: var(--err); }
 
-    /* Table Panel for Reasons & Count on Card Click */
     .tx-reasons-drawer {
       display: none;
       margin-bottom: 18px;
@@ -403,7 +401,6 @@
       display: flex;
     }
 
-    /* Overview Graph & Progress Sections */
     .overview-charts-grid {
       display: grid;
       grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
@@ -629,7 +626,6 @@
       transition: width 0.25s ease;
     }
 
-    /* Main Content */
     .page {
       width: 100%;
       max-width: 100%;
@@ -1512,44 +1508,6 @@
         }
       });
 
-      const reasonRollsMap = new Map();
-      (DATA.transactions || []).forEach(tx => {
-        const rawCode = pickCode(tx);
-        const cKey = normCode(rawCode);
-        const roll = pickRollNo(tx);
-        const name = String(findValByFuzzyKeys(tx, ["Name", "name", "Candidate Name"]) || "").trim();
-        const resp = String(findValByFuzzyKeys(tx, ["Response", "response", "Status", "status"]) || "").trim().toUpperCase();
-        const reason = pickTxReason(tx);
-
-        const info = rmMap.get(cKey) || {
-          key: cKey,
-          code: fmtCode(rawCode),
-          rm: "",
-          am: "",
-          city: "",
-          name: String(findValByFuzzyKeys(tx, ["Centre Name", "Center Name"]) || "").trim()
-        };
-
-        const matchesTxFilter = (() => {
-          if (!info.rm) return false;
-          if (selRm && info.rm !== selRm) return false;
-          if (selAm && info.am !== selAm) return false;
-          if (selCity && info.city !== selCity) return false;
-          if (q) {
-            const hay = `${info.code} ${info.rm} ${info.am} ${info.city} ${info.name} ${roll} ${name} ${resp} ${reason}`.toLowerCase();
-            if (!hay.includes(q)) return false;
-          }
-          return true;
-        })();
-
-        const rollKey = `${cKey}::${roll}`;
-        if (matchesTxFilter && resp !== "SUCCESS" && roll && !succeededCentreRolls.has(rollKey)) {
-          const label = reason || (resp ? `${resp} (No reason text)` : "No reason text");
-          if (!reasonRollsMap.has(label)) reasonRollsMap.set(label, new Set());
-          reasonRollsMap.get(label).add(rollKey);
-        }
-      });
-
       const matchesFilter = info => {
         if (!info.rm) return false;
         if (selRm && info.rm !== selRm) return false;
@@ -1570,6 +1528,7 @@
       const centreRows = [];
       const rmStats = new Map();
       const rollRows = [];
+      const reasonRollsMap = new Map();
 
       let totalAllotted = 0, totalPresent = 0, txSuccessTotal = 0, txFailedTotal = 0;
 
@@ -1608,6 +1567,11 @@
             });
           } else {
             cFail++;
+            const primaryReason = reasonsText || "No reason text";
+            const rollKey = `${cKey}::${r}`;
+            if (!reasonRollsMap.has(primaryReason)) reasonRollsMap.set(primaryReason, new Set());
+            reasonRollsMap.get(primaryReason).add(rollKey);
+
             rollRows.push({
               roll: r,
               name: (txObj && txObj.name) || "",
@@ -1618,7 +1582,7 @@
               centreName: info.name,
               statusType: "err",
               statusLabel: "Failed",
-              remarks: reasonsText || "No reason text"
+              remarks: primaryReason
             });
           }
         });
