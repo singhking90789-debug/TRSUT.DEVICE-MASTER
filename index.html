@@ -164,10 +164,10 @@
     .kpi-num.info { color: var(--info); }
     .kpi-note { font-size: 11px; color: var(--ink-muted); margin-top: 3px; }
 
-    /* Grids */
+    /* Overview Two-Column Grid */
     .dash-grid {
       display: grid;
-      grid-template-columns: 420px 1fr;
+      grid-template-columns: 430px 1fr;
       gap: 14px;
       align-items: start;
       margin-bottom: 16px;
@@ -196,7 +196,7 @@
     .panel-title { margin: 0; font-size: 13px; font-weight: 700; color: var(--ink); }
     .panel-sub { font-size: 11px; color: var(--ink-muted); }
 
-    .table-scroll { overflow-y: auto; overflow-x: hidden; max-height: 460px; }
+    .table-scroll { overflow-y: auto; overflow-x: hidden; max-height: 480px; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     th, td {
       padding: 8px 10px;
@@ -344,47 +344,22 @@
 
         <div class="panel">
           <div class="panel-head">
-            <h2 class="panel-title">Centre Performance Snapshot</h2>
-            <span class="panel-sub" id="overviewCentreMeta">Click row for rolls</span>
+            <h2 class="panel-title">Failed Transaction Reasons (Col L)</h2>
+            <span class="panel-sub" id="txReasonMeta">0 reasons</span>
           </div>
           <div class="table-scroll">
             <table>
               <thead>
                 <tr>
-                  <th>Code</th>
-                  <th>RM</th>
-                  <th>AM</th>
-                  <th>City</th>
-                  <th class="num">Rolls</th>
-                  <th class="num">Aadhaar</th>
-                  <th class="num">Non-Aadhaar</th>
-                  <th class="num">Aadhaar %</th>
+                  <th>#</th>
+                  <th>Failed Transaction Reason</th>
+                  <th class="num">Tx Count</th>
+                  <th class="num">Share %</th>
                 </tr>
               </thead>
-              <tbody id="overviewCentreBody"></tbody>
+              <tbody id="txReasonBody"></tbody>
             </table>
           </div>
-        </div>
-      </section>
-
-      <!-- TRANSACTION REASONS (COL L) IN OVERVIEW -->
-      <section class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Transaction Reasons (Col L)</h2>
-          <span class="panel-sub" id="txReasonMeta">0 reasons</span>
-        </div>
-        <div class="table-scroll" style="max-height:380px">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Reason</th>
-                <th class="num">Tx Count</th>
-                <th class="num">Share %</th>
-              </tr>
-            </thead>
-            <tbody id="txReasonBody"></tbody>
-          </table>
         </div>
       </section>
     </div>
@@ -756,7 +731,6 @@
         : "Of synced roll numbers";
 
       document.getElementById("rmCountMeta").textContent = st.rmRows.length + " RMs • Click to filter";
-      document.getElementById("overviewCentreMeta").textContent = st.centreRows.length + " centres";
       document.getElementById("centreCountMeta").textContent = st.centreRows.length + " centres";
       document.getElementById("txReasonMeta").textContent = st.txReasons.length + " reasons";
 
@@ -773,21 +747,18 @@
         `;
       }).join("") || `<tr><td colspan="5">No RM records available.</td></tr>`;
 
-      document.getElementById("overviewCentreBody").innerHTML = st.centreRows.map(r => {
-        const active = selectedCentreKey === r.key ? "row-selected" : "";
+      const totalReasonTx = st.txReasons.reduce((acc, item) => acc + item.count, 0);
+      document.getElementById("txReasonBody").innerHTML = st.txReasons.map((item, idx) => {
+        const share = totalReasonTx ? ((item.count / totalReasonTx) * 100).toFixed(1) + "%" : "0.0%";
         return `
-          <tr class="row-click ${active}" onclick="toggleCentreDetail('${esc(r.key)}')">
-            <td><strong>${esc(r.code)}</strong></td>
-            <td>${esc(r.rm)}</td>
-            <td>${esc(r.am)}</td>
-            <td>${esc(r.city)}</td>
-            <td class="num">${r.tot.toLocaleString()}</td>
-            <td class="num">${r.adh.toLocaleString()}</td>
-            <td class="num">${r.na.toLocaleString()}</td>
-            <td class="num">${rateCell(r.rate)}</td>
+          <tr>
+            <td>${idx + 1}</td>
+            <td class="wrap-col">${esc(item.reason)}</td>
+            <td class="num">${item.count.toLocaleString()}</td>
+            <td class="num">${share}</td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="8">No matching centres found.</td></tr>`;
+      }).join("") || `<tr><td colspan="4">No failed transaction reason records found.</td></tr>`;
 
       document.getElementById("centreBody").innerHTML = st.centreRows.map(r => {
         const active = selectedCentreKey === r.key ? "row-selected" : "";
@@ -806,19 +777,6 @@
           </tr>
         `;
       }).join("") || `<tr><td colspan="10">No matching centres found.</td></tr>`;
-
-      const totalReasonTx = st.txReasons.reduce((acc, item) => acc + item.count, 0);
-      document.getElementById("txReasonBody").innerHTML = st.txReasons.map((item, idx) => {
-        const share = totalReasonTx ? ((item.count / totalReasonTx) * 100).toFixed(1) + "%" : "0.0%";
-        return `
-          <tr>
-            <td>${idx + 1}</td>
-            <td class="wrap-col">${esc(item.reason)}</td>
-            <td class="num">${item.count.toLocaleString()}</td>
-            <td class="num">${share}</td>
-          </tr>
-        `;
-      }).join("") || `<tr><td colspan="4">No transaction reason records found.</td></tr>`;
     }
 
     function openDrawer(cKey) {
