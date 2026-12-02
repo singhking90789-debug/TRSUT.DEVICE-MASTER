@@ -216,7 +216,6 @@
       border: 1px solid var(--line);
       border-radius: var(--radius-lg);
       padding: 8px clamp(10px, 1.2vw, 16px);
-      margin-bottom: 10px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -271,73 +270,346 @@
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
-    .kpi-strip {
+    /* Overview 4 Core KPI Cards */
+    .overview-kpi-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: clamp(8px, 1vw, 14px);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(10px, 1.2vw, 16px);
+      margin-bottom: 18px;
       width: 100%;
       max-width: 100%;
     }
 
-    @media (max-width: 900px) {
-      .kpi-strip {
+    @media (max-width: 960px) {
+      .overview-kpi-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
     @media (max-width: 520px) {
-      .kpi-strip {
+      .overview-kpi-grid {
         grid-template-columns: minmax(0, 1fr);
       }
     }
 
-    .kpi-box {
+    .hero-kpi {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-top: 3px solid var(--accent);
-      border-radius: var(--radius-lg);
-      padding: clamp(10px, 1vw, 13px) clamp(11px, 1.15vw, 15px);
+      border-top: 4px solid var(--accent);
+      border-radius: var(--radius-xl);
+      padding: clamp(14px, 1.4vw, 20px) clamp(16px, 1.5vw, 22px);
       box-shadow: var(--shadow-card);
       min-width: 0;
-      max-width: 100%;
-      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .kpi-box.slate { border-top-color: var(--navy-900); }
-    .kpi-box.ok { border-top-color: var(--ok); }
-    .kpi-box.info { border-top-color: var(--info); }
+    .hero-kpi.slate { border-top-color: var(--navy-950); }
+    .hero-kpi.ok { border-top-color: var(--ok); }
+    .hero-kpi.info { border-top-color: var(--info); }
 
-    .kpi-title {
-      font-size: clamp(10px, 0.8vw, 11px);
+    .hero-kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-kpi-title {
+      font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       color: var(--ink-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .kpi-num {
-      font-size: clamp(18px, 1.7vw, 23px);
+    .hero-kpi-tag {
+      font-size: 10.5px;
       font-weight: 700;
-      margin-top: 5px;
-      font-variant-numeric: tabular-nums;
-      color: var(--ink);
-      line-height: 1.15;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
-    .kpi-num.ok { color: var(--ok); }
-    .kpi-num.info { color: var(--info); }
+    .hero-kpi.ok .hero-kpi-tag { background: var(--ok-bg); color: var(--ok); }
+    .hero-kpi.info .hero-kpi-tag { background: var(--info-bg); color: var(--info); }
 
+    .hero-kpi-num {
+      font-size: clamp(24px, 2.2vw, 32px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .hero-kpi.ok .hero-kpi-num { color: var(--ok); }
+    .hero-kpi.info .hero-kpi-num { color: var(--info); }
+
+    .hero-kpi-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-meter {
+      width: 100%;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .hero-meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .hero-meter-fill.slate { background: var(--navy-900); }
+    .hero-meter-fill.ok { background: var(--ok); }
+    .hero-meter-fill.info { background: var(--info); }
+
+    /* Overview Graph & Progress Sections */
+    .overview-charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
+      margin-bottom: 18px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    @media (max-width: 1024px) {
+      .overview-charts-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .chart-card-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1 1 auto;
+    }
+
+    .donut-layout {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .donut-ring {
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      position: relative;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: conic-gradient(var(--ok) 0% 50%, var(--info) 50% 100%);
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+    }
+
+    .donut-ring::before {
+      content: "";
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: var(--surface);
+      box-shadow: 0 0 0 1px var(--line);
+    }
+
+    .donut-center {
+      position: absolute;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .donut-center strong {
+      display: block;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy-950);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .donut-center span {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1 1 150px;
+      min-width: 0;
+    }
+
+    .legend-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+    }
+
+    .legend-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .legend-val {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--navy-950);
+    }
+
+    .progress-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .progress-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .progress-label {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .progress-stat {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--navy-900);
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      background: #e9eff6;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #dbe4ef;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* RM Visual Bar Graph in Overview */
+    .rm-graph-list {
+      padding: 14px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 430px;
+      overflow-y: auto;
+    }
+
+    .rm-bar-item {
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .rm-bar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rm-bar-name {
+      font-weight: 700;
+      color: var(--navy-950);
+      font-size: 12.5px;
+    }
+
+    .rm-bar-pills {
+      display: inline-flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+    }
+
+    .rm-stacked-bar {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .seg-adh {
+      height: 100%;
+      background: var(--ok);
+      transition: width 0.25s ease;
+    }
+
+    .seg-na {
+      height: 100%;
+      background: var(--info);
+      transition: width 0.25s ease;
+    }
+
+    /* Main Content */
     .page {
       width: 100%;
       max-width: 100%;
       margin: 0 auto 32px;
-      padding: 210px clamp(12px, 1.6vw, 22px) 0;
+      padding: 155px clamp(12px, 1.6vw, 22px) 0;
       overflow-x: hidden;
     }
 
@@ -416,6 +688,7 @@
 
     .panel-accent-bar.err { background: var(--err); }
     .panel-accent-bar.info { background: var(--info); }
+    .panel-accent-bar.ok { background: var(--ok); }
 
     .panel-title {
       margin: 0;
@@ -455,7 +728,7 @@
 
     .grid-table-wrap {
       overflow: auto;
-      max-height: calc(100vh - var(--header-h, 215px) - 42px);
+      max-height: calc(100vh - var(--header-h, 160px) - 42px);
       min-height: 320px;
       max-width: 100%;
       flex: 1 1 auto;
@@ -676,6 +949,7 @@
         </div>
         <nav class="nav-pills" aria-label="Dashboard Sections">
           <button class="nav-pill active" id="pillOverview" onclick="setView('overview')">Overview</button>
+          <button class="nav-pill" id="pillSummary" onclick="setView('summary')">Summary</button>
           <button class="nav-pill" id="pillCentres" onclick="setView('centres')">Centre-Wise</button>
           <button class="nav-pill" id="pillRolls" onclick="setView('rolls')">Roll Number-Wise</button>
           <button class="nav-pill" id="pillNaUnmatched" onclick="setView('naUnmatched')">Non-Aadhaar Unmatched</button>
@@ -695,35 +969,143 @@
         <select id="cityFilter" onchange="renderAll()"><option value="">All Cities</option></select>
         <button class="btn btn-light" onclick="clearFilters()">Reset</button>
       </section>
-
-      <section class="kpi-strip">
-        <div class="kpi-box slate">
-          <div class="kpi-title">Total Allotted</div>
-          <div class="kpi-num" id="kpiAllotted">0</div>
-        </div>
-        <div class="kpi-box">
-          <div class="kpi-title">Total Present</div>
-          <div class="kpi-num" id="kpiTotal">0</div>
-        </div>
-        <div class="kpi-box ok">
-          <div class="kpi-title">Aadhaar Success</div>
-          <div class="kpi-num ok" id="kpiAdhaar">0</div>
-        </div>
-        <div class="kpi-box info">
-          <div class="kpi-title">Non-Aadhaar Count</div>
-          <div class="kpi-num info" id="kpiNonAdhaar">0</div>
-        </div>
-        <div class="kpi-box ok">
-          <div class="kpi-title">Aadhaar Success Rate</div>
-          <div class="kpi-num ok" id="kpiRate">0.0%</div>
-        </div>
-      </section>
     </div>
   </div>
 
   <main class="page" id="pageWrap">
-    <!-- OVERVIEW TAB -->
+    <!-- OVERVIEW TAB: ONLY 4 CORE CARDS + GRAPHS & PROGRESS -->
     <div class="view-pane active" id="viewOverview">
+      <section class="overview-kpi-grid">
+        <div class="hero-kpi slate">
+          <div class="hero-kpi-top">
+            <span class="hero-kpi-title">Total Allotted</span>
+            <span class="hero-kpi-tag">100% Base</span>
+          </div>
+          <div class="hero-kpi-num" id="ovAllotted">0</div>
+          <div class="hero-kpi-sub" id="ovAllottedSub">Unique allotted roll numbers</div>
+          <div class="hero-meter"><div class="hero-meter-fill slate" style="width:100%"></div></div>
+        </div>
+
+        <div class="hero-kpi">
+          <div class="hero-kpi-top">
+            <span class="hero-kpi-title">Total Present</span>
+            <span class="hero-kpi-tag" id="ovPresentPct">0.0%</span>
+          </div>
+          <div class="hero-kpi-num" id="ovPresent">0</div>
+          <div class="hero-kpi-sub" id="ovPresentSub">0 of 0 allotted present</div>
+          <div class="hero-meter"><div class="hero-meter-fill" id="ovPresentBar" style="width:0%"></div></div>
+        </div>
+
+        <div class="hero-kpi ok">
+          <div class="hero-kpi-top">
+            <span class="hero-kpi-title">Aadhaar Success</span>
+            <span class="hero-kpi-tag" id="ovAdhaarPct">0.0%</span>
+          </div>
+          <div class="hero-kpi-num ok" id="ovAdhaar">0</div>
+          <div class="hero-kpi-sub" id="ovAdhaarSub">0.0% of allotted</div>
+          <div class="hero-meter"><div class="hero-meter-fill ok" id="ovAdhaarBar" style="width:0%"></div></div>
+        </div>
+
+        <div class="hero-kpi info">
+          <div class="hero-kpi-top">
+            <span class="hero-kpi-title">Non-Aadhaar</span>
+            <span class="hero-kpi-tag" id="ovNonAdhaarPct">0.0%</span>
+          </div>
+          <div class="hero-kpi-num info" id="ovNonAdhaar">0</div>
+          <div class="hero-kpi-sub" id="ovNonAdhaarSub">0.0% of allotted</div>
+          <div class="hero-meter"><div class="hero-meter-fill info" id="ovNonAdhaarBar" style="width:0%"></div></div>
+        </div>
+      </section>
+
+      <section class="overview-charts-grid">
+        <div class="panel" style="margin-bottom:0">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <span class="panel-accent-bar ok"></span>
+              <h2 class="panel-title">Present Split Graph</h2>
+            </div>
+            <span class="panel-badge" id="ovSplitBadge">0 Present</span>
+          </div>
+          <div class="chart-card-body">
+            <div class="donut-layout">
+              <div class="donut-ring" id="presentDonut">
+                <div class="donut-center">
+                  <strong id="donutCenterPct">0%</strong>
+                  <span>Aadhaar</span>
+                </div>
+              </div>
+              <div class="legend-list">
+                <div class="legend-item">
+                  <span class="legend-left"><span class="legend-swatch" style="background:var(--ok)"></span>Aadhaar Success</span>
+                  <span class="legend-val" id="legendAdhaar">0</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-left"><span class="legend-swatch" style="background:var(--info)"></span>Non-Aadhaar</span>
+                  <span class="legend-val" id="legendNonAdhaar">0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom:0">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <span class="panel-accent-bar"></span>
+              <h2 class="panel-title">Overall Progress Bars</h2>
+            </div>
+            <span class="panel-badge" id="ovProgressBadge">vs Total Allotted</span>
+          </div>
+          <div class="chart-card-body">
+            <div class="progress-stack">
+              <div class="progress-row">
+                <div class="progress-row-head">
+                  <span class="progress-label">Total Present Progress</span>
+                  <span class="progress-stat" id="progPresentText">0 / 0 (0.0%)</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="progPresentFill" style="width:0%;background:var(--accent)"></div>
+                </div>
+              </div>
+
+              <div class="progress-row">
+                <div class="progress-row-head">
+                  <span class="progress-label">Aadhaar Success Progress</span>
+                  <span class="progress-stat" id="progAdhaarText">0 / 0 (0.0%)</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="progAdhaarFill" style="width:0%;background:var(--ok)"></div>
+                </div>
+              </div>
+
+              <div class="progress-row">
+                <div class="progress-row-head">
+                  <span class="progress-label">Non-Aadhaar Progress</span>
+                  <span class="progress-stat" id="progNaText">0 / 0 (0.0%)</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="progNaFill" style="width:0%;background:var(--info)"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="panel-accent-bar info"></span>
+            <h2 class="panel-title">RM-Wise Progress Graph (Aadhaar + Non-Aadhaar vs Allotted)</h2>
+          </div>
+          <span class="panel-badge" id="ovRmGraphBadge">0 RMs</span>
+        </div>
+        <div class="rm-graph-list" id="rmProgressGraphBody"></div>
+      </section>
+    </div>
+
+    <!-- SUMMARY TAB: RM SUMMARY, FAILED REASONS, NON-AADHAAR UNMATCHED BY RM + SIDE DETAILS -->
+    <div class="view-pane" id="viewSummary">
       <section class="dash-grid">
         <div class="panel">
           <div class="panel-head">
@@ -773,7 +1155,6 @@
         </div>
       </section>
 
-      <!-- BELOW OVERVIEW GRID: NON-AADHAAR UNMATCHED BY RM + SIDE CENTRES & ROLL NUMBERS -->
       <section class="na-side-grid">
         <div class="panel">
           <div class="panel-head">
@@ -982,7 +1363,7 @@
       const hdr = document.getElementById("fixedHeader");
       const page = document.getElementById("pageWrap");
       if (hdr && page) {
-        const h = Math.ceil(hdr.getBoundingClientRect().height) || 195;
+        const h = Math.ceil(hdr.getBoundingClientRect().height) || 150;
         document.documentElement.style.setProperty("--header-h", h + "px");
         page.style.paddingTop = (h + 16) + "px";
       }
@@ -992,14 +1373,16 @@
     function setView(viewName) {
       currentView = viewName;
       document.getElementById("pillOverview").classList.toggle("active", viewName === "overview");
+      document.getElementById("pillSummary").classList.toggle("active", viewName === "summary");
       document.getElementById("pillCentres").classList.toggle("active", viewName === "centres");
       document.getElementById("pillRolls").classList.toggle("active", viewName === "rolls");
       document.getElementById("pillNaUnmatched").classList.toggle("active", viewName === "naUnmatched");
+
       document.getElementById("viewOverview").classList.toggle("active", viewName === "overview");
+      document.getElementById("viewSummary").classList.toggle("active", viewName === "summary");
       document.getElementById("viewCentres").classList.toggle("active", viewName === "centres");
       document.getElementById("viewRolls").classList.toggle("active", viewName === "rolls");
       document.getElementById("viewNaUnmatched").classList.toggle("active", viewName === "naUnmatched");
-      document.getElementById("pageWrap").classList.toggle("wide", viewName === "centres" || viewName === "rolls" || viewName === "naUnmatched");
       syncHeaderOffset();
     }
 
@@ -1386,13 +1769,14 @@
 
         const rmKey = info.rm;
         if (!rmStats.has(rmKey)) {
-          rmStats.set(rmKey, { rm: rmKey, rawRm: info.rm, centres: 0, allotted: 0, rolls: 0, adh: 0 });
+          rmStats.set(rmKey, { rm: rmKey, rawRm: info.rm, centres: 0, allotted: 0, rolls: 0, adh: 0, na: 0 });
         }
         const rmObj = rmStats.get(rmKey);
         rmObj.centres += 1;
         rmObj.allotted += cAllotted;
         rmObj.rolls += cTot;
         rmObj.adh += cAdh;
+        rmObj.na += cNa;
       });
 
       centreRows.sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
@@ -1431,6 +1815,80 @@
         totalAllotted, totalRolls, adhaarDone, nonAdhaarDone,
         txByCentre, naByCentre, rmMap
       };
+    }
+
+    function renderOverviewCharts(st) {
+      const allot = st.totalAllotted;
+      const pres = st.totalRolls;
+      const adh = st.adhaarDone;
+      const na = st.nonAdhaarDone;
+
+      const presPct = allot > 0 ? (pres / allot) * 100 : 0;
+      const adhAllotPct = allot > 0 ? (adh / allot) * 100 : 0;
+      const naAllotPct = allot > 0 ? (na / allot) * 100 : 0;
+      const adhPresShare = pres > 0 ? (adh / pres) * 100 : 0;
+
+      document.getElementById("ovAllotted").textContent = allot.toLocaleString();
+      document.getElementById("ovPresent").textContent = pres.toLocaleString();
+      document.getElementById("ovAdhaar").textContent = adh.toLocaleString();
+      document.getElementById("ovNonAdhaar").textContent = na.toLocaleString();
+
+      document.getElementById("ovPresentPct").textContent = presPct.toFixed(1) + "%";
+      document.getElementById("ovAdhaarPct").textContent = adhAllotPct.toFixed(1) + "%";
+      document.getElementById("ovNonAdhaarPct").textContent = naAllotPct.toFixed(1) + "%";
+
+      document.getElementById("ovPresentSub").textContent = `${pres.toLocaleString()} of ${allot.toLocaleString()} allotted present`;
+      document.getElementById("ovAdhaarSub").textContent = `${adhAllotPct.toFixed(1)}% of allotted (${adhPresShare.toFixed(1)}% of present)`;
+      document.getElementById("ovNonAdhaarSub").textContent = `${naAllotPct.toFixed(1)}% of allotted (${(100 - adhPresShare).toFixed(1)}% of present)`;
+
+      document.getElementById("ovPresentBar").style.width = Math.min(100, presPct).toFixed(1) + "%";
+      document.getElementById("ovAdhaarBar").style.width = Math.min(100, adhAllotPct).toFixed(1) + "%";
+      document.getElementById("ovNonAdhaarBar").style.width = Math.min(100, naAllotPct).toFixed(1) + "%";
+
+      document.getElementById("ovSplitBadge").textContent = `${pres.toLocaleString()} Present`;
+      document.getElementById("donutCenterPct").textContent = pres > 0 ? adhPresShare.toFixed(0) + "%" : "0%";
+      document.getElementById("legendAdhaar").textContent = `${adh.toLocaleString()} (${pres > 0 ? adhPresShare.toFixed(1) : "0.0"}%)`;
+      document.getElementById("legendNonAdhaar").textContent = `${na.toLocaleString()} (${pres > 0 ? (100 - adhPresShare).toFixed(1) : "0.0"}%)`;
+
+      const donutEl = document.getElementById("presentDonut");
+      if (pres > 0) {
+        donutEl.style.background = `conic-gradient(var(--ok) 0% ${adhPresShare.toFixed(2)}%, var(--info) ${adhPresShare.toFixed(2)}% 100%)`;
+      } else {
+        donutEl.style.background = "#e2e8f0";
+      }
+
+      document.getElementById("progPresentText").textContent = `${pres.toLocaleString()} / ${allot.toLocaleString()} (${presPct.toFixed(1)}%)`;
+      document.getElementById("progAdhaarText").textContent = `${adh.toLocaleString()} / ${allot.toLocaleString()} (${adhAllotPct.toFixed(1)}%)`;
+      document.getElementById("progNaText").textContent = `${na.toLocaleString()} / ${allot.toLocaleString()} (${naAllotPct.toFixed(1)}%)`;
+
+      document.getElementById("progPresentFill").style.width = Math.min(100, presPct).toFixed(1) + "%";
+      document.getElementById("progAdhaarFill").style.width = Math.min(100, adhAllotPct).toFixed(1) + "%";
+      document.getElementById("progNaFill").style.width = Math.min(100, naAllotPct).toFixed(1) + "%";
+
+      document.getElementById("ovRmGraphBadge").textContent = `${st.rmRows.length} RMs`;
+      document.getElementById("rmProgressGraphBody").innerHTML = st.rmRows.map(r => {
+        const base = r.allotted > 0 ? r.allotted : Math.max(1, r.rolls);
+        const adhW = Math.min(100, (r.adh / base) * 100);
+        const naW = Math.min(100 - adhW, (r.na / base) * 100);
+        const presRatio = r.allotted > 0 ? ((r.rolls / r.allotted) * 100).toFixed(1) : "0.0";
+        return `
+          <div class="rm-bar-item">
+            <div class="rm-bar-top">
+              <span class="rm-bar-name">${esc(r.rm)}</span>
+              <span class="rm-bar-pills">
+                <span>Allotted: <strong>${r.allotted.toLocaleString()}</strong></span>
+                <span>Present: <strong>${r.rolls.toLocaleString()}</strong> (${presRatio}%)</span>
+                <span style="color:var(--ok)">Aadhaar: <strong>${r.adh.toLocaleString()}</strong></span>
+                <span style="color:var(--info)">Non-Aadhaar: <strong>${r.na.toLocaleString()}</strong></span>
+              </span>
+            </div>
+            <div class="rm-stacked-bar" title="Aadhaar ${adhW.toFixed(1)}% + Non-Aadhaar ${naW.toFixed(1)}%">
+              <div class="seg-adh" style="width:${adhW.toFixed(2)}%"></div>
+              <div class="seg-na" style="width:${naW.toFixed(2)}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("") || `<div class="empty-side-note">No RM data available for selected filters.</div>`;
     }
 
     function renderNaSidePanel(st) {
@@ -1490,15 +1948,8 @@
 
     function renderAll() {
       const st = buildState();
-      const hasAllotted = st.totalAllotted > 0;
-      const denom = hasAllotted ? st.totalAllotted : st.totalRolls;
-      const rateStr = denom ? ((st.adhaarDone / denom) * 100).toFixed(1) + "%" : "0.0%";
 
-      document.getElementById("kpiAllotted").textContent = st.totalAllotted.toLocaleString();
-      document.getElementById("kpiTotal").textContent = st.totalRolls.toLocaleString();
-      document.getElementById("kpiAdhaar").textContent = st.adhaarDone.toLocaleString();
-      document.getElementById("kpiNonAdhaar").textContent = st.nonAdhaarDone.toLocaleString();
-      document.getElementById("kpiRate").textContent = rateStr;
+      renderOverviewCharts(st);
 
       document.getElementById("rmCountMeta").textContent = st.rmRows.length + " RMs • Click to filter";
       document.getElementById("txReasonMeta").textContent = st.txReasons.length + " reasons";
