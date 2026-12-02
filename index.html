@@ -631,7 +631,7 @@
         <div class="panel">
           <div class="panel-head">
             <h2 class="panel-title">Non-Aadhaar Unmatched by RM</h2>
-            <span class="panel-sub" id="naRmSummaryMeta">0 unmatched</span>
+            <span class="panel-sub" id="naRmSummaryMeta">Click RM to view centres & rolls</span>
           </div>
           <div class="table-scroll">
             <table>
@@ -735,15 +735,15 @@
       </section>
     </div>
 
-    <!-- CENTRE DRILLDOWN DRAWER -->
+    <!-- BREAKDOWN DRAWER (CENTRE ROLLS OR RM UNMATCHED CENTRES & ROLLS) -->
     <section class="panel drawer-panel" id="drawerPanel">
       <div class="panel-head">
-        <h2 class="panel-title" id="drawerTitle">Centre Roll Breakdown</h2>
+        <h2 class="panel-title" id="drawerTitle">Breakdown</h2>
         <button class="btn btn-light" style="height:26px;padding:0 10px" onclick="closeDrawer()">Close</button>
       </div>
-      <div class="table-scroll" style="max-height:340px">
+      <div class="table-scroll" style="max-height:360px">
         <table>
-          <thead>
+          <thead id="drawerHead">
             <tr>
               <th>Roll No</th>
               <th>Candidate Name</th>
@@ -761,6 +761,7 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbw3bmYvz4IIcbg4pEFpNRypE9aasPCmaab7Q-2_yNqZ8iLH_0VyngLg7VYwdkNf-SYg/exec";
     let DATA = { rmMapping: [], nonAadhaar: [], transactions: [], rollReport: [], totalAllotted: null };
     let selectedCentreKey = null;
+    let selectedNaRm = null;
     let currentView = "overview";
 
     const normCode = v => String(v ?? "").trim().replace(/^0+/, "") || "0";
@@ -860,6 +861,7 @@
 
     function onRmSelect() {
       selectedCentreKey = null;
+      selectedNaRm = null;
       closeDrawer();
       renderAll();
     }
@@ -868,11 +870,21 @@
       const el = document.getElementById("rmFilter");
       el.value = (el.value === rmName) ? "" : rmName;
       selectedCentreKey = null;
+      selectedNaRm = null;
       closeDrawer();
       renderAll();
     }
 
+    function toggleNaRmDrawer(rmName) {
+      selectedCentreKey = null;
+      selectedNaRm = (selectedNaRm === rmName) ? null : rmName;
+      renderAll();
+      if (selectedNaRm) openNaRmDrawer(selectedNaRm);
+      else closeDrawer();
+    }
+
     function toggleCentreDetail(cKey) {
+      selectedNaRm = null;
       selectedCentreKey = (selectedCentreKey === cKey) ? null : cKey;
       renderAll();
       if (selectedCentreKey) openDrawer(selectedCentreKey);
@@ -881,6 +893,7 @@
 
     function closeDrawer() {
       selectedCentreKey = null;
+      selectedNaRm = null;
       document.getElementById("drawerPanel").classList.remove("open");
     }
 
@@ -1207,7 +1220,7 @@
       rollRows.sort((a, b) => a.roll.localeCompare(b.roll, undefined, { numeric: true }) || a.code.localeCompare(b.code, undefined, { numeric: true }));
 
       const naUnmatchedRows = [...naUnmatchedMap.values()].sort((a, b) =>
-        a.roll.localeCompare(b.roll, undefined, { numeric: true }) || a.code.localeCompare(b.code, undefined, { numeric: true })
+        a.code.localeCompare(b.code, undefined, { numeric: true }) || a.roll.localeCompare(b.roll, undefined, { numeric: true })
       );
 
       const naRmStatsMap = new Map();
@@ -1255,7 +1268,7 @@
 
       document.getElementById("rmCountMeta").textContent = st.rmRows.length + " RMs • Click to filter";
       document.getElementById("txReasonMeta").textContent = st.txReasons.length + " reasons";
-      document.getElementById("naRmSummaryMeta").textContent = st.naUnmatchedRows.length.toLocaleString() + " unmatched";
+      document.getElementById("naRmSummaryMeta").textContent = st.naUnmatchedRows.length.toLocaleString() + " unmatched • Click RM";
       document.getElementById("centreCountMeta").textContent = st.centreRows.length + " centres • Click row for roll breakdown";
       document.getElementById("rollTabMeta").textContent = st.rollRows.length.toLocaleString() + " roll numbers";
       document.getElementById("naUnmatchedMeta").textContent = st.naUnmatchedRows.length.toLocaleString() + " unmatched rolls";
@@ -1288,10 +1301,10 @@
 
       const totalNaUnmatched = st.naRmRows.reduce((acc, item) => acc + item.unmatched, 0);
       document.getElementById("naRmSummaryBody").innerHTML = st.naRmRows.map(r => {
-        const active = st.selRm && st.selRm === r.rawRm ? "row-selected" : "";
+        const active = selectedNaRm && selectedNaRm === r.rawRm ? "row-selected" : "";
         const ratio = totalNaUnmatched ? (r.unmatched / totalNaUnmatched) : 0;
         return `
-          <tr class="row-click ${active}" onclick="toggleRmFilter('${esc(r.rawRm)}')">
+          <tr class="row-click ${active}" onclick="toggleNaRmDrawer('${esc(r.rawRm)}')">
             <td><strong>${esc(r.rm)}</strong></td>
             <td class="num">${r.centres.toLocaleString()}</td>
             <td class="num">${r.unmatched.toLocaleString()}</td>
@@ -1352,6 +1365,41 @@
       syncHeaderOffset();
     }
 
+    function openNaRmDrawer(rmName) {
+      const st = buildState();
+      const rows = st.naUnmatchedRows.filter(item => item.rm === rmName);
+      const uniqueCentres = new Set(rows.map(item => item.code).filter(Boolean));
+
+      document.getElementById("drawerTitle").textContent =
+        `${rmName} — Non-Aadhaar Unmatched (${uniqueCentres.size} Centres • ${rows.length} Roll Nos)`;
+
+      document.getElementById("drawerHead").innerHTML = `
+        <tr>
+          <th class="num">#</th>
+          <th>Centre Code</th>
+          <th>Centre Name</th>
+          <th>City</th>
+          <th>Roll No</th>
+          <th>Candidate Name</th>
+          <th>Status</th>
+        </tr>
+      `;
+
+      document.getElementById("drawerBody").innerHTML = rows.map((item, idx) => `
+        <tr>
+          <td class="num">${idx + 1}</td>
+          <td><strong>${esc(item.code || "-")}</strong></td>
+          <td class="centre-col">${esc(item.centreName)}</td>
+          <td>${esc(item.city)}</td>
+          <td><strong>${esc(item.roll)}</strong></td>
+          <td>${esc(item.name)}</td>
+          <td><span class="pill pill-err">Not in Transactions</span></td>
+        </tr>
+      `).join("") || `<tr><td colspan="7">No unmatched roll numbers found for ${esc(rmName)}.</td></tr>`;
+
+      document.getElementById("drawerPanel").classList.add("open");
+    }
+
     function openDrawer(cKey) {
       const st = buildState();
       const info = st.rmMap.get(cKey) || { code: fmtCode(cKey), name: "" };
@@ -1361,6 +1409,15 @@
 
       document.getElementById("drawerTitle").textContent =
         `Centre ${info.code} — ${info.name || "Roll Breakdown"} (${rolls.length} Roll Nos)`;
+
+      document.getElementById("drawerHead").innerHTML = `
+        <tr>
+          <th>Roll No</th>
+          <th>Candidate Name</th>
+          <th>Status</th>
+          <th>Reason / Remarks</th>
+        </tr>
+      `;
 
       const htmlRows = rolls.map(roll => {
         const txObj = txMap.get(roll);
