@@ -239,7 +239,8 @@
     }
 
     .filter-strip input[type="search"],
-    .filter-strip select {
+    .filter-strip select,
+    .modal-select {
       height: clamp(29px, 2.4vw, 32px);
       padding: 0 11px;
       border-radius: var(--radius-md);
@@ -263,7 +264,8 @@
     }
 
     .filter-strip input[type="search"]:focus,
-    .filter-strip select:focus {
+    .filter-strip select:focus,
+    .modal-select:focus {
       outline: none;
       border-color: var(--accent);
       background: #ffffff;
@@ -392,7 +394,6 @@
     .hero-meter-fill.ok { background: var(--ok); }
     .hero-meter-fill.err { background: var(--err); }
 
-    /* Side-by-Side Modal for RM Complete Fail Count + Clicked RM Reasons */
     .tx-reasons-modal {
       display: none;
       position: fixed;
@@ -468,6 +469,13 @@
       font-size: 12.5px;
       font-weight: 700;
       color: var(--navy-950);
+    }
+
+    .modal-controls-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .modal-table-scroll {
@@ -1049,7 +1057,7 @@
     </div>
   </div>
 
-  <!-- SIDE-BY-SIDE MODAL: LEFT RM COMPLETE FAIL COUNT | RIGHT CLICKED RM REASONS & COUNT -->
+  <!-- SIDE-BY-SIDE MODAL: LEFT RM COMPLETE FAIL COUNT | RIGHT RM REASONS & COUNT -->
   <div class="tx-reasons-modal" id="txReasonsModal" onclick="if (event.target === this) closeTxReasonsPanel()">
     <div class="tx-reasons-modal-card">
       <div class="panel-head">
@@ -1057,8 +1065,9 @@
           <span class="panel-accent-bar err"></span>
           <h2 class="panel-title">RM Failed Count & Reason Breakdown</h2>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <div class="modal-controls-group">
           <span class="panel-badge" id="txReasonsPanelMeta">0 failed</span>
+          <button class="btn btn-light" id="modalShowAllBtn" style="height:26px;padding:0 10px;font-size:11px;display:none" onclick="resetModalRmFilter()">Show All RMs</button>
           <button class="btn btn-light" style="height:26px;padding:0 10px;font-size:11px" onclick="closeTxReasonsPanel()">Close</button>
         </div>
       </div>
@@ -1084,15 +1093,18 @@
           </div>
         </div>
 
-        <!-- RIGHT: REASONS & COUNT FOR CLICKED RM -->
+        <!-- RIGHT: REASONS & COUNT (FILTERABLE BY RM OR ALL RMs) -->
         <div class="modal-sub-card">
           <div class="modal-sub-head">
-            <h3 class="modal-sub-title" id="modalSelectedRmTitle">Select an RM on Left</h3>
-            <span class="panel-badge" id="modalSelectedRmBadge">0 count</span>
+            <h3 class="modal-sub-title" id="modalSelectedRmTitle">All RMs — Failed Reasons & Count</h3>
+            <div class="modal-controls-group">
+              <select class="modal-select" id="modalRmFilter" onchange="onModalRmDropdownChange()">
+                <option value="">All RMs</option>
+              </select>
+              <span class="panel-badge" id="modalSelectedRmBadge">0 count</span>
+            </div>
           </div>
-          <div class="modal-table-scroll" id="modalSelectedRmReasonsWrap">
-            <div class="empty-side-note">Left side mein kisi bhi RM par click karein — us RM ke kis reason se kitne count fail hue hain yahan dikhega.</div>
-          </div>
+          <div class="modal-table-scroll" id="modalSelectedRmReasonsWrap"></div>
         </div>
       </div>
     </div>
@@ -1374,7 +1386,7 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbw3bmYvz4IIcbg4pEFpNRypE9aasPCmaab7Q-2_yNqZ8iLH_0VyngLg7VYwdkNf-SYg/exec";
     let DATA = { rmMapping: [], transactions: [], rollReport: [], totalAllotted: null };
     let selectedCentreKey = null;
-    let selectedModalRm = null;
+    let selectedModalRm = "";
     let showTxReasonsModal = false;
     let currentView = "overview";
 
@@ -1450,7 +1462,18 @@
     }
 
     function selectModalRm(rmName) {
-      selectedModalRm = rmName;
+      selectedModalRm = (selectedModalRm === rmName) ? "" : rmName;
+      renderAll();
+    }
+
+    function resetModalRmFilter() {
+      selectedModalRm = "";
+      renderAll();
+    }
+
+    function onModalRmDropdownChange() {
+      const sel = document.getElementById("modalRmFilter");
+      selectedModalRm = sel ? sel.value : "";
       renderAll();
     }
 
@@ -1520,6 +1543,7 @@
       document.getElementById("rmFilter").value = "";
       document.getElementById("amFilter").value = "";
       document.getElementById("cityFilter").value = "";
+      selectedModalRm = "";
       closeDrawer();
       renderAll();
     }
@@ -1793,8 +1817,17 @@
         document.getElementById("txReasonsPanelMeta").textContent = `${st.rmFailTotals.length} RMs • ${totalRmFail.toLocaleString()} failed`;
         document.getElementById("modalRmListBadge").textContent = `${totalRmFail.toLocaleString()} total`;
 
-        if (!selectedModalRm || !st.rmFailTotals.some(r => r.rawRm === selectedModalRm)) {
-          selectedModalRm = st.rmFailTotals.length > 0 ? st.rmFailTotals[0].rawRm : null;
+        if (selectedModalRm && !st.rmFailTotals.some(r => r.rawRm === selectedModalRm)) {
+          selectedModalRm = "";
+        }
+
+        fillSelect("modalRmFilter", st.rmFailTotals.map(r => r.rawRm), "All RMs");
+        const modalFilterEl = document.getElementById("modalRmFilter");
+        if (modalFilterEl) modalFilterEl.value = selectedModalRm;
+
+        const showAllBtn = document.getElementById("modalShowAllBtn");
+        if (showAllBtn) {
+          showAllBtn.style.display = selectedModalRm ? "inline-flex" : "none";
         }
 
         document.getElementById("txModalRmListBody").innerHTML = st.rmFailTotals.map(r => {
@@ -1814,9 +1847,34 @@
         const rightWrapEl = document.getElementById("modalSelectedRmReasonsWrap");
 
         if (!selectedModalRm) {
-          rightTitleEl.textContent = "Select an RM on Left";
-          rightBadgeEl.textContent = "0 count";
-          rightWrapEl.innerHTML = `<div class="empty-side-note">No failed reasons available for current filters.</div>`;
+          const allReasonSum = st.txReasons.reduce((acc, item) => acc + item.count, 0);
+          rightTitleEl.textContent = "All RMs — Failed Reasons & Count";
+          rightBadgeEl.textContent = `${allReasonSum.toLocaleString()} failed`;
+          rightWrapEl.innerHTML = `
+            <table>
+              <thead>
+                <tr>
+                  <th class="num">#</th>
+                  <th>Reason</th>
+                  <th class="num">Count</th>
+                  <th class="num">Share %</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${st.txReasons.map((item, idx) => {
+                  const ratio = allReasonSum ? (item.count / allReasonSum) : 0;
+                  return `
+                    <tr>
+                      <td class="num">${idx + 1}</td>
+                      <td class="wrap-col">${esc(item.reason)}</td>
+                      <td class="num"><strong>${item.count.toLocaleString()}</strong></td>
+                      <td class="num">${rateCell(ratio)}</td>
+                    </tr>
+                  `;
+                }).join("") || `<tr><td colspan="4">No failed reasons found.</td></tr>`}
+              </tbody>
+            </table>
+          `;
         } else {
           const rmReasonsList = st.txRmReasons.filter(item => item.rm === selectedModalRm);
           const rmSumCount = rmReasonsList.reduce((acc, item) => acc + item.count, 0);
