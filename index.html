@@ -32,7 +32,6 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-size: clamp(12px, 0.9vw, 13px); }
 
-    /* Fixed Top Header, Filter Strip & KPI Cards */
     .fixed-header {
       position: fixed;
       top: 0;
@@ -148,7 +147,6 @@
       background: #ffffff;
     }
 
-    /* Frozen KPI Row */
     .kpi-strip {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(clamp(140px, 16vw, 195px), 1fr));
@@ -171,11 +169,9 @@
     .kpi-num.ok { color: var(--ok); }
     .kpi-num.info { color: var(--info); }
 
-    /* Scrollable Dashboard Content Container */
     .page { width: 100%; max-width: 1440px; margin: 0 auto 28px; padding: 200px clamp(10px, 1.4vw, 18px) 0; overflow-x: clip; }
     .page.wide { max-width: 100%; }
 
-    /* Overview Two-Column Grid */
     .dash-grid {
       display: grid;
       grid-template-columns: minmax(340px, 460px) minmax(0, 1fr);
@@ -244,7 +240,6 @@
     .full-grid-table td:not(.centre-col),
     .full-grid-table th { white-space: nowrap; }
 
-    /* Freeze CODE and RM columns on Centre-Wise table */
     .full-grid-table th.sticky-col-1,
     .full-grid-table td.sticky-col-1 {
       position: sticky;
@@ -280,7 +275,6 @@
     tbody tr.row-selected { background: var(--primary-tint); }
     .num { text-align: center; font-variant-numeric: tabular-nums; }
 
-    /* Fixed Progress Bar */
     .rate-wrap { display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
     .mini-bar {
       position: relative;
@@ -314,7 +308,6 @@
     .pill-ok { background: var(--ok-bg); color: var(--ok); }
     .pill-na { background: var(--info-bg); color: var(--info); }
     .pill-err { background: var(--err-bg); color: var(--err); }
-    .pill-pend { background: var(--warn-bg); color: var(--warn); }
 
     .view-pane { display: none; }
     .view-pane.active { display: block; }
@@ -376,7 +369,6 @@
   </div>
 
   <main class="page" id="pageWrap">
-    <!-- OVERVIEW PANE -->
     <div class="view-pane active" id="viewOverview">
       <section class="dash-grid">
         <div class="panel">
@@ -422,7 +414,6 @@
       </section>
     </div>
 
-    <!-- CENTRE-WISE FULL PANE -->
     <div class="view-pane" id="viewCentres">
       <section class="panel">
         <div class="centre-table-wrap">
@@ -447,7 +438,6 @@
       </section>
     </div>
 
-    <!-- DRILLDOWN BREAKDOWN -->
     <section class="panel drawer-panel" id="drawerPanel">
       <div class="panel-head">
         <h2 class="panel-title" id="drawerTitle">Centre Roll Breakdown</h2>
@@ -473,7 +463,6 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbw3bmYvz4IIcbg4pEFpNRypE9aasPCmaab7Q-2_yNqZ8iLH_0VyngLg7VYwdkNf-SYg/exec";
     let DATA = { rmMapping: [], nonAadhaar: [], transactions: [], rollReport: [], totalAllotted: null };
     let selectedCentreKey = null;
-    let currentView = "overview";
 
     const normCode = v => String(v ?? "").trim().replace(/^0+/, "") || "0";
     const fmtCode = v => String(v ?? "").trim().padStart(4, "0");
@@ -481,46 +470,32 @@
       const n = Number(String(v ?? "").replace(/,/g, "").trim());
       return Number.isFinite(n) ? n : 0;
     };
-    const pickCode = obj => {
+
+    function findValByFuzzyKeys(obj, candidates) {
       if (!obj || typeof obj !== "object") return "";
-      const keys = ["Centre Code", "Center Code", "centreCode", "centerCode", "Code", "code"];
-      for (const k of keys) {
+      for (const k of candidates) {
         if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") {
           return obj[k];
         }
       }
-      return "";
-    };
-    const pickAllotted = obj => {
-      if (!obj || typeof obj !== "object") return 0;
-      const keys = ["Total Allotted", "totalAllotted", "Allotted", "allotted", "Allotted Count", "Total Candidates"];
-      for (const k of keys) {
-        if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") {
-          return toNum(obj[k]);
+      const normMap = new Map();
+      Object.keys(obj).forEach(key => {
+        const cleanKey = String(key).toLowerCase().replace(/[^a-z0-9]/g, "");
+        if (!normMap.has(cleanKey) && obj[key] !== undefined && obj[key] !== null && String(obj[key]).trim() !== "") {
+          normMap.set(cleanKey, obj[key]);
         }
-      }
-      return 0;
-    };
-    const pickRollNo = obj => {
-      if (!obj || typeof obj !== "object") return "";
-      const keys = ["Roll No", "RollNo", "Roll Number", "rollNo", "roll_no"];
-      for (const k of keys) {
-        if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") {
-          return String(obj[k]).trim();
-        }
+      });
+      for (const k of candidates) {
+        const cleanK = String(k).toLowerCase().replace(/[^a-z0-9]/g, "");
+        if (normMap.has(cleanK)) return normMap.get(cleanK);
       }
       return "";
-    };
-    const pickTxReason = tx => {
-      if (!tx || typeof tx !== "object") return "";
-      const keys = ["Reason", "reason", "REASON"];
-      for (const k of keys) {
-        if (tx[k] !== undefined && tx[k] !== null && String(tx[k]).trim() !== "") {
-          return String(tx[k]).trim();
-        }
-      }
-      return "";
-    };
+    }
+
+    const pickCode = obj => findValByFuzzyKeys(obj, ["Centre Code", "Center Code", "centre_code", "center_code", "Code", "code"]);
+    const pickAllotted = obj => toNum(findValByFuzzyKeys(obj, ["Total Allotted", "total_allotted", "Allotted", "allotted", "Allotted Count", "Total Candidates"]));
+    const pickRollNo = obj => String(findValByFuzzyKeys(obj, ["Roll No", "RollNo", "roll_no", "Roll Number", "rollNumber", "Candidate Roll No"]) || "").trim();
+    const pickTxReason = tx => String(findValByFuzzyKeys(tx, ["Reason", "reason", "REASON", "Failure Reason", "Remarks"]) || "").trim();
 
     function syncStickyCols() {
       const col1 = document.querySelector("#centreGridTable th.sticky-col-1");
@@ -542,7 +517,6 @@
     }
 
     function setView(viewName) {
-      currentView = viewName;
       document.getElementById("pillOverview").classList.toggle("active", viewName === "overview");
       document.getElementById("pillCentres").classList.toggle("active", viewName === "centres");
       document.getElementById("viewOverview").classList.toggle("active", viewName === "overview");
@@ -692,8 +666,8 @@
         const rawCode = pickCode(tx);
         const cKey = normCode(rawCode);
         const roll = pickRollNo(tx);
-        const name = String(tx["Name"] ?? "").trim();
-        const resp = String(tx["Response"] ?? "").trim().toUpperCase();
+        const name = String(findValByFuzzyKeys(tx, ["Name", "name", "Candidate Name"]) || "").trim();
+        const resp = String(findValByFuzzyKeys(tx, ["Response", "response", "Status", "status"]) || "").trim().toUpperCase();
         const reason = pickTxReason(tx);
 
         const info = rmMap.get(cKey) || {
@@ -702,10 +676,10 @@
           rm: "",
           am: "",
           city: "",
-          name: String(tx["Centre Name"] || "").trim(),
+          name: String(findValByFuzzyKeys(tx, ["Centre Name", "Center Name"]) || "").trim(),
           allotted: getCentreAllotted(cKey, 0)
         };
-        if (!rmMap.has(cKey) && (rawCode || tx["Centre Name"])) {
+        if (!rmMap.has(cKey) && (rawCode || info.name)) {
           rmMap.set(cKey, info);
         }
 
@@ -730,8 +704,8 @@
         const rawCode = pickCode(tx);
         const cKey = normCode(rawCode);
         const roll = pickRollNo(tx);
-        const name = String(tx["Name"] ?? "").trim();
-        const resp = String(tx["Response"] ?? "").trim().toUpperCase();
+        const name = String(findValByFuzzyKeys(tx, ["Name", "name", "Candidate Name"]) || "").trim();
+        const resp = String(findValByFuzzyKeys(tx, ["Response", "response", "Status", "status"]) || "").trim().toUpperCase();
         const reason = pickTxReason(tx);
 
         const info = rmMap.get(cKey) || {
@@ -740,7 +714,7 @@
           rm: "",
           am: "",
           city: "",
-          name: String(tx["Centre Name"] || "").trim()
+          name: String(findValByFuzzyKeys(tx, ["Centre Name", "Center Name"]) || "").trim()
         };
 
         const matchesTxFilter = (() => {
@@ -767,7 +741,7 @@
         const rawCode = pickCode(na);
         const cKey = normCode(rawCode);
         const roll = pickRollNo(na);
-        const name = String(na["name"] ?? na["Name"] ?? "").trim();
+        const name = String(findValByFuzzyKeys(na, ["name", "Name", "Candidate Name"]) || "").trim();
         if (!roll) return;
         if (!naByCentre.has(cKey)) naByCentre.set(cKey, new Map());
         const m = naByCentre.get(cKey);
