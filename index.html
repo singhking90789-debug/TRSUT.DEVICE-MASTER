@@ -49,7 +49,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Fixed Top Bar + Filter + KPI Strip */
     .fixed-header {
       position: fixed;
       top: 0;
@@ -124,7 +123,7 @@
 
     .nav-pill {
       height: clamp(29px, 2.4vw, 33px);
-      padding: 0 clamp(12px, 1.3vw, 16px);
+      padding: 0 clamp(11px, 1.2vw, 15px);
       border-radius: 6px;
       border: none;
       background: transparent;
@@ -254,7 +253,6 @@
       box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
     }
 
-    /* KPI Row */
     .kpi-strip {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(clamp(145px, 16vw, 200px), 1fr));
@@ -298,7 +296,6 @@
     .kpi-num.ok { color: var(--ok); }
     .kpi-num.info { color: var(--info); }
 
-    /* Main Content */
     .page {
       width: 100%;
       max-width: 1440px;
@@ -420,7 +417,6 @@
       white-space: nowrap;
     }
 
-    /* Sticky First Two Columns on Centre-Wise Grid */
     .full-grid-table th.sticky-col-1,
     .full-grid-table td.sticky-col-1 {
       position: sticky;
@@ -548,6 +544,7 @@
           <button class="nav-pill active" id="pillOverview" onclick="setView('overview')">Overview</button>
           <button class="nav-pill" id="pillCentres" onclick="setView('centres')">Centre-Wise</button>
           <button class="nav-pill" id="pillRolls" onclick="setView('rolls')">Roll Number-Wise</button>
+          <button class="nav-pill" id="pillNaUnmatched" onclick="setView('naUnmatched')">Non-Aadhaar Unmatched</button>
         </nav>
       </div>
       <div class="header-actions">
@@ -694,6 +691,34 @@
       </section>
     </div>
 
+    <!-- NON-AADHAAR UNMATCHED TAB -->
+    <div class="view-pane" id="viewNaUnmatched">
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Non-Aadhaar Rolls Not Matched in Transactions</h2>
+          <span class="panel-sub" id="naUnmatchedMeta">0 unmatched rolls</span>
+        </div>
+        <div class="grid-table-wrap">
+          <table class="full-grid-table">
+            <thead>
+              <tr>
+                <th class="num">#</th>
+                <th>Roll No</th>
+                <th>Candidate Name</th>
+                <th>Code</th>
+                <th>RM</th>
+                <th>AM</th>
+                <th>City</th>
+                <th>Centre Name</th>
+                <th>Match Status</th>
+              </tr>
+            </thead>
+            <tbody id="naUnmatchedBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
     <!-- CENTRE DRILLDOWN DRAWER -->
     <section class="panel drawer-panel" id="drawerPanel">
       <div class="panel-head">
@@ -774,10 +799,12 @@
       document.getElementById("pillOverview").classList.toggle("active", viewName === "overview");
       document.getElementById("pillCentres").classList.toggle("active", viewName === "centres");
       document.getElementById("pillRolls").classList.toggle("active", viewName === "rolls");
+      document.getElementById("pillNaUnmatched").classList.toggle("active", viewName === "naUnmatched");
       document.getElementById("viewOverview").classList.toggle("active", viewName === "overview");
       document.getElementById("viewCentres").classList.toggle("active", viewName === "centres");
       document.getElementById("viewRolls").classList.toggle("active", viewName === "rolls");
-      document.getElementById("pageWrap").classList.toggle("wide", viewName === "centres" || viewName === "rolls");
+      document.getElementById("viewNaUnmatched").classList.toggle("active", viewName === "naUnmatched");
+      document.getElementById("pageWrap").classList.toggle("wide", viewName === "centres" || viewName === "rolls" || viewName === "naUnmatched");
       syncHeaderOffset();
     }
 
@@ -905,6 +932,7 @@
       });
 
       const txByCentre = new Map();
+      const allTxRollsGlobal = new Set();
       const succeededCentreRolls = new Set();
 
       (DATA.transactions || []).forEach(tx => {
@@ -929,6 +957,7 @@
         }
 
         if (!roll) return;
+        allTxRollsGlobal.add(roll);
         if (!txByCentre.has(cKey)) txByCentre.set(cKey, new Map());
         const cMap = txByCentre.get(cKey);
         if (!cMap.has(roll)) {
@@ -983,15 +1012,64 @@
       });
 
       const naByCentre = new Map();
+      const naUnmatchedMap = new Map();
+
       (DATA.nonAadhaar || []).forEach(na => {
         const rawCode = pickCode(na);
-        const cKey = normCode(rawCode);
+        const hasCode = String(rawCode ?? "").trim() !== "";
+        const cKey = hasCode ? normCode(rawCode) : "";
         const roll = pickRollNo(na);
         const name = String(findValByFuzzyKeys(na, ["name", "Name", "Candidate Name"]) || "").trim();
         if (!roll) return;
-        if (!naByCentre.has(cKey)) naByCentre.set(cKey, new Map());
-        const m = naByCentre.get(cKey);
-        if (!m.has(roll)) m.set(roll, name);
+
+        if (hasCode) {
+          if (!naByCentre.has(cKey)) naByCentre.set(cKey, new Map());
+          const m = naByCentre.get(cKey);
+          if (!m.has(roll)) m.set(roll, name);
+        }
+
+        const cTxMap = hasCode ? (txByCentre.get(cKey) || new Map()) : null;
+        const matchedInTx = cTxMap ? cTxMap.has(roll) : allTxRollsGlobal.has(roll);
+
+        if (!matchedInTx) {
+          const info = hasCode ? (rmMap.get(cKey) || {
+            key: cKey,
+            code: fmtCode(rawCode),
+            rm: "",
+            am: "",
+            city: "",
+            name: String(findValByFuzzyKeys(na, ["Centre Name", "Center Name"]) || "").trim()
+          }) : {
+            key: "",
+            code: "",
+            rm: "",
+            am: "",
+            city: "",
+            name: String(findValByFuzzyKeys(na, ["Centre Name", "Center Name"]) || "").trim()
+          };
+
+          if (!info.rm) return;
+          if (selRm && info.rm !== selRm) return;
+          if (selAm && info.am !== selAm) return;
+          if (selCity && info.city !== selCity) return;
+          if (q) {
+            const hay = `${roll} ${name} ${info.code} ${info.rm} ${info.am} ${info.city} ${info.name}`.toLowerCase();
+            if (!hay.includes(q)) return;
+          }
+
+          const dedupKey = `${cKey || "NO_CENTRE"}::${roll}`;
+          if (!naUnmatchedMap.has(dedupKey)) {
+            naUnmatchedMap.set(dedupKey, {
+              roll,
+              name,
+              code: info.code,
+              rm: info.rm,
+              am: info.am,
+              city: info.city,
+              centreName: info.name
+            });
+          }
+        }
       });
 
       const matchesFilter = info => {
@@ -1111,6 +1189,10 @@
       centreRows.sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
       rollRows.sort((a, b) => a.roll.localeCompare(b.roll, undefined, { numeric: true }) || a.code.localeCompare(b.code, undefined, { numeric: true }));
 
+      const naUnmatchedRows = [...naUnmatchedMap.values()].sort((a, b) =>
+        a.roll.localeCompare(b.roll, undefined, { numeric: true }) || a.code.localeCompare(b.code, undefined, { numeric: true })
+      );
+
       const rmRows = [...rmStats.values()].map(r => {
         const denom = r.allotted > 0 ? r.allotted : r.rolls;
         return { ...r, rate: denom ? (r.adh / denom) : 0 };
@@ -1121,7 +1203,7 @@
         .sort((a, b) => b.count - a.count || a.reason.localeCompare(b.reason));
 
       return {
-        selRm, centreRows, rmRows, txReasons, rollRows,
+        selRm, centreRows, rmRows, txReasons, rollRows, naUnmatchedRows,
         totalAllotted, totalRolls, adhaarDone, nonAdhaarDone,
         txByCentre, naByCentre, rmMap
       };
@@ -1143,6 +1225,7 @@
       document.getElementById("txReasonMeta").textContent = st.txReasons.length + " reasons";
       document.getElementById("centreCountMeta").textContent = st.centreRows.length + " centres • Click row for roll breakdown";
       document.getElementById("rollTabMeta").textContent = st.rollRows.length.toLocaleString() + " roll numbers";
+      document.getElementById("naUnmatchedMeta").textContent = st.naUnmatchedRows.length.toLocaleString() + " unmatched rolls";
 
       document.getElementById("rmSummaryBody").innerHTML = st.rmRows.map(r => {
         const active = st.selRm && st.selRm === r.rawRm ? "row-selected" : "";
@@ -1204,6 +1287,20 @@
           </tr>
         `;
       }).join("") || `<tr><td colspan="9">No matching roll number records found.</td></tr>`;
+
+      document.getElementById("naUnmatchedBody").innerHTML = st.naUnmatchedRows.map((item, idx) => `
+        <tr>
+          <td class="num">${idx + 1}</td>
+          <td><strong>${esc(item.roll)}</strong></td>
+          <td>${esc(item.name)}</td>
+          <td><strong>${esc(item.code)}</strong></td>
+          <td>${esc(item.rm)}</td>
+          <td>${esc(item.am)}</td>
+          <td>${esc(item.city)}</td>
+          <td class="centre-col">${esc(item.centreName)}</td>
+          <td><span class="pill pill-err">Not in Transactions</span></td>
+        </tr>
+      `).join("") || `<tr><td colspan="9">All Non-Aadhaar roll numbers matched in Transactions.</td></tr>`;
 
       syncHeaderOffset();
     }
