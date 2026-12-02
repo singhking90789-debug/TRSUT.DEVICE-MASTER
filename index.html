@@ -613,7 +613,6 @@
       const selCity = document.getElementById("cityFilter").value;
       const q = document.getElementById("searchBox").value.trim().toLowerCase();
 
-      // Unique Roll Nos per centre from RollNumber_Report
       const perCentreUniqueRolls = new Map();
       const reportList = DATA.rollReport || DATA.rollNumberReport || [];
 
@@ -703,6 +702,7 @@
         };
 
         const matchesTxFilter = (() => {
+          if (!info.rm) return false;
           if (selRm && info.rm !== selRm) return false;
           if (selAm && info.am !== selAm) return false;
           if (selCity && info.city !== selCity) return false;
@@ -734,6 +734,7 @@
       });
 
       const matchesFilter = info => {
+        if (!info.rm) return false;
         if (selRm && info.rm !== selRm) return false;
         if (selAm && info.am !== selAm) return false;
         if (selCity && info.city !== selCity) return false;
@@ -790,17 +791,15 @@
 
         centreRows.push({ ...info, allotted: cAllotted, tot: cTot, adh: cAdh, na: cNa, rate: cRate });
 
-        if (info.rm) {
-          const rmKey = info.rm;
-          if (!rmStats.has(rmKey)) {
-            rmStats.set(rmKey, { rm: rmKey, rawRm: info.rm, centres: 0, allotted: 0, rolls: 0, adh: 0 });
-          }
-          const rmObj = rmStats.get(rmKey);
-          rmObj.centres += 1;
-          rmObj.allotted += cAllotted;
-          rmObj.rolls += cTot;
-          rmObj.adh += cAdh;
+        const rmKey = info.rm;
+        if (!rmStats.has(rmKey)) {
+          rmStats.set(rmKey, { rm: rmKey, rawRm: info.rm, centres: 0, allotted: 0, rolls: 0, adh: 0 });
         }
+        const rmObj = rmStats.get(rmKey);
+        rmObj.centres += 1;
+        rmObj.allotted += cAllotted;
+        rmObj.rolls += cTot;
+        rmObj.adh += cAdh;
       });
 
       centreRows.sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
