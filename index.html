@@ -24,90 +24,99 @@
     }
 
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); font-size: 13px; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-size: 13px; overflow-x: hidden; }
 
     .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
       background: var(--navy);
       color: #ffffff;
-      padding: 14px 24px;
+      padding: 12px 20px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       border-bottom: 1px solid #1e293b;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
     }
+    .brand-left { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
     .brand-title { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
     .brand-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
 
+    .nav-tabs { display: flex; gap: 6px; background: #1e293b; padding: 3px; border-radius: 7px; }
+    .tab-btn {
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: #ffffff; color: var(--navy); }
+
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    select, input[type="search"], button {
-      height: 34px;
-      padding: 0 11px;
+    select, input[type="search"], button.ctrl-btn {
+      height: 32px;
+      padding: 0 10px;
       border-radius: 6px;
       border: 1px solid #cbd5e1;
       font-size: 12.5px;
       background: #ffffff;
       color: var(--text);
     }
-    input[type="search"] { width: 190px; }
-    button {
+    input[type="search"] { width: 180px; }
+    button.ctrl-btn {
       background: var(--accent);
       color: #ffffff;
       border-color: var(--accent);
       font-weight: 600;
       cursor: pointer;
     }
-    button:hover { background: #1e40af; }
-    button.ghost {
+    button.ctrl-btn:hover { background: #1e40af; }
+    button.ctrl-btn.ghost {
       background: transparent;
       color: #e2e8f0;
       border-color: #334155;
       font-weight: 500;
     }
-    button.ghost:hover { background: #1e293b; color: #ffffff; }
+    button.ctrl-btn.ghost:hover { background: #1e293b; color: #ffffff; }
 
-    .wrap { max-width: 1440px; margin: 20px auto; padding: 0 20px; }
+    .wrap { width: 100%; max-width: 1440px; margin: 18px auto; padding: 0 18px; }
+    .wrap.full-width { max-width: 100%; }
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
     }
     .kpi-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 16px 18px;
+      padding: 14px 16px;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
-    .kpi-label {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-    }
-    .kpi-value {
-      font-size: 26px;
-      font-weight: 700;
-      margin-top: 8px;
-      font-variant-numeric: tabular-nums;
-    }
-    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .kpi-value { font-size: 24px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
     .c-success { color: var(--success); }
     .c-info { color: var(--info); }
 
-    .grid-2 {
+    .overview-grid {
       display: grid;
-      grid-template-columns: 420px 1fr;
+      grid-template-columns: 390px 1fr;
       gap: 16px;
       align-items: start;
       margin-bottom: 18px;
     }
     @media (max-width: 1080px) {
-      .grid-2 { grid-template-columns: 1fr; }
+      .overview-grid { grid-template-columns: 1fr; }
     }
 
     .card {
@@ -116,9 +125,10 @@
       border-radius: 10px;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
       overflow: hidden;
+      margin-bottom: 18px;
     }
     .card-head {
-      padding: 13px 16px;
+      padding: 12px 16px;
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
@@ -129,25 +139,35 @@
     .card-title { font-size: 13.5px; font-weight: 600; color: var(--text); margin: 0; }
     .card-meta { font-size: 11.5px; color: var(--muted); }
 
-    .scroll-box { overflow: auto; max-height: 460px; }
+    .scroll-y { overflow-y: auto; overflow-x: hidden; max-height: 460px; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     th, td {
-      padding: 9px 12px;
+      padding: 8px 10px;
       border-bottom: 1px solid var(--border);
       text-align: left;
-      white-space: nowrap;
+      vertical-align: middle;
     }
     th {
       background: var(--surface-alt);
       color: #475569;
       font-weight: 600;
-      font-size: 11.5px;
+      font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.03em;
       position: sticky;
       top: 0;
-      z-index: 1;
+      z-index: 2;
     }
+
+    /* Full-width Centre-Wise tab table fits without horizontal scroll */
+    .full-table { table-layout: fixed; width: 100%; }
+    .full-table th, .full-table td {
+      white-space: normal;
+      word-break: break-word;
+      padding: 8px 8px;
+      font-size: 12px;
+    }
+
     tbody tr.clickable { cursor: pointer; }
     tbody tr.clickable:hover { background: #f8fafc; }
     tbody tr.active-row { background: var(--accent-soft); }
@@ -164,27 +184,36 @@
     .b-na { background: var(--info-bg); color: var(--info); }
     .b-pend { background: var(--warn-bg); color: var(--warn); }
 
-    .detail-panel { margin-bottom: 24px; display: none; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .detail-panel { display: none; }
     .detail-panel.open { display: block; }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div>
-      <div class="brand-title">TrustView Operations Portal</div>
-      <div class="brand-sub" id="syncStatus">Initializing...</div>
+    <div class="brand-left">
+      <div>
+        <div class="brand-title">TrustView Operations Portal</div>
+        <div class="brand-sub" id="syncStatus">Initializing...</div>
+      </div>
+      <nav class="nav-tabs" aria-label="Portal Views">
+        <button class="tab-btn active" id="tabBtnOverview" onclick="switchTab('overview')">Overview</button>
+        <button class="tab-btn" id="tabBtnCentres" onclick="switchTab('centres')">Centre-Wise</button>
+      </nav>
     </div>
     <div class="toolbar">
       <input id="searchBox" type="search" placeholder="Search code, centre, RM..." oninput="renderAll()" />
       <select id="rmFilter" onchange="onRmDropdownChange()"><option value="">All RMs</option></select>
       <select id="amFilter" onchange="renderAll()"><option value="">All AMs</option></select>
       <select id="cityFilter" onchange="renderAll()"><option value="">All Cities</option></select>
-      <button class="ghost" onclick="resetFilters()">Reset</button>
-      <button onclick="loadPortalData()">Refresh</button>
+      <button class="ctrl-btn ghost" onclick="resetFilters()">Reset</button>
+      <button class="ctrl-btn" onclick="loadPortalData()">Refresh</button>
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" id="mainWrap">
     <section class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">Total Allotted</div>
@@ -213,35 +242,77 @@
       </div>
     </section>
 
-    <section class="grid-2">
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">RM Summary (Click to Filter)</h2>
-          <span class="card-meta" id="rmCountMeta">0 RMs</span>
+    <!-- TAB 1: OVERVIEW -->
+    <div class="tab-pane active" id="paneOverview">
+      <section class="overview-grid">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">RM Summary (Click to Filter)</h2>
+            <span class="card-meta" id="rmCountMeta">0 RMs</span>
+          </div>
+          <div class="scroll-y">
+            <table>
+              <thead>
+                <tr>
+                  <th>RM</th>
+                  <th class="num">Centres</th>
+                  <th class="num">Allotted</th>
+                  <th class="num">Rolls</th>
+                  <th class="num">Aadhaar %</th>
+                </tr>
+              </thead>
+              <tbody id="rmSummaryBody"></tbody>
+            </table>
+          </div>
         </div>
-        <div class="scroll-box">
-          <table>
-            <thead>
-              <tr>
-                <th>RM</th>
-                <th class="num">Centres</th>
-                <th class="num">Allotted</th>
-                <th class="num">Rolls</th>
-                <th class="num">Aadhaar %</th>
-              </tr>
-            </thead>
-            <tbody id="rmSummaryBody"></tbody>
-          </table>
-        </div>
-      </div>
 
-      <div class="card">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Centre Snapshot (Click Row for Roll Details)</h2>
+            <span class="card-meta" id="overviewCentreMeta">0 centres</span>
+          </div>
+          <div class="scroll-y">
+            <table>
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>RM</th>
+                  <th>AM</th>
+                  <th>City</th>
+                  <th class="num">Rolls</th>
+                  <th class="num">Aadhaar</th>
+                  <th class="num">Non-Aadhaar</th>
+                  <th class="num">Aadhaar %</th>
+                </tr>
+              </thead>
+              <tbody id="overviewCentreBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 2: FULL CENTRE-WISE VIEW (NO HORIZONTAL SCROLL) -->
+    <div class="tab-pane" id="paneCentres">
+      <section class="card">
         <div class="card-head">
-          <h2 class="card-title">Centre-Wise Performance (Click Row for Roll Details)</h2>
+          <h2 class="card-title">Centre-Wise Performance (Full View • Click Row for Roll Details)</h2>
           <span class="card-meta" id="centreCountMeta">0 centres</span>
         </div>
-        <div class="scroll-box">
-          <table>
+        <div class="scroll-y" style="max-height:560px">
+          <table class="full-table">
+            <colgroup>
+              <col style="width:7%" />
+              <col style="width:11%" />
+              <col style="width:10%" />
+              <col style="width:10%" />
+              <col style="width:28%" />
+              <col style="width:6%" />
+              <col style="width:7%" />
+              <col style="width:7%" />
+              <col style="width:7%" />
+              <col style="width:7%" />
+            </colgroup>
             <thead>
               <tr>
                 <th>Code</th>
@@ -250,24 +321,25 @@
                 <th>City</th>
                 <th>Centre Name</th>
                 <th class="num">Allotted</th>
-                <th class="num">Roll Nos</th>
+                <th class="num">Rolls</th>
                 <th class="num">Aadhaar</th>
-                <th class="num">Non-Aadhaar</th>
-                <th class="num">Aadhaar %</th>
+                <th class="num">Non-Aad</th>
+                <th class="num">Adh %</th>
               </tr>
             </thead>
             <tbody id="centreBody"></tbody>
           </table>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
+    <!-- DRILLDOWN PANEL -->
     <section class="card detail-panel" id="detailPanel">
       <div class="card-head">
         <h2 class="card-title" id="detailTitle">Centre Roll Breakdown</h2>
-        <button class="ghost" style="color:#0f172a;border-color:#cbd5e1;height:28px;padding:0 10px" onclick="closeDetail()">Close</button>
+        <button class="ctrl-btn ghost" style="color:#0f172a;border-color:#cbd5e1;height:28px;padding:0 10px" onclick="closeDetail()">Close</button>
       </div>
-      <div class="scroll-box" style="max-height:340px">
+      <div class="scroll-y" style="max-height:340px">
         <table>
           <thead>
             <tr>
@@ -287,6 +359,7 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbw3bmYvz4IIcbg4pEFpNRypE9aasPCmaab7Q-2_yNqZ8iLH_0VyngLg7VYwdkNf-SYg/exec";
     let DATA = { rmMapping: [], nonAadhaar: [], transactions: [], totalAllotted: null };
     let selectedCentreKey = null;
+    let activeTab = "overview";
 
     const normCode = v => String(v ?? "").trim().replace(/^0+/, "") || "0";
     const fmtCode = v => String(v ?? "").trim().padStart(4, "0");
@@ -304,6 +377,15 @@
       }
       return 0;
     };
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.getElementById("tabBtnOverview").classList.toggle("active", tabName === "overview");
+      document.getElementById("tabBtnCentres").classList.toggle("active", tabName === "centres");
+      document.getElementById("paneOverview").classList.toggle("active", tabName === "overview");
+      document.getElementById("paneCentres").classList.toggle("active", tabName === "centres");
+      document.getElementById("mainWrap").classList.toggle("full-width", tabName === "centres");
+    }
 
     async function loadPortalData() {
       document.getElementById("syncStatus").textContent = "Syncing live records...";
@@ -530,6 +612,7 @@
         : "Of synced roll numbers";
 
       document.getElementById("rmCountMeta").textContent = st.rmRows.length + " RMs";
+      document.getElementById("overviewCentreMeta").textContent = st.centreRows.length + " centres";
       document.getElementById("centreCountMeta").textContent = st.centreRows.length + " centres";
 
       document.getElementById("rmSummaryBody").innerHTML = st.rmRows.map(r => {
@@ -544,6 +627,22 @@
           </tr>
         `;
       }).join("") || `<tr><td colspan="5">No RM records available.</td></tr>`;
+
+      document.getElementById("overviewCentreBody").innerHTML = st.centreRows.map(r => {
+        const active = selectedCentreKey === r.key ? "active-row" : "";
+        return `
+          <tr class="clickable ${active}" onclick="selectCentreRow('${esc(r.key)}')">
+            <td><strong>${esc(r.code)}</strong></td>
+            <td>${esc(r.rm)}</td>
+            <td>${esc(r.am)}</td>
+            <td>${esc(r.city)}</td>
+            <td class="num">${r.tot.toLocaleString()}</td>
+            <td class="num">${r.adh.toLocaleString()}</td>
+            <td class="num">${r.na.toLocaleString()}</td>
+            <td class="num">${(r.rate * 100).toFixed(1)}%</td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="8">No matching centres found.</td></tr>`;
 
       document.getElementById("centreBody").innerHTML = st.centreRows.map(r => {
         const active = selectedCentreKey === r.key ? "active-row" : "";
