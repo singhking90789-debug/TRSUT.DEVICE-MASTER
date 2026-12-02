@@ -71,7 +71,7 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
       gap: 14px;
       margin-bottom: 18px;
     }
@@ -95,17 +95,18 @@
       margin-top: 8px;
       font-variant-numeric: tabular-nums;
     }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
     .c-success { color: var(--success); }
     .c-info { color: var(--info); }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: 380px 1fr;
+      grid-template-columns: 420px 1fr;
       gap: 16px;
       align-items: start;
       margin-bottom: 18px;
     }
-    @media (max-width: 1060px) {
+    @media (max-width: 1080px) {
       .grid-2 { grid-template-columns: 1fr; }
     }
 
@@ -186,20 +187,29 @@
   <main class="wrap">
     <section class="kpi-grid">
       <div class="kpi-card">
+        <div class="kpi-label">Total Allotted</div>
+        <div class="kpi-value" id="kpiAllotted">0</div>
+        <div class="kpi-sub" id="kpiAllottedSub">Awaiting allotted field in sheet</div>
+      </div>
+      <div class="kpi-card">
         <div class="kpi-label">Total Roll Numbers</div>
         <div class="kpi-value" id="kpiTotal">0</div>
+        <div class="kpi-sub">Active / synced unique rolls</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Aadhaar Success</div>
         <div class="kpi-value c-success" id="kpiAdhaar">0</div>
+        <div class="kpi-sub">Verified transactions</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Non-Aadhaar Count</div>
         <div class="kpi-value c-info" id="kpiNonAdhaar">0</div>
+        <div class="kpi-sub">Non-Aadhaar records</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Aadhaar Success Rate</div>
         <div class="kpi-value c-success" id="kpiRate">0.0%</div>
+        <div class="kpi-sub" id="kpiRateSub">Of synced roll numbers</div>
       </div>
     </section>
 
@@ -215,6 +225,7 @@
               <tr>
                 <th>RM</th>
                 <th class="num">Centres</th>
+                <th class="num">Allotted</th>
                 <th class="num">Rolls</th>
                 <th class="num">Aadhaar %</th>
               </tr>
@@ -238,6 +249,7 @@
                 <th>AM</th>
                 <th>City</th>
                 <th>Centre Name</th>
+                <th class="num">Allotted</th>
                 <th class="num">Roll Nos</th>
                 <th class="num">Aadhaar</th>
                 <th class="num">Non-Aadhaar</th>
@@ -273,11 +285,25 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbw3bmYvz4IIcbg4pEFpNRypE9aasPCmaab7Q-2_yNqZ8iLH_0VyngLg7VYwdkNf-SYg/exec";
-    let DATA = { rmMapping: [], nonAadhaar: [], transactions: [] };
+    let DATA = { rmMapping: [], nonAadhaar: [], transactions: [], totalAllotted: null };
     let selectedCentreKey = null;
 
     const normCode = v => String(v ?? "").trim().replace(/^0+/, "") || "0";
     const fmtCode = v => String(v ?? "").trim().padStart(4, "0");
+    const toNum = v => {
+      const n = Number(String(v ?? "").replace(/,/g, "").trim());
+      return Number.isFinite(n) ? n : 0;
+    };
+    const pickAllotted = obj => {
+      if (!obj || typeof obj !== "object") return 0;
+      const keys = ["Total Allotted", "totalAllotted", "Allotted", "allotted", "Allotted Count", "Total Candidates"];
+      for (const k of keys) {
+        if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") {
+          return toNum(obj[k]);
+        }
+      }
+      return 0;
+    };
 
     async function loadPortalData() {
       document.getElementById("syncStatus").textContent = "Syncing live records...";
@@ -357,6 +383,7 @@
       const selAm = document.getElementById("amFilter").value;
       const selCity = document.getElementById("cityFilter").value;
       const q = document.getElementById("searchBox").value.trim().toLowerCase();
+      const filterActive = Boolean(selRm || selAm || selCity || q);
 
       const rmMap = new Map();
       (DATA.rmMapping || []).forEach(r => {
@@ -367,7 +394,8 @@
           rm: String(r["RM"] || "").trim(),
           am: String(r["AM"] || "").trim(),
           city: String(r["City"] || "").trim(),
-          name: String(r["Centre Name"] || "").trim()
+          name: String(r["Centre Name"] || "").trim(),
+          allotted: pickAllotted(r)
         });
       });
 
@@ -386,7 +414,8 @@
             rm: "",
             am: "",
             city: "",
-            name: String(tx["Centre Name"] || "").trim()
+            name: String(tx["Centre Name"] || "").trim(),
+            allotted: 0
           });
         }
 
@@ -428,10 +457,10 @@
       const centreRows = [];
       const rmStats = new Map();
 
-      let totalRolls = 0, adhaarDone = 0, nonAdhaarDone = 0;
+      let totalAllotted = 0, totalRolls = 0, adhaarDone = 0, nonAdhaarDone = 0;
 
       centreKeys.forEach(cKey => {
-        const info = rmMap.get(cKey) || { key: cKey, code: fmtCode(cKey), rm: "", am: "", city: "", name: "" };
+        const info = rmMap.get(cKey) || { key: cKey, code: fmtCode(cKey), rm: "", am: "", city: "", name: "", allotted: 0 };
         if (!matchesFilter(info)) return;
 
         const txMap = txByCentre.get(cKey) || new Map();
@@ -446,42 +475,59 @@
         });
 
         const cTot = rolls.size;
-        const cRate = cTot ? (cAdh / cTot) : 0;
+        const cAllotted = info.allotted || 0;
+        const cDenom = cAllotted > 0 ? cAllotted : cTot;
+        const cRate = cDenom ? (cAdh / cDenom) : 0;
 
+        totalAllotted += cAllotted;
         totalRolls += cTot;
         adhaarDone += cAdh;
         nonAdhaarDone += cNa;
 
-        centreRows.push({ ...info, tot: cTot, adh: cAdh, na: cNa, rate: cRate });
+        centreRows.push({ ...info, allotted: cAllotted, tot: cTot, adh: cAdh, na: cNa, rate: cRate });
 
         const rmKey = info.rm || "Unassigned RM";
         if (!rmStats.has(rmKey)) {
-          rmStats.set(rmKey, { rm: rmKey, rawRm: info.rm, centres: 0, rolls: 0, adh: 0 });
+          rmStats.set(rmKey, { rm: rmKey, rawRm: info.rm, centres: 0, allotted: 0, rolls: 0, adh: 0 });
         }
         const rmObj = rmStats.get(rmKey);
         rmObj.centres += 1;
+        rmObj.allotted += cAllotted;
         rmObj.rolls += cTot;
         rmObj.adh += cAdh;
       });
 
+      if (!filterActive && DATA.totalAllotted !== undefined && DATA.totalAllotted !== null && String(DATA.totalAllotted).trim() !== "") {
+        totalAllotted = toNum(DATA.totalAllotted);
+      }
+
       centreRows.sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
 
-      const rmRows = [...rmStats.values()].map(r => ({
-        ...r,
-        rate: r.rolls ? (r.adh / r.rolls) : 0
-      })).sort((a, b) => b.rolls - a.rolls || a.rm.localeCompare(b.rm));
+      const rmRows = [...rmStats.values()].map(r => {
+        const denom = r.allotted > 0 ? r.allotted : r.rolls;
+        return { ...r, rate: denom ? (r.adh / denom) : 0 };
+      }).sort((a, b) => b.rolls - a.rolls || a.rm.localeCompare(b.rm));
 
-      return { selRm, centreRows, rmRows, totalRolls, adhaarDone, nonAdhaarDone, txByCentre, naByCentre, rmMap };
+      return { selRm, centreRows, rmRows, totalAllotted, totalRolls, adhaarDone, nonAdhaarDone, txByCentre, naByCentre, rmMap };
     }
 
     function renderAll() {
       const st = buildComputedState();
-      const rateStr = st.totalRolls ? ((st.adhaarDone / st.totalRolls) * 100).toFixed(1) + "%" : "0.0%";
+      const hasAllotted = st.totalAllotted > 0;
+      const denom = hasAllotted ? st.totalAllotted : st.totalRolls;
+      const rateStr = denom ? ((st.adhaarDone / denom) * 100).toFixed(1) + "%" : "0.0%";
 
+      document.getElementById("kpiAllotted").textContent = st.totalAllotted.toLocaleString();
+      document.getElementById("kpiAllottedSub").textContent = hasAllotted
+        ? "From sheet allotted records"
+        : "Add Total Allotted in sheet/API to populate";
       document.getElementById("kpiTotal").textContent = st.totalRolls.toLocaleString();
       document.getElementById("kpiAdhaar").textContent = st.adhaarDone.toLocaleString();
       document.getElementById("kpiNonAdhaar").textContent = st.nonAdhaarDone.toLocaleString();
       document.getElementById("kpiRate").textContent = rateStr;
+      document.getElementById("kpiRateSub").textContent = hasAllotted
+        ? "Of total allotted"
+        : "Of synced roll numbers";
 
       document.getElementById("rmCountMeta").textContent = st.rmRows.length + " RMs";
       document.getElementById("centreCountMeta").textContent = st.centreRows.length + " centres";
@@ -492,11 +538,12 @@
           <tr class="clickable ${active}" onclick="selectRmFromSummary('${esc(r.rawRm)}')">
             <td><strong>${esc(r.rm)}</strong></td>
             <td class="num">${r.centres.toLocaleString()}</td>
+            <td class="num">${r.allotted.toLocaleString()}</td>
             <td class="num">${r.rolls.toLocaleString()}</td>
             <td class="num">${(r.rate * 100).toFixed(1)}%</td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="4">No RM records available.</td></tr>`;
+      }).join("") || `<tr><td colspan="5">No RM records available.</td></tr>`;
 
       document.getElementById("centreBody").innerHTML = st.centreRows.map(r => {
         const active = selectedCentreKey === r.key ? "active-row" : "";
@@ -507,13 +554,14 @@
             <td>${esc(r.am)}</td>
             <td>${esc(r.city)}</td>
             <td>${esc(r.name)}</td>
+            <td class="num">${r.allotted.toLocaleString()}</td>
             <td class="num">${r.tot.toLocaleString()}</td>
             <td class="num">${r.adh.toLocaleString()}</td>
             <td class="num">${r.na.toLocaleString()}</td>
             <td class="num">${(r.rate * 100).toFixed(1)}%</td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="9">No matching centres found.</td></tr>`;
+      }).join("") || `<tr><td colspan="10">No matching centres found.</td></tr>`;
     }
 
     function openCentreDetail(cKey) {
