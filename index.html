@@ -393,7 +393,7 @@
     .hero-meter-fill.ok { background: var(--ok); }
     .hero-meter-fill.info { background: var(--info); }
 
-    /* Non-Aadhaar RM Failure Reasons Panel on Overview */
+    /* Card View for RM-Wise Failure Reasons */
     .na-reasons-drawer {
       display: none;
       margin-bottom: 18px;
@@ -401,6 +401,101 @@
 
     .na-reasons-drawer.open {
       display: flex;
+    }
+
+    .rm-reason-cards-grid {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+      max-height: 520px;
+      overflow-y: auto;
+      background: #f6f9fc;
+    }
+
+    .rm-failure-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--err);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      box-shadow: 0 2px 6px rgba(7, 17, 32, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .rm-failure-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .rm-failure-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy-950);
+    }
+
+    .rm-failure-total-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--err-bg);
+      color: var(--err);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rm-reason-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rm-reason-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .rm-reason-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .rm-reason-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.35;
+      overflow-wrap: break-word;
+    }
+
+    .rm-reason-count {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--navy-950);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rm-reason-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      line-height: 1.35;
+      overflow-wrap: break-word;
     }
 
     /* Overview Graph & Progress Sections */
@@ -1031,7 +1126,7 @@
           <div class="hero-meter"><div class="hero-meter-fill ok" id="ovAdhaarBar" style="width:0%"></div></div>
         </div>
 
-        <div class="hero-kpi info clickable" id="ovNonAdhaarCard" onclick="toggleNonAdhaarReasonsPanel()" title="Click to view RM-wise failure reasons">
+        <div class="hero-kpi info clickable" id="ovNonAdhaarCard" onclick="toggleNonAdhaarReasonsPanel()" title="Click to view RM-wise failure reasons in card view">
           <div class="hero-kpi-top">
             <span class="hero-kpi-title">Non-Aadhaar</span>
             <span class="hero-kpi-tag" id="ovNonAdhaarPct">0.0%</span>
@@ -1042,34 +1137,19 @@
         </div>
       </section>
 
-      <!-- RM-WISE FAILURE REASONS PANEL (OPENS ON NON-AADHAAR CARD CLICK) -->
+      <!-- RM-WISE FAILURE REASONS CARD VIEW (OPENS ON NON-AADHAAR CARD CLICK) -->
       <section class="panel na-reasons-drawer" id="naReasonsPanel">
         <div class="panel-head">
           <div class="panel-title-wrap">
             <span class="panel-accent-bar err"></span>
-            <h2 class="panel-title" id="naReasonsTitle">RM-Wise Failure Reasons (Non-Aadhaar / Failed Transactions)</h2>
+            <h2 class="panel-title" id="naReasonsTitle">RM-Wise Failure Reasons (Card View)</h2>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <span class="panel-badge" id="naReasonsMeta">0 items</span>
+            <span class="panel-badge" id="naReasonsMeta">0 RMs</span>
             <button class="btn btn-light" style="height:25px;padding:0 10px;font-size:11px" onclick="closeNonAdhaarReasonsPanel()">Close</button>
           </div>
         </div>
-        <div class="table-scroll" style="max-height:360px">
-          <table>
-            <thead>
-              <tr>
-                <th class="num">#</th>
-                <th>RM</th>
-                <th>Failure Reason</th>
-                <th class="num">Failed Count</th>
-                <th class="num">Share %</th>
-                <th class="num">Centres</th>
-                <th class="wrap-col">Roll Numbers</th>
-              </tr>
-            </thead>
-            <tbody id="naReasonsBody"></tbody>
-          </table>
-        </div>
+        <div class="rm-reason-cards-grid" id="naReasonsCardsGrid"></div>
       </section>
 
       <section class="overview-charts-grid">
@@ -1945,22 +2025,44 @@
       naPanelEl.classList.toggle("open", showNonAdhaarReasons);
 
       if (showNonAdhaarReasons) {
-        const totalReasonCount = st.rmReasonRows.reduce((acc, r) => acc + r.count, 0);
-        document.getElementById("naReasonsMeta").textContent = `${st.rmReasonRows.length} RM-Reason rows • ${totalReasonCount.toLocaleString()} total`;
-        document.getElementById("naReasonsBody").innerHTML = st.rmReasonRows.map((item, idx) => {
-          const ratio = totalReasonCount ? (item.count / totalReasonCount) : 0;
-          return `
-            <tr>
-              <td class="num">${idx + 1}</td>
-              <td><strong>${esc(item.rm)}</strong></td>
-              <td class="wrap-col">${esc(item.reason)}</td>
-              <td class="num"><strong>${item.count.toLocaleString()}</strong></td>
-              <td class="num">${rateCell(ratio)}</td>
-              <td class="num">${item.centresCount.toLocaleString()}</td>
-              <td class="wrap-col">${esc(item.rollsText || "-")}</td>
-            </tr>
-          `;
-        }).join("") || `<tr><td colspan="7">No RM failure reason records found for current filters.</td></tr>`;
+        const groupedByRm = new Map();
+        st.rmReasonRows.forEach(item => {
+          if (!groupedByRm.has(item.rm)) {
+            groupedByRm.set(item.rm, { rm: item.rm, totalFailed: 0, reasons: [] });
+          }
+          const grp = groupedByRm.get(item.rm);
+          grp.totalFailed += item.count;
+          grp.reasons.push(item);
+        });
+
+        const rmCards = [...groupedByRm.values()].sort((a, b) => b.totalFailed - a.totalFailed || a.rm.localeCompare(b.rm));
+        const grandTotalFailed = rmCards.reduce((sum, g) => sum + g.totalFailed, 0);
+
+        document.getElementById("naReasonsMeta").textContent = `${rmCards.length} RMs • ${grandTotalFailed.toLocaleString()} total`;
+        document.getElementById("naReasonsCardsGrid").innerHTML = rmCards.map(grp => `
+          <div class="rm-failure-card">
+            <div class="rm-failure-card-head">
+              <span class="rm-failure-name">${esc(grp.rm)}</span>
+              <span class="rm-failure-total-pill">${grp.totalFailed.toLocaleString()} Failed</span>
+            </div>
+            <div class="rm-reason-rows">
+              ${grp.reasons.map(r => {
+                const sharePct = grp.totalFailed > 0 ? ((r.count / grp.totalFailed) * 100).toFixed(1) : "0.0";
+                return `
+                  <div class="rm-reason-item">
+                    <div class="rm-reason-top">
+                      <span class="rm-reason-text">${esc(r.reason)}</span>
+                      <span class="rm-reason-count">${r.count.toLocaleString()} (${sharePct}%)</span>
+                    </div>
+                    <div class="rm-reason-sub">
+                      <strong>Centres:</strong> ${r.centresCount.toLocaleString()} &nbsp;•&nbsp; <strong>Rolls:</strong> ${esc(r.rollsText || "-")}
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `).join("") || `<div class="empty-side-note">No RM failure reason records found for current filters.</div>`;
       }
 
       document.getElementById("ovSplitBadge").textContent = `${pres.toLocaleString()} Present`;
