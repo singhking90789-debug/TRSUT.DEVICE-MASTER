@@ -31,7 +31,7 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-size: 13px; }
 
-    /* Fixed Top Header & Filter Strip */
+    /* Frozen Top Header, Filter Strip & KPI Cards */
     .fixed-header {
       position: fixed;
       top: 0;
@@ -39,14 +39,15 @@
       right: 0;
       z-index: 50;
       background: var(--bg);
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
     }
 
     .topbar {
       background: var(--header-bg);
       color: #ffffff;
       border-bottom: 1px solid var(--header-border);
-      padding: 10px 20px;
+      padding: 9px 20px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -95,16 +96,17 @@
     .btn-light { background: #ffffff; color: var(--ink); border-color: var(--line); }
     .btn-light:hover { background: var(--surface-hover); }
 
-    .filter-bar-wrap {
-      padding: 8px 18px;
+    .frozen-body {
+      padding: 8px 18px 10px;
       background: var(--bg);
-      border-bottom: 1px solid var(--line);
     }
+
     .filter-strip {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 9px;
-      padding: 8px 14px;
+      padding: 7px 14px;
+      margin-bottom: 10px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -120,7 +122,7 @@
     }
     .filter-strip input[type="search"],
     .filter-strip select {
-      height: 30px;
+      height: 29px;
       padding: 0 10px;
       border-radius: 6px;
       border: 1px solid var(--line);
@@ -136,33 +138,32 @@
       background: #ffffff;
     }
 
-    /* Main Container */
-    .page { width: 100%; max-width: 1440px; margin: 0 auto 28px; padding: 118px 18px 0; overflow-x: clip; }
-    .page.wide { max-width: 100%; }
-
-    /* KPI Row */
+    /* Frozen KPI Row */
     .kpi-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
     }
     .kpi-box {
       background: var(--surface);
       border: 1px solid var(--line);
       border-top: 3px solid var(--primary);
-      border-radius: 9px;
-      padding: 13px 16px;
+      border-radius: 8px;
+      padding: 10px 14px;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
     }
     .kpi-box.ok { border-top-color: var(--ok); }
     .kpi-box.info { border-top-color: var(--info); }
     .kpi-box.slate { border-top-color: #475569; }
-    .kpi-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); }
-    .kpi-num { font-size: 25px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; color: var(--ink); }
+    .kpi-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); }
+    .kpi-num { font-size: 22px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; color: var(--ink); }
     .kpi-num.ok { color: var(--ok); }
     .kpi-num.info { color: var(--info); }
-    .kpi-note { font-size: 11px; color: var(--ink-muted); margin-top: 3px; }
+    .kpi-note { font-size: 10.5px; color: var(--ink-muted); margin-top: 2px; }
+
+    /* Scrollable Dashboard Content Container */
+    .page { width: 100%; max-width: 1440px; margin: 0 auto 28px; padding: 220px 18px 0; overflow-x: clip; }
+    .page.wide { max-width: 100%; }
 
     /* Overview Two-Column Grid */
     .dash-grid {
@@ -277,7 +278,7 @@
       </div>
     </header>
 
-    <div class="filter-bar-wrap">
+    <div class="frozen-body">
       <section class="filter-strip">
         <span class="filter-label">Filters</span>
         <input id="searchBox" type="search" placeholder="Search code, RM, AM, city, centre..." oninput="renderAll()" />
@@ -286,38 +287,38 @@
         <select id="cityFilter" onchange="renderAll()"><option value="">All Cities</option></select>
         <button class="btn btn-light" onclick="clearFilters()">Reset</button>
       </section>
+
+      <section class="kpi-strip">
+        <div class="kpi-box slate">
+          <div class="kpi-title">Total Allotted</div>
+          <div class="kpi-num" id="kpiAllotted">0</div>
+          <div class="kpi-note" id="kpiAllottedSub">Awaiting allotted field in sheet</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-title">Total Roll Numbers</div>
+          <div class="kpi-num" id="kpiTotal">0</div>
+          <div class="kpi-note">Active / synced unique rolls</div>
+        </div>
+        <div class="kpi-box ok">
+          <div class="kpi-title">Aadhaar Success</div>
+          <div class="kpi-num ok" id="kpiAdhaar">0</div>
+          <div class="kpi-note">Verified transactions</div>
+        </div>
+        <div class="kpi-box info">
+          <div class="kpi-title">Non-Aadhaar Count</div>
+          <div class="kpi-num info" id="kpiNonAdhaar">0</div>
+          <div class="kpi-note">Non-Aadhaar records</div>
+        </div>
+        <div class="kpi-box ok">
+          <div class="kpi-title">Aadhaar Success Rate</div>
+          <div class="kpi-num ok" id="kpiRate">0.0%</div>
+          <div class="kpi-note" id="kpiRateSub">Of synced roll numbers</div>
+        </div>
+      </section>
     </div>
   </div>
 
   <main class="page" id="pageWrap">
-    <section class="kpi-strip">
-      <div class="kpi-box slate">
-        <div class="kpi-title">Total Allotted</div>
-        <div class="kpi-num" id="kpiAllotted">0</div>
-        <div class="kpi-note" id="kpiAllottedSub">Awaiting allotted field in sheet</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-title">Total Roll Numbers</div>
-        <div class="kpi-num" id="kpiTotal">0</div>
-        <div class="kpi-note">Active / synced unique rolls</div>
-      </div>
-      <div class="kpi-box ok">
-        <div class="kpi-title">Aadhaar Success</div>
-        <div class="kpi-num ok" id="kpiAdhaar">0</div>
-        <div class="kpi-note">Verified transactions</div>
-      </div>
-      <div class="kpi-box info">
-        <div class="kpi-title">Non-Aadhaar Count</div>
-        <div class="kpi-num info" id="kpiNonAdhaar">0</div>
-        <div class="kpi-note">Non-Aadhaar records</div>
-      </div>
-      <div class="kpi-box ok">
-        <div class="kpi-title">Aadhaar Success Rate</div>
-        <div class="kpi-num ok" id="kpiRate">0.0%</div>
-        <div class="kpi-note" id="kpiRateSub">Of synced roll numbers</div>
-      </div>
-    </section>
-
     <!-- OVERVIEW PANE -->
     <div class="view-pane active" id="viewOverview">
       <section class="dash-grid">
@@ -777,6 +778,8 @@
           </tr>
         `;
       }).join("") || `<tr><td colspan="10">No matching centres found.</td></tr>`;
+
+      syncHeaderOffset();
     }
 
     function openDrawer(cKey) {
