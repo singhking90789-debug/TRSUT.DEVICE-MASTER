@@ -35,7 +35,7 @@
       --shadow-header: 0 8px 24px rgba(7, 17, 32, 0.11);
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
     }
@@ -43,6 +43,9 @@
     html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
       background: var(--bg);
       color: var(--ink);
       font-size: clamp(12px, 0.9vw, 13px);
@@ -54,6 +57,9 @@
       top: 0;
       left: 0;
       right: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
       z-index: 50;
       background: var(--bg);
       border-bottom: 1px solid var(--line);
@@ -64,26 +70,30 @@
       background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 60%, var(--navy-800) 100%);
       color: #ffffff;
       border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-      padding: 10px clamp(14px, 1.8vw, 24px);
+      padding: 10px clamp(12px, 1.6vw, 22px);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      width: 100%;
+      max-width: 100%;
     }
 
     .brand-group {
       display: flex;
       align-items: center;
-      gap: clamp(14px, 1.8vw, 26px);
+      gap: clamp(12px, 1.6vw, 24px);
       flex-wrap: wrap;
       min-width: 0;
+      max-width: 100%;
     }
 
     .brand-mark {
       display: inline-flex;
       align-items: center;
       gap: 9px;
+      min-width: 0;
     }
 
     .brand-dot {
@@ -119,11 +129,12 @@
       border: 1px solid rgba(148, 163, 184, 0.22);
       gap: 4px;
       flex-wrap: wrap;
+      max-width: 100%;
     }
 
     .nav-pill {
       height: clamp(29px, 2.4vw, 33px);
-      padding: 0 clamp(11px, 1.2vw, 15px);
+      padding: 0 clamp(10px, 1.2vw, 15px);
       border-radius: 6px;
       border: none;
       background: transparent;
@@ -153,11 +164,12 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-shrink: 0;
     }
 
     .btn {
       height: clamp(29px, 2.4vw, 33px);
-      padding: 0 clamp(12px, 1.2vw, 16px);
+      padding: 0 clamp(11px, 1.2vw, 15px);
       border-radius: var(--radius-md);
       border: 1px solid transparent;
       font-size: clamp(11.5px, 0.9vw, 12.5px);
@@ -194,19 +206,24 @@
     .frozen-body {
       padding: 10px clamp(12px, 1.6vw, 22px) 12px;
       background: var(--bg);
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
     }
 
     .filter-strip {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius-lg);
-      padding: 8px clamp(12px, 1.2vw, 16px);
+      padding: 8px clamp(10px, 1.2vw, 16px);
       margin-bottom: 10px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
       box-shadow: var(--shadow-card);
+      width: 100%;
+      max-width: 100%;
     }
 
     .filter-label {
@@ -232,17 +249,18 @@
       color: var(--ink);
       font-size: clamp(11.5px, 0.9vw, 12.5px);
       min-width: 0;
+      max-width: 100%;
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
     .filter-strip input[type="search"] {
-      flex: 1 1 200px;
-      max-width: 290px;
+      flex: 1 1 180px;
+      max-width: 280px;
     }
 
     .filter-strip select {
       flex: 0 1 auto;
-      min-width: 125px;
+      min-width: 115px;
     }
 
     .filter-strip input[type="search"]:focus,
@@ -255,8 +273,22 @@
 
     .kpi-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(clamp(145px, 16vw, 200px), 1fr));
-      gap: clamp(9px, 1vw, 14px);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: clamp(8px, 1vw, 14px);
+      width: 100%;
+      max-width: 100%;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .kpi-strip {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
 
     .kpi-box {
@@ -264,9 +296,11 @@
       border: 1px solid var(--line);
       border-top: 3px solid var(--accent);
       border-radius: var(--radius-lg);
-      padding: clamp(10px, 1vw, 13px) clamp(12px, 1.2vw, 16px);
+      padding: clamp(10px, 1vw, 13px) clamp(11px, 1.15vw, 15px);
       box-shadow: var(--shadow-card);
       min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
     }
 
     .kpi-box.slate { border-top-color: var(--navy-900); }
@@ -285,12 +319,15 @@
     }
 
     .kpi-num {
-      font-size: clamp(19px, 1.75vw, 24px);
+      font-size: clamp(18px, 1.7vw, 23px);
       font-weight: 700;
       margin-top: 5px;
       font-variant-numeric: tabular-nums;
       color: var(--ink);
       line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .kpi-num.ok { color: var(--ok); }
@@ -298,35 +335,37 @@
 
     .page {
       width: 100%;
-      max-width: 1440px;
+      max-width: 100%;
       margin: 0 auto 32px;
       padding: 210px clamp(12px, 1.6vw, 22px) 0;
-      overflow-x: clip;
-    }
-
-    .page.wide {
-      max-width: 100%;
+      overflow-x: hidden;
     }
 
     .dash-grid {
       display: grid;
-      grid-template-columns: minmax(350px, 470px) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
       gap: 16px;
       align-items: start;
       margin-bottom: 18px;
+      width: 100%;
+      max-width: 100%;
     }
 
     .na-side-grid {
       display: grid;
-      grid-template-columns: minmax(350px, 470px) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
       gap: 16px;
       align-items: stretch;
       margin-bottom: 18px;
+      width: 100%;
+      max-width: 100%;
     }
 
     @media (max-width: 1024px) {
       .dash-grid,
-      .na-side-grid { grid-template-columns: 1fr; }
+      .na-side-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
 
     .panel {
@@ -337,6 +376,7 @@
       overflow: hidden;
       margin-bottom: 18px;
       min-width: 0;
+      max-width: 100%;
       display: flex;
       flex-direction: column;
     }
@@ -354,6 +394,8 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .panel-title-wrap {
@@ -361,6 +403,7 @@
       align-items: center;
       gap: 8px;
       min-width: 0;
+      max-width: 100%;
     }
 
     .panel-accent-bar {
@@ -380,6 +423,7 @@
       font-weight: 700;
       color: var(--navy-950);
       letter-spacing: -0.005em;
+      overflow-wrap: break-word;
     }
 
     .panel-badge {
@@ -393,6 +437,7 @@
       color: #334155;
       border: 1px solid #dce5f0;
       white-space: nowrap;
+      max-width: 100%;
     }
 
     .panel-badge.active-rm {
@@ -404,6 +449,7 @@
     .table-scroll {
       overflow: auto;
       max-height: 440px;
+      max-width: 100%;
       flex: 1 1 auto;
     }
 
@@ -411,6 +457,7 @@
       overflow: auto;
       max-height: calc(100vh - var(--header-h, 215px) - 42px);
       min-height: 320px;
+      max-width: 100%;
       flex: 1 1 auto;
     }
 
@@ -456,8 +503,8 @@
     .full-grid-table td.centre-col,
     td.wrap-col {
       white-space: normal;
-      min-width: 190px;
-      max-width: 480px;
+      min-width: 180px;
+      max-width: 440px;
     }
 
     .full-grid-table td:not(.centre-col):not(.wrap-col),
@@ -563,7 +610,7 @@
     .mini-bar {
       position: relative;
       display: inline-block;
-      width: clamp(44px, 4.2vw, 60px);
+      width: clamp(40px, 3.8vw, 56px);
       height: 7px;
       background: #e2e8f0;
       border-radius: 999px;
@@ -596,21 +643,24 @@
     .pill-err { background: var(--err-bg); color: var(--err); }
 
     .empty-side-note {
-      padding: 36px 20px;
+      padding: 32px 18px;
       text-align: center;
       color: var(--ink-muted);
       font-size: 12px;
+      line-height: 1.5;
       background: linear-gradient(180deg, #ffffff 0%, #fafcff 100%);
       height: 100%;
+      min-height: 160px;
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow-wrap: break-word;
     }
 
-    .view-pane { display: none; }
+    .view-pane { display: none; max-width: 100%; overflow-x: hidden; }
     .view-pane.active { display: block; }
     .drawer-panel { display: none; }
-    .drawer-panel.open { display: block; }
+    .drawer-panel.open { display: flex; }
   </style>
 </head>
 <body>
@@ -754,7 +804,7 @@
               <span class="panel-accent-bar info"></span>
               <h2 class="panel-title" id="naSideTitle">Unmatched Centres & Roll Numbers</h2>
             </div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%">
               <span class="panel-badge" id="naSideMeta">Select an RM on the left</span>
               <button class="btn btn-light" id="naSideClearBtn" style="height:25px;padding:0 10px;font-size:11px;display:none" onclick="clearSelectedNaRm()">Clear</button>
             </div>
