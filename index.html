@@ -489,10 +489,10 @@
       flex: 1 1 auto;
     }
 
-    /* Overview Split: Large Circle Graph Left + Reasons Table Right */
+    /* Overview Split: Extra-Large Circle Graph Left + Reasons Table Right */
     .overview-charts-grid {
       display: grid;
-      grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
       gap: clamp(12px, 1.2vw, 16px);
       align-items: stretch;
       margin-bottom: 14px;
@@ -507,25 +507,17 @@
     }
 
     .chart-card-body {
-      padding: 18px 20px;
+      padding: 18px 16px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      flex: 1 1 auto;
-      justify-content: center;
-    }
-
-    .donut-layout {
-      display: flex;
       align-items: center;
-      gap: 22px;
-      flex-wrap: wrap;
       justify-content: center;
+      flex: 1 1 auto;
     }
 
     .donut-ring {
-      width: 196px;
-      height: 196px;
+      width: 236px;
+      height: 236px;
       border-radius: 50%;
       position: relative;
       display: grid;
@@ -537,8 +529,8 @@
 
     .donut-ring::before {
       content: "";
-      width: 134px;
-      height: 134px;
+      width: 158px;
+      height: 158px;
       border-radius: 50%;
       background: var(--surface);
       box-shadow: 0 0 0 1px var(--line);
@@ -546,66 +538,48 @@
 
     .donut-center {
       position: absolute;
+      width: 146px;
       text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
       line-height: 1.15;
     }
 
-    .donut-center strong {
-      display: block;
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--navy-950);
-      font-variant-numeric: tabular-nums;
+    .donut-stat-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
     }
 
-    .donut-center span {
-      font-size: 11px;
+    .donut-stat-label {
+      font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--ink-muted);
     }
 
-    .legend-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      flex: 1 1 160px;
-      min-width: 0;
-    }
-
-    .legend-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 12px;
-      border-radius: 8px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--line);
-      font-size: 12px;
-    }
-
-    .legend-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-
-    .legend-swatch {
-      width: 11px;
-      height: 11px;
-      border-radius: 3px;
-      flex-shrink: 0;
-    }
-
-    .legend-val {
-      font-weight: 700;
+    .donut-stat-val.ok {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ok);
       font-variant-numeric: tabular-nums;
-      color: var(--navy-950);
-      white-space: nowrap;
+    }
+
+    .donut-stat-val.err {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--err);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .donut-divider {
+      width: 72px;
+      height: 1px;
+      background: var(--line);
     }
 
     .ov-reasons-scroll {
@@ -1133,21 +1107,16 @@
             <span class="panel-badge" id="ovSplitBadge">0 Present</span>
           </div>
           <div class="chart-card-body">
-            <div class="donut-layout">
-              <div class="donut-ring" id="txDonut">
-                <div class="donut-center">
-                  <strong id="donutCenterPct">0%</strong>
-                  <span>Success</span>
+            <div class="donut-ring" id="txDonut">
+              <div class="donut-center">
+                <div class="donut-stat-block">
+                  <span class="donut-stat-label">Tx Success</span>
+                  <span class="donut-stat-val ok" id="donutSuccessText">0 (0.0%)</span>
                 </div>
-              </div>
-              <div class="legend-list">
-                <div class="legend-item">
-                  <span class="legend-left"><span class="legend-swatch" style="background:var(--ok)"></span>Tx Success</span>
-                  <span class="legend-val" id="legendSuccess">0</span>
-                </div>
-                <div class="legend-item">
-                  <span class="legend-left"><span class="legend-swatch" style="background:var(--err)"></span>Tx Failed</span>
-                  <span class="legend-val" id="legendFailed">0</span>
+                <div class="donut-divider"></div>
+                <div class="donut-stat-block">
+                  <span class="donut-stat-label">Tx Failed</span>
+                  <span class="donut-stat-val err" id="donutFailedText">0 (0.0%)</span>
                 </div>
               </div>
             </div>
@@ -1858,9 +1827,8 @@
       }
 
       document.getElementById("ovSplitBadge").textContent = `${pres.toLocaleString()} Present`;
-      document.getElementById("donutCenterPct").textContent = pres > 0 ? okPresShare.toFixed(0) + "%" : "0%";
-      document.getElementById("legendSuccess").textContent = `${okCount.toLocaleString()} (${pres > 0 ? okPresShare.toFixed(1) : "0.0"}%)`;
-      document.getElementById("legendFailed").textContent = `${failCount.toLocaleString()} (${pres > 0 ? failPresShare.toFixed(1) : "0.0"}%)`;
+      document.getElementById("donutSuccessText").textContent = `${okCount.toLocaleString()} (${pres > 0 ? okPresShare.toFixed(1) : "0.0"}%)`;
+      document.getElementById("donutFailedText").textContent = `${failCount.toLocaleString()} (${pres > 0 ? failPresShare.toFixed(1) : "0.0"}%)`;
 
       const donutEl = document.getElementById("txDonut");
       if (pres > 0) {
