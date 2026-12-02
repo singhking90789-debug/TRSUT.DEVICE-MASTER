@@ -196,7 +196,9 @@
     .panel-title { margin: 0; font-size: 13px; font-weight: 700; color: var(--ink); }
     .panel-sub { font-size: 11px; color: var(--ink-muted); }
 
-    .table-scroll { overflow-y: auto; overflow-x: hidden; max-height: 480px; }
+    .table-scroll { overflow: auto; max-height: 480px; }
+    .centre-table-wrap { overflow: auto; max-height: 600px; }
+
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     th, td {
       padding: 8px 10px;
@@ -220,15 +222,48 @@
     }
 
     .full-grid-table { table-layout: auto; width: 100%; }
-    .full-grid-table th, .full-grid-table td { padding: 8px 8px; font-size: 12px; }
+    .full-grid-table th, .full-grid-table td { padding: 8px 10px; font-size: 12px; }
     .full-grid-table td.centre-col,
     td.wrap-col {
       white-space: normal;
-      min-width: 200px;
+      min-width: 220px;
       max-width: 520px;
     }
     .full-grid-table td:not(.centre-col),
     .full-grid-table th { white-space: nowrap; }
+
+    /* Freeze CODE and RM columns on Centre-Wise table */
+    .full-grid-table th.sticky-col-1,
+    .full-grid-table td.sticky-col-1 {
+      position: sticky;
+      left: 0;
+      min-width: 72px;
+      background: var(--surface);
+      z-index: 3;
+      box-shadow: 1px 0 0 var(--line);
+    }
+    .full-grid-table th.sticky-col-2,
+    .full-grid-table td.sticky-col-2 {
+      position: sticky;
+      left: 72px;
+      min-width: 145px;
+      background: var(--surface);
+      z-index: 3;
+      box-shadow: 2px 0 6px rgba(15, 23, 42, 0.06);
+    }
+    .full-grid-table th.sticky-col-1,
+    .full-grid-table th.sticky-col-2 {
+      background: var(--surface-subtle);
+      z-index: 4;
+    }
+    .full-grid-table tbody tr.row-click:hover td.sticky-col-1,
+    .full-grid-table tbody tr.row-click:hover td.sticky-col-2 {
+      background: var(--surface-hover);
+    }
+    .full-grid-table tbody tr.row-selected td.sticky-col-1,
+    .full-grid-table tbody tr.row-selected td.sticky-col-2 {
+      background: var(--primary-tint);
+    }
 
     tbody tr.row-click { cursor: pointer; }
     tbody tr.row-click:hover { background: var(--surface-hover); }
@@ -380,16 +415,12 @@
     <!-- CENTRE-WISE FULL PANE -->
     <div class="view-pane" id="viewCentres">
       <section class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Centre-Wise Performance (Full Sheet View)</h2>
-          <span class="panel-sub" id="centreCountMeta">0 centres</span>
-        </div>
-        <div class="table-scroll" style="max-height:560px">
+        <div class="centre-table-wrap">
           <table class="full-grid-table">
             <thead>
               <tr>
-                <th>Code</th>
-                <th>RM</th>
+                <th class="sticky-col-1">Code</th>
+                <th class="sticky-col-2">RM</th>
                 <th>AM</th>
                 <th>City</th>
                 <th>Centre Name</th>
@@ -740,7 +771,6 @@
       document.getElementById("kpiRate").textContent = rateStr;
 
       document.getElementById("rmCountMeta").textContent = st.rmRows.length + " RMs • Click to filter";
-      document.getElementById("centreCountMeta").textContent = st.centreRows.length + " centres";
       document.getElementById("txReasonMeta").textContent = st.txReasons.length + " reasons";
 
       document.getElementById("rmSummaryBody").innerHTML = st.rmRows.map(r => {
@@ -773,8 +803,8 @@
         const active = selectedCentreKey === r.key ? "row-selected" : "";
         return `
           <tr class="row-click ${active}" onclick="toggleCentreDetail('${esc(r.key)}')">
-            <td><strong>${esc(r.code)}</strong></td>
-            <td>${esc(r.rm)}</td>
+            <td class="sticky-col-1"><strong>${esc(r.code)}</strong></td>
+            <td class="sticky-col-2">${esc(r.rm)}</td>
             <td>${esc(r.am)}</td>
             <td>${esc(r.city)}</td>
             <td class="centre-col">${esc(r.name)}</td>
