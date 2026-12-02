@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TrustView Operations Portal</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg: #eef2f6;
@@ -178,7 +179,7 @@
     /* Overview Two-Column Grid */
     .dash-grid {
       display: grid;
-      grid-template-columns: minmax(340px, 440px) minmax(0, 1fr);
+      grid-template-columns: minmax(340px, 460px) minmax(0, 1fr);
       gap: 14px;
       align-items: start;
       margin-bottom: 16px;
@@ -471,7 +472,9 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbw3bmYvz4IIcbg4pEFpNRypE9aasPCmaab7Q-2_yNqZ8iLH_0VyngLg7VYwdkNf-SYg/exec";
-    let DATA = { rmMapping: [], nonAadhaar: [], transactions: [], totalAllotted: null };
+    const ROLL_REPORT_URL = "https://trustview.in/api/exa/exceldownload?shift=67054&type=roll_no";
+
+    let DATA = { rmMapping: [], nonAadhaar: [], transactions: [], rollReport: [], totalAllotted: null };
     let selectedCentreKey = null;
     let currentView = "overview";
 
@@ -481,15 +484,38 @@
       const n = Number(String(v ?? "").replace(/,/g, "").trim());
       return Number.isFinite(n) ? n : 0;
     };
+    const pickCode = obj => {
+      if (!obj || typeof obj !== "object") return "";
+      const keys = ["Centre Code", "Center Code", "centreCode", "centerCode", "Code", "code"];
+      for (const k of keys) {
+        if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") {
+          return obj[k];
+        }
+      }
+      return "";
+    };
     const pickAllotted = obj => {
       if (!obj || typeof obj !== "object") return 0;
-      const keys = ["Total Allotted", "totalAllotted", "Allotted", "allotted", "Allotted Count", "Total Candidates"];
+      const keys = [
+        "Total Allotted", "totalAllotted", "Allotted", "allotted",
+        "Allotted Count", "Total Candidates", "Roll Count", "Total Rolls", "Rolls"
+      ];
       for (const k of keys) {
         if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") {
           return toNum(obj[k]);
         }
       }
       return 0;
+    };
+    const pickRollNo = obj => {
+      if (!obj || typeof obj !== "object") return "";
+      const keys = ["Roll No", "RollNo", "Roll Number", "rollNo", "roll_no"];
+      for (const k of keys) {
+        if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") {
+          return String(obj[k]).trim();
+        }
+      }
+      return "";
     };
     const pickTxReason = tx => {
       if (!tx || typeof tx !== "object") return "";
@@ -501,6 +527,37 @@
       }
       return "";
     };
+
+    function parseSpreadsheetBuffer(arrayBuffer) {
+      if (typeof XLSX === "undefined") return [];
+      const wb = XLSX.read(new Uint8Array(arrayBuffer), { type: "array" });
+      const firstSheet = wb.SheetNames[0];
+      if (!firstSheet) return [];
+      return XLSX.utils.sheet_to_json(wb.Sheets[firstSheet], { defval: "" });
+    }
+
+    async function fetchRollReportFromUrl() {
+      if (!ROLL_REPORT_URL) return { rows: [], error: "" };
+      try {
+        const res = await fetch(ROLL_REPORT_URL, { credentials: "include" });
+        if (!res.ok) {
+          return { rows: [], error: `Roll report HTTP ${res.status}` };
+        }
+        const ct = (res.headers.get("content-type") || "").toLowerCase();
+        if (ct.includes("application/json")) {
+          const json = await res.json();
+          const rows = Array.isArray(json)
+            ? json
+            : (json.data || json.rows || json.rollReport || json.records || []);
+          return { rows: Array.isArray(rows) ? rows : [], error: "" };
+        }
+        const buf = await res.arrayBuffer();
+        const rows = parseSpreadsheetBuffer(buf);
+        return { rows, error: "" };
+      } catch (err) {
+        return { rows: [], error: "Roll report fetch blocked/failed (CORS/auth)" };
+      }
+    }
 
     function syncStickyCols() {
       const col1 = document.querySelector("#centreGridTable th.sticky-col-1");
@@ -534,11 +591,25 @@
     async function loadPortalData() {
       document.getElementById("syncStatus").textContent = "Syncing live records...";
       try {
-        const res = await fetch(API_URL);
-        DATA = await res.json();
+        const [apiRes, rollReportRes] = await Promise.all([
+          fetch(API_URL).then(r => r.json()),
+          fetchRollReportFromUrl()
+        ]);
+
+        DATA = {
+          ...apiRes,
+          rollReport: rollReportRes.rows.length
+            ? rollReportRes.rows
+            : (apiRes.rollReport || apiRes.rollNumberReport || [])
+        };
+
         populateFilters();
         renderAll();
-        document.getElementById("syncStatus").textContent = "Synced at " + new Date().toLocaleTimeString();
+
+        const timeStr = new Date().toLocaleTimeString();
+        document.getElementById("syncStatus").textContent = rollReportRes.error
+          ? `Synced at ${timeStr} • ${rollReportRes.error}`
+          : `Synced at ${timeStr}`;
       } catch (err) {
         document.getElementById("syncStatus").textContent = "Sync error: " + err.message;
       } finally {
@@ -625,17 +696,43 @@
       const q = document.getElementById("searchBox").value.trim().toLowerCase();
       const filterActive = Boolean(selRm || selAm || selCity || q);
 
+      const allottedExplicitMap = new Map();
+      const allottedRollSets = new Map();
+      const reportList = DATA.rollReport || DATA.rollNumberReport || [];
+
+      reportList.forEach(row => {
+        const rawCode = pickCode(row);
+        if (!rawCode) return;
+        const cKey = normCode(rawCode);
+        const explicitCount = pickAllotted(row);
+        const rollNo = pickRollNo(row);
+
+        if (explicitCount > 0) {
+          allottedExplicitMap.set(cKey, (allottedExplicitMap.get(cKey) || 0) + explicitCount);
+        } else if (rollNo) {
+          if (!allottedRollSets.has(cKey)) allottedRollSets.set(cKey, new Set());
+          allottedRollSets.get(cKey).add(rollNo);
+        }
+      });
+
+      const getCentreAllotted = (cKey, fallbackVal) => {
+        if (allottedExplicitMap.has(cKey)) return allottedExplicitMap.get(cKey);
+        if (allottedRollSets.has(cKey)) return allottedRollSets.get(cKey).size;
+        return fallbackVal || 0;
+      };
+
       const rmMap = new Map();
       (DATA.rmMapping || []).forEach(r => {
-        const k = normCode(r["Centre Code"]);
+        const rawCode = pickCode(r);
+        const k = normCode(rawCode);
         rmMap.set(k, {
           key: k,
-          code: fmtCode(r["Centre Code"]),
+          code: fmtCode(rawCode),
           rm: String(r["RM"] || "").trim(),
           am: String(r["AM"] || "").trim(),
           city: String(r["City"] || "").trim(),
           name: String(r["Centre Name"] || "").trim(),
-          allotted: pickAllotted(r)
+          allotted: getCentreAllotted(k, pickAllotted(r))
         });
       });
 
@@ -643,22 +740,23 @@
       const reasonRollsMap = new Map();
 
       (DATA.transactions || []).forEach(tx => {
-        const cKey = normCode(tx["Centre Code"]);
-        const roll = String(tx["Roll No"] ?? "").trim();
+        const rawCode = pickCode(tx);
+        const cKey = normCode(rawCode);
+        const roll = pickRollNo(tx);
         const name = String(tx["Name"] ?? "").trim();
         const resp = String(tx["Response"] ?? "").trim().toUpperCase();
         const reason = pickTxReason(tx);
 
         const info = rmMap.get(cKey) || {
           key: cKey,
-          code: fmtCode(tx["Centre Code"]),
+          code: fmtCode(rawCode),
           rm: "",
           am: "",
           city: "",
           name: String(tx["Centre Name"] || "").trim(),
-          allotted: 0
+          allotted: getCentreAllotted(cKey, 0)
         };
-        if (!rmMap.has(cKey) && (tx["Centre Code"] || tx["Centre Name"])) {
+        if (!rmMap.has(cKey) && (rawCode || tx["Centre Name"])) {
           rmMap.set(cKey, info);
         }
 
@@ -693,8 +791,9 @@
 
       const naByCentre = new Map();
       (DATA.nonAadhaar || []).forEach(na => {
-        const cKey = normCode(na["Centre Code"]);
-        const roll = String(na["Roll No"] ?? "").trim();
+        const rawCode = pickCode(na);
+        const cKey = normCode(rawCode);
+        const roll = pickRollNo(na);
         const name = String(na["name"] ?? na["Name"] ?? "").trim();
         if (!roll) return;
         if (!naByCentre.has(cKey)) naByCentre.set(cKey, new Map());
@@ -713,14 +812,28 @@
         return true;
       };
 
-      const centreKeys = new Set([...rmMap.keys(), ...txByCentre.keys(), ...naByCentre.keys()]);
+      const centreKeys = new Set([
+        ...rmMap.keys(),
+        ...txByCentre.keys(),
+        ...naByCentre.keys(),
+        ...allottedExplicitMap.keys(),
+        ...allottedRollSets.keys()
+      ]);
       const centreRows = [];
       const rmStats = new Map();
 
       let totalAllotted = 0, totalRolls = 0, adhaarDone = 0, nonAdhaarDone = 0;
 
       centreKeys.forEach(cKey => {
-        const info = rmMap.get(cKey) || { key: cKey, code: fmtCode(cKey), rm: "", am: "", city: "", name: "", allotted: 0 };
+        const info = rmMap.get(cKey) || {
+          key: cKey,
+          code: fmtCode(cKey),
+          rm: "",
+          am: "",
+          city: "",
+          name: "",
+          allotted: getCentreAllotted(cKey, 0)
+        };
         if (!matchesFilter(info)) return;
 
         const txMap = txByCentre.get(cKey) || new Map();
@@ -735,7 +848,7 @@
         });
 
         const cTot = cAdh + cNa;
-        const cAllotted = info.allotted || 0;
+        const cAllotted = getCentreAllotted(cKey, info.allotted || 0);
         const cDenom = cAllotted > 0 ? cAllotted : cTot;
         const cRate = cDenom ? (cAdh / cDenom) : 0;
 
@@ -757,7 +870,7 @@
         rmObj.adh += cAdh;
       });
 
-      if (!filterActive && DATA.totalAllotted !== undefined && DATA.totalAllotted !== null && String(DATA.totalAllotted).trim() !== "") {
+      if (!filterActive && totalAllotted === 0 && DATA.totalAllotted !== undefined && DATA.totalAllotted !== null && String(DATA.totalAllotted).trim() !== "") {
         totalAllotted = toNum(DATA.totalAllotted);
       }
 
