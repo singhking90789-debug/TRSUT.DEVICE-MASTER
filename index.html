@@ -55,10 +55,11 @@
       border-radius: 7px;
       border: 1px solid #1e293b;
       gap: 2px;
+      flex-wrap: wrap;
     }
     .nav-pill {
       height: 27px;
-      padding: 0 13px;
+      padding: 0 12px;
       border-radius: 5px;
       border: none;
       background: transparent;
@@ -66,6 +67,7 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
     .nav-pill.active { background: #ffffff; color: var(--header-bg); }
 
@@ -78,11 +80,10 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
     .btn-primary { background: var(--primary); color: #ffffff; }
     .btn-primary:hover { background: var(--primary-hover); }
-    .btn-outline { background: transparent; color: #e2e8f0; border-color: #334155; font-weight: 500; }
-    .btn-outline:hover { background: #1e293b; color: #ffffff; }
     .btn-light { background: #ffffff; color: var(--ink); border-color: var(--line); }
     .btn-light:hover { background: var(--surface-hover); }
 
@@ -153,7 +154,7 @@
     .kpi-num.info { color: var(--info); }
     .kpi-note { font-size: 11px; color: var(--ink-muted); margin-top: 3px; }
 
-    /* Classic Dashboard Grid */
+    /* Grids */
     .dash-grid {
       display: grid;
       grid-template-columns: 420px 1fr;
@@ -161,8 +162,15 @@
       align-items: start;
       margin-bottom: 16px;
     }
+    .rm-na-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
+      align-items: start;
+      margin-bottom: 16px;
+    }
     @media (max-width: 1080px) {
-      .dash-grid { grid-template-columns: 1fr; }
+      .dash-grid, .rm-na-grid { grid-template-columns: 1fr; }
     }
 
     .panel {
@@ -185,7 +193,7 @@
     .panel-title { margin: 0; font-size: 13px; font-weight: 700; color: var(--ink); }
     .panel-sub { font-size: 11px; color: var(--ink-muted); }
 
-    .table-scroll { overflow-y: auto; overflow-x: hidden; max-height: 450px; }
+    .table-scroll { overflow-y: auto; overflow-x: hidden; max-height: 460px; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     th, td {
       padding: 8px 10px;
@@ -209,26 +217,21 @@
     }
 
     .full-grid-table { table-layout: auto; width: 100%; }
-    .full-grid-table th, .full-grid-table td {
-      padding: 8px 8px;
-      font-size: 12px;
-    }
-    .full-grid-table td.centre-col {
+    .full-grid-table th, .full-grid-table td { padding: 8px 8px; font-size: 12px; }
+    .full-grid-table td.centre-col,
+    td.wrap-col {
       white-space: normal;
-      min-width: 220px;
-      max-width: 380px;
+      min-width: 200px;
+      max-width: 400px;
     }
     .full-grid-table td:not(.centre-col),
-    .full-grid-table th {
-      white-space: nowrap;
-    }
+    .full-grid-table th { white-space: nowrap; }
 
     tbody tr.row-click { cursor: pointer; }
     tbody tr.row-click:hover { background: var(--surface-hover); }
     tbody tr.row-selected { background: var(--primary-tint); }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
 
-    /* Rate Mini Bar */
     .rate-wrap { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; width: 100%; white-space: nowrap; }
     .mini-bar { width: 38px; height: 5px; background: #e2e8f0; border-radius: 99px; overflow: hidden; flex-shrink: 0; }
     .mini-fill { height: 100%; background: var(--primary); border-radius: 99px; }
@@ -262,6 +265,7 @@
       <nav class="nav-pills" aria-label="Dashboard Sections">
         <button class="nav-pill active" id="pillOverview" onclick="setView('overview')">Overview</button>
         <button class="nav-pill" id="pillCentres" onclick="setView('centres')">Centre-Wise</button>
+        <button class="nav-pill" id="pillRmNonAdhaar" onclick="setView('rmNonAdhaar')">RM &amp; Non-Aadhaar</button>
       </nav>
     </div>
     <div class="header-actions">
@@ -386,6 +390,53 @@
       </section>
     </div>
 
+    <!-- RM AADHAAR / NON-AADHAAR & NON-AADHAAR REASONS PANE -->
+    <div class="view-pane" id="viewRmNonAdhaar">
+      <section class="rm-na-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">RM-Wise Aadhaar &amp; Non-Aadhaar Data</h2>
+            <span class="panel-sub" id="rmBreakdownMeta">Click RM to filter</span>
+          </div>
+          <div class="table-scroll" style="max-height:520px">
+            <table>
+              <thead>
+                <tr>
+                  <th>RM</th>
+                  <th class="num">Centres</th>
+                  <th class="num">Rolls</th>
+                  <th class="num">Aadhaar</th>
+                  <th class="num">Non-Aadhaar</th>
+                  <th class="num">Non-Aadhaar %</th>
+                </tr>
+              </thead>
+              <tbody id="rmNonAdhaarBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Non-Aadhaar Reasons</h2>
+            <span class="panel-sub" id="naReasonMeta">0 reasons</span>
+          </div>
+          <div class="table-scroll" style="max-height:520px">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Non-Aadhaar Reason</th>
+                  <th class="num">Count</th>
+                  <th class="num">Share %</th>
+                </tr>
+              </thead>
+              <tbody id="naReasonBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
     <!-- DRILLDOWN BREAKDOWN -->
     <section class="panel drawer-panel" id="drawerPanel">
       <div class="panel-head">
@@ -430,14 +481,30 @@
       }
       return 0;
     };
+    const pickNonAdhaarReason = obj => {
+      if (!obj || typeof obj !== "object") return "Unspecified";
+      const keys = [
+        "Reason", "reason", "Non-Aadhaar Reason", "Non Aadhaar Reason",
+        "Remarks", "remarks", "Remark", "remark",
+        "Status", "status", "Type", "type", "Category", "category"
+      ];
+      for (const k of keys) {
+        if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") {
+          return String(obj[k]).trim();
+        }
+      }
+      return "Recorded in Non-Aadhaar";
+    };
 
     function setView(viewName) {
       currentView = viewName;
       document.getElementById("pillOverview").classList.toggle("active", viewName === "overview");
       document.getElementById("pillCentres").classList.toggle("active", viewName === "centres");
+      document.getElementById("pillRmNonAdhaar").classList.toggle("active", viewName === "rmNonAdhaar");
       document.getElementById("viewOverview").classList.toggle("active", viewName === "overview");
       document.getElementById("viewCentres").classList.toggle("active", viewName === "centres");
-      document.getElementById("pageWrap").classList.toggle("wide", viewName === "centres");
+      document.getElementById("viewRmNonAdhaar").classList.toggle("active", viewName === "rmNonAdhaar");
+      document.getElementById("pageWrap").classList.toggle("wide", viewName === "centres" || viewName === "rmNonAdhaar");
     }
 
     async function loadPortalData() {
@@ -578,14 +645,28 @@
       });
 
       const naByCentre = new Map();
+      const naReasonCounts = new Map();
+
       (DATA.nonAadhaar || []).forEach(na => {
         const cKey = normCode(na["Centre Code"]);
         const roll = String(na["Roll No"] ?? "").trim();
         const name = String(na["name"] ?? na["Name"] ?? "").trim();
+        const naReason = pickNonAdhaarReason(na);
+
         if (!roll) return;
         if (!naByCentre.has(cKey)) naByCentre.set(cKey, new Map());
         const m = naByCentre.get(cKey);
-        if (!m.has(roll)) m.set(roll, name);
+        if (!m.has(roll)) m.set(roll, { name, reason: naReason });
+
+        const info = rmMap.get(cKey) || { rm: "", am: "", city: "", code: fmtCode(cKey), name: "" };
+        if (selRm && info.rm !== selRm) return;
+        if (selAm && info.am !== selAm) return;
+        if (selCity && info.city !== selCity) return;
+        if (q) {
+          const hay = `${info.code} ${info.rm} ${info.am} ${info.city} ${info.name} ${roll} ${name} ${naReason}`.toLowerCase();
+          if (!hay.includes(q)) return;
+        }
+        naReasonCounts.set(naReason, (naReasonCounts.get(naReason) || 0) + 1);
       });
 
       const matchesFilter = info => {
@@ -634,13 +715,14 @@
 
         const rmKey = info.rm || "Unassigned RM";
         if (!rmStats.has(rmKey)) {
-          rmStats.set(rmKey, { rm: rmKey, rawRm: info.rm, centres: 0, allotted: 0, rolls: 0, adh: 0 });
+          rmStats.set(rmKey, { rm: rmKey, rawRm: info.rm, centres: 0, allotted: 0, rolls: 0, adh: 0, na: 0 });
         }
         const rmObj = rmStats.get(rmKey);
         rmObj.centres += 1;
         rmObj.allotted += cAllotted;
         rmObj.rolls += cTot;
         rmObj.adh += cAdh;
+        rmObj.na += cNa;
       });
 
       if (!filterActive && DATA.totalAllotted !== undefined && DATA.totalAllotted !== null && String(DATA.totalAllotted).trim() !== "") {
@@ -651,10 +733,22 @@
 
       const rmRows = [...rmStats.values()].map(r => {
         const denom = r.allotted > 0 ? r.allotted : r.rolls;
-        return { ...r, rate: denom ? (r.adh / denom) : 0 };
+        return {
+          ...r,
+          rate: denom ? (r.adh / denom) : 0,
+          naRate: r.rolls ? (r.na / r.rolls) : 0
+        };
       }).sort((a, b) => b.rolls - a.rolls || a.rm.localeCompare(b.rm));
 
-      return { selRm, centreRows, rmRows, totalAllotted, totalRolls, adhaarDone, nonAdhaarDone, txByCentre, naByCentre, rmMap };
+      const naReasons = [...naReasonCounts.entries()]
+        .map(([reason, count]) => ({ reason, count }))
+        .sort((a, b) => b.count - a.count || a.reason.localeCompare(b.reason));
+
+      return {
+        selRm, centreRows, rmRows, naReasons,
+        totalAllotted, totalRolls, adhaarDone, nonAdhaarDone,
+        txByCentre, naByCentre, rmMap
+      };
     }
 
     function renderAll() {
@@ -678,6 +772,8 @@
       document.getElementById("rmCountMeta").textContent = st.rmRows.length + " RMs • Click to filter";
       document.getElementById("overviewCentreMeta").textContent = st.centreRows.length + " centres";
       document.getElementById("centreCountMeta").textContent = st.centreRows.length + " centres";
+      document.getElementById("rmBreakdownMeta").textContent = st.rmRows.length + " RMs";
+      document.getElementById("naReasonMeta").textContent = st.naReasons.length + " reasons";
 
       document.getElementById("rmSummaryBody").innerHTML = st.rmRows.map(r => {
         const active = st.selRm && st.selRm === r.rawRm ? "row-selected" : "";
@@ -725,6 +821,33 @@
           </tr>
         `;
       }).join("") || `<tr><td colspan="10">No matching centres found.</td></tr>`;
+
+      document.getElementById("rmNonAdhaarBody").innerHTML = st.rmRows.map(r => {
+        const active = st.selRm && st.selRm === r.rawRm ? "row-selected" : "";
+        return `
+          <tr class="row-click ${active}" onclick="toggleRmFilter('${esc(r.rawRm)}')">
+            <td><strong>${esc(r.rm)}</strong></td>
+            <td class="num">${r.centres.toLocaleString()}</td>
+            <td class="num">${r.rolls.toLocaleString()}</td>
+            <td class="num">${r.adh.toLocaleString()}</td>
+            <td class="num">${r.na.toLocaleString()}</td>
+            <td class="num">${(r.naRate * 100).toFixed(1)}%</td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="6">No RM records available.</td></tr>`;
+
+      const totalReasonCount = st.naReasons.reduce((acc, item) => acc + item.count, 0);
+      document.getElementById("naReasonBody").innerHTML = st.naReasons.map((item, idx) => {
+        const share = totalReasonCount ? ((item.count / totalReasonCount) * 100).toFixed(1) + "%" : "0.0%";
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td class="wrap-col">${esc(item.reason)}</td>
+            <td class="num">${item.count.toLocaleString()}</td>
+            <td class="num">${share}</td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="4">No Non-Aadhaar reason records found.</td></tr>`;
     }
 
     function openDrawer(cKey) {
@@ -739,8 +862,8 @@
 
       const htmlRows = rolls.map(roll => {
         const txObj = txMap.get(roll);
-        const naName = naMap.get(roll);
-        const candName = (txObj && txObj.name) || naName || "";
+        const naObj = naMap.get(roll);
+        const candName = (txObj && txObj.name) || (naObj && naObj.name) || "";
 
         if (txObj && txObj.success) {
           return `
@@ -752,13 +875,13 @@
             </tr>
           `;
         }
-        if (naMap.has(roll)) {
+        if (naObj) {
           return `
             <tr>
               <td><strong>${esc(roll)}</strong></td>
               <td>${esc(candName)}</td>
               <td><span class="pill pill-na">Non-Aadhaar</span></td>
-              <td>Recorded in Non-Aadhaar</td>
+              <td>${esc(naObj.reason || "Recorded in Non-Aadhaar")}</td>
             </tr>
           `;
         }
