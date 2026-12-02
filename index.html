@@ -493,18 +493,36 @@
       return 0;
     };
     const pickNonAdhaarReason = obj => {
-      if (!obj || typeof obj !== "object") return "Unspecified";
-      const keys = [
+      if (!obj || typeof obj !== "object") return "Not specified in sheet";
+
+      const priorityKeys = [
         "Reason", "reason", "Non-Aadhaar Reason", "Non Aadhaar Reason",
         "Remarks", "remarks", "Remark", "remark",
-        "Status", "status", "Type", "type", "Category", "category"
+        "Status", "status", "Type", "type", "Category", "category",
+        "Exception", "exception", "Mode", "mode", "Note", "note", "Details", "details"
       ];
-      for (const k of keys) {
+      for (const k of priorityKeys) {
         if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") {
           return String(obj[k]).trim();
         }
       }
-      return "Recorded in Non-Aadhaar";
+
+      const ignoredKeys = new Set([
+        "centre code", "center code", "centrecode", "centercode",
+        "roll no", "rollno", "roll_no", "roll number",
+        "name", "candidate name", "student name", "rm", "am", "city", "centre name"
+      ]);
+
+      for (const [k, v] of Object.entries(obj)) {
+        const cleanKey = String(k).toLowerCase().replace(/[^a-z0-9]/g, " ").trim();
+        const compactKey = cleanKey.replace(/\s+/g, "");
+        if (ignoredKeys.has(cleanKey) || ignoredKeys.has(compactKey)) continue;
+        if (v !== undefined && v !== null && String(v).trim() !== "") {
+          return String(v).trim();
+        }
+      }
+
+      return "Not specified in sheet";
     };
 
     function setView(viewName) {
@@ -892,7 +910,7 @@
               <td><strong>${esc(roll)}</strong></td>
               <td>${esc(candName)}</td>
               <td><span class="pill pill-na">Non-Aadhaar</span></td>
-              <td>${esc(naObj.reason || "Recorded in Non-Aadhaar")}</td>
+              <td>${esc(naObj.reason || "Not specified in sheet")}</td>
             </tr>
           `;
         }
