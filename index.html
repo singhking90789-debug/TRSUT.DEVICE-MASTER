@@ -70,7 +70,7 @@
       background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 60%, var(--navy-800) 100%);
       color: #ffffff;
       border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-      padding: 8px clamp(12px, 1.5vw, 22px);
+      padding: 7px clamp(12px, 1.5vw, 22px);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -133,7 +133,7 @@
     }
 
     .nav-pill {
-      height: 29px;
+      height: 28px;
       padding: 0 13px;
       border-radius: 6px;
       border: none;
@@ -168,7 +168,7 @@
     }
 
     .btn {
-      height: 29px;
+      height: 28px;
       padding: 0 13px;
       border-radius: var(--radius-md);
       border: 1px solid transparent;
@@ -204,7 +204,7 @@
     }
 
     .frozen-body {
-      padding: 8px clamp(12px, 1.5vw, 22px) 10px;
+      padding: 7px clamp(12px, 1.5vw, 22px) 8px;
       background: var(--bg);
       width: 100%;
       max-width: 100%;
@@ -215,7 +215,7 @@
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius-lg);
-      padding: 6px 12px;
+      padding: 5px 11px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -241,7 +241,7 @@
     .filter-strip input[type="search"],
     .filter-strip select,
     .modal-select {
-      height: 28px;
+      height: 27px;
       padding: 0 10px;
       border-radius: var(--radius-md);
       border: 1px solid var(--line);
@@ -272,17 +272,32 @@
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
+    /* Overview Exact Viewport Fit (No Page Overflow) */
+    #viewOverview.active {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - var(--header-h, 112px) - 22px);
+      min-height: 440px;
+      gap: clamp(8px, 1.1vh, 12px);
+      overflow: hidden;
+    }
+
     /* Overview 4 Core KPI Cards */
     .overview-kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: clamp(10px, 1.1vw, 15px);
-      margin-bottom: 14px;
+      gap: clamp(10px, 1.1vw, 14px);
+      margin-bottom: 0;
+      flex-shrink: 0;
       width: 100%;
       max-width: 100%;
     }
 
     @media (max-width: 960px) {
+      #viewOverview.active {
+        height: auto;
+        overflow: visible;
+      }
       .overview-kpi-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -299,12 +314,12 @@
       border: 1px solid var(--line);
       border-top: 3.5px solid var(--accent);
       border-radius: var(--radius-xl);
-      padding: clamp(11px, 1.3vh, 14px) clamp(13px, 1.3vw, 18px);
+      padding: clamp(9px, 1.1vh, 12px) clamp(12px, 1.2vw, 16px);
       box-shadow: var(--shadow-card);
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
     }
 
@@ -313,7 +328,7 @@
     }
 
     .hero-kpi.clickable:hover {
-      transform: translateY(-2px);
+      transform: translateY(-1px);
       box-shadow: 0 8px 20px rgba(7, 17, 32, 0.08);
     }
 
@@ -348,7 +363,7 @@
     .hero-kpi-tag {
       font-size: 10px;
       font-weight: 700;
-      padding: 2px 7px;
+      padding: 1.5px 7px;
       border-radius: 999px;
       background: #f1f5f9;
       color: #334155;
@@ -359,11 +374,11 @@
     .hero-kpi.err .hero-kpi-tag { background: var(--err-bg); color: var(--err); }
 
     .hero-kpi-num {
-      font-size: clamp(22px, 2.5vh, 26px);
+      font-size: clamp(20px, 2.3vh, 25px);
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       color: var(--ink);
-      line-height: 1.1;
+      line-height: 1.08;
     }
 
     .hero-kpi.ok .hero-kpi-num { color: var(--ok); }
@@ -373,7 +388,7 @@
       font-size: 11px;
       color: var(--ink-muted);
       font-variant-numeric: tabular-nums;
-      line-height: 1.3;
+      line-height: 1.25;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -489,13 +504,15 @@
       flex: 1 1 auto;
     }
 
-    /* Overview Split: Extra-Large Circle Graph Left + Reasons Table Right */
+    /* Overview Split: Circle Graph Left + Reasons Table Right (Fits remaining viewport height) */
     .overview-charts-grid {
       display: grid;
-      grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
-      gap: clamp(12px, 1.2vw, 16px);
+      grid-template-columns: minmax(0, 350px) minmax(0, 1fr);
+      gap: clamp(10px, 1.1vw, 14px);
       align-items: stretch;
-      margin-bottom: 14px;
+      flex: 1 1 auto;
+      min-height: 0;
+      margin-bottom: 0;
       width: 100%;
       max-width: 100%;
     }
@@ -506,18 +523,27 @@
       }
     }
 
+    .overview-charts-grid .panel {
+      margin-bottom: 0;
+      min-height: 0;
+      height: 100%;
+    }
+
     .chart-card-body {
-      padding: 18px 16px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       flex: 1 1 auto;
+      min-height: 0;
     }
 
     .donut-ring {
-      width: 236px;
-      height: 236px;
+      width: min(215px, 28vh);
+      height: min(215px, 28vh);
+      min-width: 164px;
+      min-height: 164px;
       border-radius: 50%;
       position: relative;
       display: grid;
@@ -529,8 +555,8 @@
 
     .donut-ring::before {
       content: "";
-      width: 158px;
-      height: 158px;
+      width: 67%;
+      height: 67%;
       border-radius: 50%;
       background: var(--surface);
       box-shadow: 0 0 0 1px var(--line);
@@ -538,12 +564,12 @@
 
     .donut-center {
       position: absolute;
-      width: 146px;
+      width: 62%;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       line-height: 1.15;
     }
 
@@ -555,7 +581,7 @@
     }
 
     .donut-stat-label {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -563,28 +589,32 @@
     }
 
     .donut-stat-val.ok {
-      font-size: 16px;
+      font-size: clamp(13px, 1.8vh, 15.5px);
       font-weight: 800;
       color: var(--ok);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .donut-stat-val.err {
-      font-size: 16px;
+      font-size: clamp(13px, 1.8vh, 15.5px);
       font-weight: 800;
       color: var(--err);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .donut-divider {
-      width: 72px;
+      width: 64px;
       height: 1px;
       background: var(--line);
     }
 
     .ov-reasons-scroll {
-      overflow: auto;
-      max-height: 360px;
+      overflow-y: auto;
+      overflow-x: auto;
+      min-height: 0;
+      max-height: 100%;
       max-width: 100%;
       flex: 1 1 auto;
     }
@@ -655,8 +685,8 @@
     .page {
       width: 100%;
       max-width: 100%;
-      margin: 0 auto 20px;
-      padding: 124px clamp(12px, 1.4vw, 20px) 0;
+      margin: 0 auto 10px;
+      padding: 116px clamp(12px, 1.4vw, 20px) 0;
       overflow-x: hidden;
     }
 
@@ -689,13 +719,12 @@
       flex-direction: column;
     }
 
-    .dash-grid .panel,
-    .overview-charts-grid .panel {
+    .dash-grid .panel {
       margin-bottom: 0;
     }
 
     .panel-head {
-      padding: 9px 14px;
+      padding: 8px 14px;
       border-bottom: 1px solid var(--line);
       background: linear-gradient(180deg, #ffffff 0%, #f4f7fb 100%);
       display: flex;
@@ -705,6 +734,7 @@
       flex-wrap: wrap;
       min-width: 0;
       max-width: 100%;
+      flex-shrink: 0;
     }
 
     .panel-title-wrap {
@@ -759,7 +789,7 @@
 
     .grid-table-wrap {
       overflow: auto;
-      max-height: calc(100vh - var(--header-h, 128px) - 36px);
+      max-height: calc(100vh - var(--header-h, 120px) - 36px);
       min-height: 290px;
       max-width: 100%;
       flex: 1 1 auto;
@@ -772,7 +802,7 @@
     }
 
     th, td {
-      padding: 8px 11px;
+      padding: 7.5px 11px;
       border-bottom: 1px solid var(--line);
       text-align: left;
       vertical-align: middle;
@@ -800,7 +830,7 @@
 
     .full-grid-table th,
     .full-grid-table td {
-      padding: 8px 11px;
+      padding: 7.5px 11px;
       font-size: 12px;
     }
 
@@ -1053,7 +1083,7 @@
   </div>
 
   <main class="page" id="pageWrap">
-    <!-- OVERVIEW TAB: 4 KPI CARDS + BIG CIRCLE GRAPH LEFT + REASONS TABLE RIGHT -->
+    <!-- OVERVIEW TAB: FITS EXACTLY INSIDE LAPTOP VIEWPORT -->
     <div class="view-pane active" id="viewOverview">
       <section class="overview-kpi-grid">
         <div class="hero-kpi slate">
@@ -1347,9 +1377,9 @@
       const hdr = document.getElementById("fixedHeader");
       const page = document.getElementById("pageWrap");
       if (hdr && page) {
-        const h = Math.ceil(hdr.getBoundingClientRect().height) || 120;
+        const h = Math.ceil(hdr.getBoundingClientRect().height) || 112;
         document.documentElement.style.setProperty("--header-h", h + "px");
-        page.style.paddingTop = (h + 12) + "px";
+        page.style.paddingTop = (h + 10) + "px";
       }
       syncStickyCols();
     }
