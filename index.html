@@ -46,7 +46,6 @@
       --badge-bg: #eef3f9;
       --badge-ink: #334155;
       --badge-border: #dce5f0;
-      --fit-scale: 1;
       --col1-w: 76px;
       --radius-xl: 13px;
       --radius-lg: 9px;
@@ -109,7 +108,7 @@
       overflow: hidden;
       background: var(--bg);
       color: var(--ink);
-      font-size: clamp(11.5px, 0.82vw, 13px);
+      font-size: clamp(12px, 0.85vw, 13px);
       -webkit-font-smoothing: antialiased;
     }
 
@@ -172,7 +171,7 @@
     }
 
     .brand-title {
-      font-size: clamp(14px, 1.1vw, 16.5px);
+      font-size: clamp(14.5px, 1.15vw, 16.5px);
       font-weight: 700;
       letter-spacing: -0.01em;
       color: #ffffff;
@@ -336,7 +335,7 @@
       border: 1px solid var(--line);
       background: var(--surface-subtle);
       color: var(--ink);
-      font-size: 11.5px;
+      font-size: 12px;
       min-width: 0;
       max-width: 100%;
       transition: border-color 0.15s ease, background-color 0.15s ease;
@@ -370,16 +369,6 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-    }
-
-    .scale-stage {
-      width: calc(100% / var(--fit-scale, 1));
-      height: calc(100% / var(--fit-scale, 1));
-      transform: scale(var(--fit-scale, 1));
-      transform-origin: top left;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
     }
 
     .view-pane {
@@ -417,7 +406,7 @@
       border: 1px solid var(--line);
       border-top: 3.5px solid #334155;
       border-radius: var(--radius-xl);
-      padding: clamp(8px, 1vh, 12px) clamp(11px, 1.15vw, 16px);
+      padding: clamp(9px, 1.1vh, 12px) clamp(12px, 1.2vw, 16px);
       box-shadow: var(--shadow-card);
       min-width: 0;
       display: flex;
@@ -466,7 +455,7 @@
     .hero-kpi.err .hero-kpi-tag { background: var(--err-bg); color: var(--err); }
 
     .hero-kpi-num {
-      font-size: clamp(19px, 2.2vh, 25px);
+      font-size: clamp(20px, 2.3vh, 25px);
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       color: var(--ink);
@@ -548,6 +537,8 @@
     .donut-ring {
       width: min(265px, 34vh);
       height: min(265px, 34vh);
+      min-width: 190px;
+      min-height: 190px;
       border-radius: 50%;
       position: relative;
       display: grid;
@@ -621,7 +612,7 @@
     }
 
     .donut-stat-val.ok {
-      font-size: clamp(13px, 1.9vh, 17px);
+      font-size: clamp(14px, 2vh, 17px);
       font-weight: 800;
       color: var(--ok);
       font-variant-numeric: tabular-nums;
@@ -629,7 +620,7 @@
     }
 
     .donut-stat-val.err {
-      font-size: clamp(13px, 1.9vh, 17px);
+      font-size: clamp(14px, 2vh, 17px);
       font-weight: 800;
       color: var(--err);
       font-variant-numeric: tabular-nums;
@@ -790,6 +781,25 @@
       top: 0;
       z-index: 5;
       white-space: nowrap;
+    }
+
+    th.hdr-sort {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    th.hdr-sort:hover {
+      background: var(--navy-800);
+      color: #ffffff;
+    }
+
+    th.hdr-sort.active {
+      color: #ffffff;
+      background: var(--navy-800);
+    }
+
+    body.dark-mode th.hdr-sort.active {
+      color: #2dd4bf;
     }
 
     .full-grid-table {
@@ -1155,287 +1165,285 @@
   </div>
 
   <main class="page" id="pageWrap">
-    <div class="scale-stage" id="scaleStage">
-      <!-- OVERVIEW TAB -->
-      <div class="view-pane active" id="viewOverview">
-        <section class="overview-kpi-grid">
-          <div class="hero-kpi slate">
-            <div class="hero-kpi-top">
-              <span class="hero-kpi-title">Total Allotted</span>
-              <span class="hero-kpi-tag">100% Base</span>
-            </div>
-            <div class="hero-kpi-num" id="ovAllotted">0</div>
-            <div class="hero-kpi-sub" id="ovAllottedSub">Unique allotted roll numbers</div>
-            <div class="hero-meter"><div class="hero-meter-fill slate" style="width:100%"></div></div>
+    <!-- OVERVIEW TAB -->
+    <div class="view-pane active" id="viewOverview">
+      <section class="overview-kpi-grid">
+        <div class="hero-kpi slate">
+          <div class="hero-kpi-top">
+            <span class="hero-kpi-title">Total Allotted</span>
+            <span class="hero-kpi-tag">100% Base</span>
           </div>
+          <div class="hero-kpi-num" id="ovAllotted">0</div>
+          <div class="hero-kpi-sub" id="ovAllottedSub">Unique allotted roll numbers</div>
+          <div class="hero-meter"><div class="hero-meter-fill slate" style="width:100%"></div></div>
+        </div>
 
-          <div class="hero-kpi">
-            <div class="hero-kpi-top">
-              <span class="hero-kpi-title">Total Present</span>
-              <span class="hero-kpi-tag" id="ovPresentPct">0.0%</span>
-            </div>
-            <div class="hero-kpi-num" id="ovPresent">0</div>
-            <div class="hero-kpi-sub" id="ovPresentSub">0 of 0 allotted in transactions</div>
-            <div class="hero-meter"><div class="hero-meter-fill" id="ovPresentBar" style="width:0%"></div></div>
+        <div class="hero-kpi">
+          <div class="hero-kpi-top">
+            <span class="hero-kpi-title">Total Present</span>
+            <span class="hero-kpi-tag" id="ovPresentPct">0.0%</span>
           </div>
+          <div class="hero-kpi-num" id="ovPresent">0</div>
+          <div class="hero-kpi-sub" id="ovPresentSub">0 of 0 allotted in transactions</div>
+          <div class="hero-meter"><div class="hero-meter-fill" id="ovPresentBar" style="width:0%"></div></div>
+        </div>
 
-          <div class="hero-kpi ok">
-            <div class="hero-kpi-top">
-              <span class="hero-kpi-title">Tx Success</span>
-              <span class="hero-kpi-tag" id="ovSuccessPct">0.0%</span>
-            </div>
-            <div class="hero-kpi-num ok" id="ovSuccess">0</div>
-            <div class="hero-kpi-sub" id="ovSuccessSub">0.0% of allotted</div>
-            <div class="hero-meter"><div class="hero-meter-fill ok" id="ovSuccessBar" style="width:0%"></div></div>
+        <div class="hero-kpi ok">
+          <div class="hero-kpi-top">
+            <span class="hero-kpi-title">Tx Success</span>
+            <span class="hero-kpi-tag" id="ovSuccessPct">0.0%</span>
           </div>
+          <div class="hero-kpi-num ok" id="ovSuccess">0</div>
+          <div class="hero-kpi-sub" id="ovSuccessSub">0.0% of allotted</div>
+          <div class="hero-meter"><div class="hero-meter-fill ok" id="ovSuccessBar" style="width:0%"></div></div>
+        </div>
 
-          <div class="hero-kpi err clickable" id="ovFailedCard" onclick="toggleTxReasonsPanel()" title="Click to open RM fail count & reasons">
-            <div class="hero-kpi-top">
-              <span class="hero-kpi-title">Tx Failed</span>
-              <span class="hero-kpi-tag" id="ovFailedPct">0.0%</span>
-            </div>
-            <div class="hero-kpi-num err" id="ovFailed">0</div>
-            <div class="hero-kpi-sub" id="ovFailedSub">Click for RM fail reasons</div>
-            <div class="hero-meter"><div class="hero-meter-fill err" id="ovFailedBar" style="width:0%"></div></div>
+        <div class="hero-kpi err clickable" id="ovFailedCard" onclick="toggleTxReasonsPanel()" title="Click to open RM fail count & reasons">
+          <div class="hero-kpi-top">
+            <span class="hero-kpi-title">Tx Failed</span>
+            <span class="hero-kpi-tag" id="ovFailedPct">0.0%</span>
           </div>
-        </section>
+          <div class="hero-kpi-num err" id="ovFailed">0</div>
+          <div class="hero-kpi-sub" id="ovFailedSub">Click for RM fail reasons</div>
+          <div class="hero-meter"><div class="hero-meter-fill err" id="ovFailedBar" style="width:0%"></div></div>
+        </div>
+      </section>
 
-        <section class="overview-charts-grid">
-          <div class="panel">
-            <div class="panel-head">
-              <div class="panel-title-wrap">
-                <span class="panel-accent-bar ok"></span>
-                <h2 class="panel-title">Transaction Split Graph</h2>
-              </div>
-              <span class="panel-badge" id="ovSplitBadge">0 Present</span>
+      <section class="overview-charts-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <span class="panel-accent-bar ok"></span>
+              <h2 class="panel-title">Transaction Split Graph</h2>
             </div>
-            <div class="chart-card-body">
-              <div class="donut-ring" id="txDonut">
-                <div class="donut-center">
-                  <div class="donut-stat-block">
-                    <span class="donut-stat-label">Tx Success</span>
-                    <span class="donut-stat-val ok" id="donutSuccessText">0 (0.0%)</span>
-                  </div>
-                  <div class="donut-divider"></div>
-                  <div class="donut-stat-block">
-                    <span class="donut-stat-label">Tx Failed</span>
-                    <span class="donut-stat-val err" id="donutFailedText">0 (0.0%)</span>
-                  </div>
+            <span class="panel-badge" id="ovSplitBadge">0 Present</span>
+          </div>
+          <div class="chart-card-body">
+            <div class="donut-ring" id="txDonut">
+              <div class="donut-center">
+                <div class="donut-stat-block">
+                  <span class="donut-stat-label">Tx Success</span>
+                  <span class="donut-stat-val ok" id="donutSuccessText">0 (0.0%)</span>
+                </div>
+                <div class="donut-divider"></div>
+                <div class="donut-stat-block">
+                  <span class="donut-stat-label">Tx Failed</span>
+                  <span class="donut-stat-val err" id="donutFailedText">0 (0.0%)</span>
                 </div>
               </div>
             </div>
           </div>
+        </div>
 
-          <div class="panel">
-            <div class="panel-head">
-              <div class="panel-title-wrap">
-                <span class="panel-accent-bar err"></span>
-                <h2 class="panel-title">Failed Transaction Reasons</h2>
-              </div>
-              <span class="panel-badge" id="ovReasonBadge">0 reasons</span>
-            </div>
-            <div class="ov-reasons-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th class="num">#</th>
-                    <th>Reason</th>
-                    <th class="num">Count</th>
-                    <th class="num">Share %</th>
-                  </tr>
-                </thead>
-                <tbody id="ovReasonBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <!-- SUMMARY TAB -->
-      <div class="view-pane" id="viewSummary">
-        <section class="dash-grid">
-          <div class="panel">
-            <div class="panel-head">
-              <div class="panel-title-wrap">
-                <span class="panel-accent-bar"></span>
-                <h2 class="panel-title">RM Summary</h2>
-              </div>
-              <div class="panel-right-tools">
-                <select class="panel-sort-select" id="rmSortSelect" onchange="onSortSelectChange('rmSummary', this.value)">
-                  <option value="">Sort: Default</option>
-                  <option value="rate:desc:num">Success % (High to Low)</option>
-                  <option value="rate:asc:num">Success % (Low to High)</option>
-                  <option value="ok:desc:num">Success Count (High to Low)</option>
-                  <option value="allotted:desc:num">Allotted (High to Low)</option>
-                  <option value="rolls:desc:num">Rolls (High to Low)</option>
-                  <option value="rm:asc:text">RM (A-Z)</option>
-                </select>
-                <span class="panel-badge" id="rmCountMeta">Click row to filter</span>
-              </div>
-            </div>
-            <div class="table-scroll">
-              <table>
-                <thead>
-                  <tr id="rmSummaryHeadRow">
-                    <th>RM</th>
-                    <th class="num">Centres</th>
-                    <th class="num">Allotted</th>
-                    <th class="num">Rolls</th>
-                    <th class="num">Success %</th>
-                  </tr>
-                </thead>
-                <tbody id="rmSummaryBody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-head">
-              <div class="panel-title-wrap">
-                <span class="panel-accent-bar err"></span>
-                <h2 class="panel-title">Failed Transaction Reasons</h2>
-              </div>
-              <span class="panel-badge" id="txReasonMeta">0 reasons</span>
-            </div>
-            <div class="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th class="num">#</th>
-                    <th>Reason</th>
-                    <th class="num">Count</th>
-                    <th class="num">Share %</th>
-                  </tr>
-                </thead>
-                <tbody id="txReasonBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <section class="panel">
+        <div class="panel">
           <div class="panel-head">
             <div class="panel-title-wrap">
-              <span class="panel-accent-bar info"></span>
-              <h2 class="panel-title">RM-Wise Transaction Progress (Success + Failed vs Allotted)</h2>
+              <span class="panel-accent-bar err"></span>
+              <h2 class="panel-title">Failed Transaction Reasons</h2>
             </div>
-            <span class="panel-badge" id="ovRmGraphBadge">0 RMs</span>
+            <span class="panel-badge" id="ovReasonBadge">0 reasons</span>
           </div>
-          <div class="rm-graph-list" id="rmProgressGraphBody"></div>
-        </section>
-      </div>
+          <div class="ov-reasons-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th class="num">#</th>
+                  <th>Reason</th>
+                  <th class="num">Count</th>
+                  <th class="num">Share %</th>
+                </tr>
+              </thead>
+              <tbody id="ovReasonBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
 
-      <!-- CENTRE-WISE TAB -->
-      <div class="view-pane" id="viewCentres">
-        <section class="panel">
+    <!-- SUMMARY TAB -->
+    <div class="view-pane" id="viewSummary">
+      <section class="dash-grid">
+        <div class="panel">
           <div class="panel-head">
             <div class="panel-title-wrap">
               <span class="panel-accent-bar"></span>
-              <h2 class="panel-title">Centre-Wise Performance</h2>
+              <h2 class="panel-title">RM Summary</h2>
             </div>
             <div class="panel-right-tools">
-              <select class="panel-sort-select" id="centreSortSelect" onchange="onSortSelectChange('centres', this.value)">
-                <option value="">Sort: Centre Code (Default)</option>
-                <option value="ok:desc:num">Success (High to Low)</option>
-                <option value="ok:asc:num">Success (Low to High)</option>
+              <select class="panel-sort-select" id="rmSortSelect" onchange="onSortSelectChange('rmSummary', this.value)">
+                <option value="">Sort: Default</option>
                 <option value="rate:desc:num">Success % (High to Low)</option>
                 <option value="rate:asc:num">Success % (Low to High)</option>
-                <option value="fail:desc:num">Failed (High to Low)</option>
+                <option value="ok:desc:num">Success Count (High to Low)</option>
                 <option value="allotted:desc:num">Allotted (High to Low)</option>
-                <option value="tot:desc:num">Rolls (High to Low)</option>
+                <option value="rolls:desc:num">Rolls (High to Low)</option>
                 <option value="rm:asc:text">RM (A-Z)</option>
-                <option value="city:asc:text">City (A-Z)</option>
               </select>
-              <span class="panel-badge" id="centreCountMeta">0 centres • Click row for roll breakdown</span>
+              <span class="panel-badge" id="rmCountMeta">Click row to filter</span>
             </div>
           </div>
-          <div class="grid-table-wrap">
-            <table class="full-grid-table" id="centreGridTable">
+          <div class="table-scroll">
+            <table>
               <thead>
-                <tr>
-                  <th class="sticky-col-1">Code</th>
-                  <th class="sticky-col-2">RM</th>
-                  <th>AM</th>
-                  <th>City</th>
-                  <th>Centre Name</th>
-                  <th class="num">Allotted</th>
-                  <th class="num">Rolls</th>
-                  <th class="num">Success</th>
-                  <th class="num">Failed</th>
-                  <th class="num">Success %</th>
+                <tr id="rmSummaryHeadRow">
+                  <th class="hdr-sort" data-key="rm" data-type="text" onclick="sortByHeader('rmSummary','rm','text')">RM <span class="arrow"></span></th>
+                  <th class="num hdr-sort" data-key="centres" data-type="num" onclick="sortByHeader('rmSummary','centres','num')">Centres <span class="arrow"></span></th>
+                  <th class="num hdr-sort" data-key="allotted" data-type="num" onclick="sortByHeader('rmSummary','allotted','num')">Allotted <span class="arrow"></span></th>
+                  <th class="num hdr-sort" data-key="rolls" data-type="num" onclick="sortByHeader('rmSummary','rolls','num')">Rolls <span class="arrow"></span></th>
+                  <th class="num hdr-sort" data-key="rate" data-type="num" onclick="sortByHeader('rmSummary','rate','num')">Success % <span class="arrow"></span></th>
                 </tr>
               </thead>
-              <tbody id="centreBody"></tbody>
+              <tbody id="rmSummaryBody"></tbody>
             </table>
           </div>
-        </section>
-      </div>
+        </div>
 
-      <!-- ROLL NUMBER-WISE TAB -->
-      <div class="view-pane" id="viewRolls">
-        <section class="panel">
+        <div class="panel">
           <div class="panel-head">
             <div class="panel-title-wrap">
-              <span class="panel-accent-bar info"></span>
-              <h2 class="panel-title">Roll Number-Wise Transaction Records</h2>
+              <span class="panel-accent-bar err"></span>
+              <h2 class="panel-title">Failed Transaction Reasons</h2>
             </div>
-            <div class="panel-right-tools">
-              <select class="panel-sort-select" id="rollsSortSelect" onchange="onSortSelectChange('rolls', this.value)">
-                <option value="">Sort: Roll No (Default)</option>
-                <option value="statusLabel:desc:text">Status (Success First)</option>
-                <option value="statusLabel:asc:text">Status (Failed First)</option>
-                <option value="code:asc:num">Centre Code (Low to High)</option>
-                <option value="rm:asc:text">RM (A-Z)</option>
-                <option value="name:asc:text">Candidate Name (A-Z)</option>
-              </select>
-              <span class="panel-badge" id="rollTabMeta">0 roll numbers</span>
-            </div>
+            <span class="panel-badge" id="txReasonMeta">0 reasons</span>
           </div>
-          <div class="grid-table-wrap">
-            <table class="full-grid-table" id="rollsGridTable">
+          <div class="table-scroll">
+            <table>
               <thead>
                 <tr>
-                  <th>Roll No</th>
-                  <th>Candidate Name</th>
-                  <th>Code</th>
-                  <th>RM</th>
-                  <th>AM</th>
-                  <th>City</th>
-                  <th>Centre Name</th>
-                  <th>Status</th>
-                  <th>Reason / Remarks</th>
+                  <th class="num">#</th>
+                  <th>Reason</th>
+                  <th class="num">Count</th>
+                  <th class="num">Share %</th>
                 </tr>
               </thead>
-              <tbody id="rollWiseBody"></tbody>
+              <tbody id="txReasonBody"></tbody>
             </table>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
 
-      <!-- CENTRE DRILLDOWN DRAWER -->
-      <section class="panel drawer-panel" id="drawerPanel">
+      <section class="panel">
         <div class="panel-head">
           <div class="panel-title-wrap">
             <span class="panel-accent-bar info"></span>
-            <h2 class="panel-title" id="drawerTitle">Centre Roll Breakdown</h2>
+            <h2 class="panel-title">RM-Wise Transaction Progress (Success + Failed vs Allotted)</h2>
           </div>
-          <button class="btn btn-light" style="height:25px;padding:0 10px;font-size:11px" onclick="closeDrawer()">Close</button>
+          <span class="panel-badge" id="ovRmGraphBadge">0 RMs</span>
         </div>
-        <div class="table-scroll">
-          <table>
+        <div class="rm-graph-list" id="rmProgressGraphBody"></div>
+      </section>
+    </div>
+
+    <!-- CENTRE-WISE TAB -->
+    <div class="view-pane" id="viewCentres">
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="panel-accent-bar"></span>
+            <h2 class="panel-title">Centre-Wise Performance</h2>
+          </div>
+          <div class="panel-right-tools">
+            <select class="panel-sort-select" id="centreSortSelect" onchange="onSortSelectChange('centres', this.value)">
+              <option value="">Sort: Centre Code (Default)</option>
+              <option value="ok:desc:num">Success (High to Low)</option>
+              <option value="ok:asc:num">Success (Low to High)</option>
+              <option value="rate:desc:num">Success % (High to Low)</option>
+              <option value="rate:asc:num">Success % (Low to High)</option>
+              <option value="fail:desc:num">Failed (High to Low)</option>
+              <option value="allotted:desc:num">Allotted (High to Low)</option>
+              <option value="tot:desc:num">Rolls (High to Low)</option>
+              <option value="rm:asc:text">RM (A-Z)</option>
+              <option value="city:asc:text">City (A-Z)</option>
+            </select>
+            <span class="panel-badge" id="centreCountMeta">0 centres • Click row for roll breakdown</span>
+          </div>
+        </div>
+        <div class="grid-table-wrap">
+          <table class="full-grid-table" id="centreGridTable">
             <thead>
-              <tr>
-                <th>Roll No</th>
-                <th>Candidate Name</th>
-                <th>Status</th>
-                <th>Reason / Remarks</th>
+              <tr id="centreHeadRow">
+                <th class="sticky-col-1 hdr-sort" data-key="code" data-type="num" onclick="sortByHeader('centres','code','num')">Code <span class="arrow"></span></th>
+                <th class="sticky-col-2 hdr-sort" data-key="rm" data-type="text" onclick="sortByHeader('centres','rm','text')">RM <span class="arrow"></span></th>
+                <th class="hdr-sort" data-key="am" data-type="text" onclick="sortByHeader('centres','am','text')">AM <span class="arrow"></span></th>
+                <th class="hdr-sort" data-key="city" data-type="text" onclick="sortByHeader('centres','city','text')">City <span class="arrow"></span></th>
+                <th class="hdr-sort" data-key="name" data-type="text" onclick="sortByHeader('centres','name','text')">Centre Name <span class="arrow"></span></th>
+                <th class="num hdr-sort" data-key="allotted" data-type="num" onclick="sortByHeader('centres','allotted','num')">Allotted <span class="arrow"></span></th>
+                <th class="num hdr-sort" data-key="tot" data-type="num" onclick="sortByHeader('centres','tot','num')">Rolls <span class="arrow"></span></th>
+                <th class="num hdr-sort" data-key="ok" data-type="num" onclick="sortByHeader('centres','ok','num')">Success <span class="arrow"></span></th>
+                <th class="num hdr-sort" data-key="fail" data-type="num" onclick="sortByHeader('centres','fail','num')">Failed <span class="arrow"></span></th>
+                <th class="num hdr-sort" data-key="rate" data-type="num" onclick="sortByHeader('centres','rate','num')">Success % <span class="arrow"></span></th>
               </tr>
             </thead>
-            <tbody id="drawerBody"></tbody>
+            <tbody id="centreBody"></tbody>
           </table>
         </div>
       </section>
     </div>
+
+    <!-- ROLL NUMBER-WISE TAB -->
+    <div class="view-pane" id="viewRolls">
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="panel-accent-bar info"></span>
+            <h2 class="panel-title">Roll Number-Wise Transaction Records</h2>
+          </div>
+          <div class="panel-right-tools">
+            <select class="panel-sort-select" id="rollsSortSelect" onchange="onSortSelectChange('rolls', this.value)">
+              <option value="">Sort: Roll No (Default)</option>
+              <option value="statusLabel:desc:text">Status (Success First)</option>
+              <option value="statusLabel:asc:text">Status (Failed First)</option>
+              <option value="code:asc:num">Centre Code (Low to High)</option>
+              <option value="rm:asc:text">RM (A-Z)</option>
+              <option value="name:asc:text">Candidate Name (A-Z)</option>
+            </select>
+            <span class="panel-badge" id="rollTabMeta">0 roll numbers</span>
+          </div>
+        </div>
+        <div class="grid-table-wrap">
+          <table class="full-grid-table" id="rollsGridTable">
+            <thead>
+              <tr id="rollsHeadRow">
+                <th class="hdr-sort" data-key="roll" data-type="text" onclick="sortByHeader('rolls','roll','text')">Roll No <span class="arrow"></span></th>
+                <th class="hdr-sort" data-key="name" data-type="text" onclick="sortByHeader('rolls','name','text')">Candidate Name <span class="arrow"></span></th>
+                <th class="hdr-sort" data-key="code" data-type="num" onclick="sortByHeader('rolls','code','num')">Code <span class="arrow"></span></th>
+                <th class="hdr-sort" data-key="rm" data-type="text" onclick="sortByHeader('rolls','rm','text')">RM <span class="arrow"></span></th>
+                <th class="hdr-sort" data-key="am" data-type="text" onclick="sortByHeader('rolls','am','text')">AM <span class="arrow"></span></th>
+                <th class="hdr-sort" data-key="city" data-type="text" onclick="sortByHeader('rolls','city','text')">City <span class="arrow"></span></th>
+                <th class="hdr-sort" data-key="centreName" data-type="text" onclick="sortByHeader('rolls','centreName','text')">Centre Name <span class="arrow"></span></th>
+                <th class="hdr-sort" data-key="statusLabel" data-type="text" onclick="sortByHeader('rolls','statusLabel','text')">Status <span class="arrow"></span></th>
+                <th class="hdr-sort" data-key="remarks" data-type="text" onclick="sortByHeader('rolls','remarks','text')">Reason / Remarks <span class="arrow"></span></th>
+              </tr>
+            </thead>
+            <tbody id="rollWiseBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- CENTRE DRILLDOWN DRAWER -->
+    <section class="panel drawer-panel" id="drawerPanel">
+      <div class="panel-head">
+        <div class="panel-title-wrap">
+          <span class="panel-accent-bar info"></span>
+          <h2 class="panel-title" id="drawerTitle">Centre Roll Breakdown</h2>
+        </div>
+        <button class="btn btn-light" style="height:25px;padding:0 10px;font-size:11px" onclick="closeDrawer()">Close</button>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Roll No</th>
+              <th>Candidate Name</th>
+              <th>Status</th>
+              <th>Reason / Remarks</th>
+            </tr>
+          </thead>
+          <tbody id="drawerBody"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -1455,6 +1463,38 @@
 
     const normCode = v => String(v ?? "").trim().replace(/^0+/, "") || "0";
     const fmtCode = v => String(v ?? "").trim().padStart(4, "0");
+
+    function syncDropdownForTable(tableKey) {
+      const cfg = SORT_CFG[tableKey];
+      const selectMap = {
+        centres: "centreSortSelect",
+        rmSummary: "rmSortSelect",
+        rolls: "rollsSortSelect"
+      };
+      const sel = document.getElementById(selectMap[tableKey]);
+      if (!sel) return;
+      if (!cfg || !cfg.col || !cfg.dir) {
+        sel.value = "";
+        return;
+      }
+      const targetVal = `${cfg.col}:${cfg.dir}:${cfg.type}`;
+      const hasOption = [...sel.options].some(opt => opt.value === targetVal);
+      sel.value = hasOption ? targetVal : "";
+    }
+
+    function sortByHeader(tableKey, col, type) {
+      const cfg = SORT_CFG[tableKey];
+      if (!cfg) return;
+      if (cfg.col === col) {
+        cfg.dir = cfg.dir === "desc" ? "asc" : "desc";
+      } else {
+        cfg.col = col;
+        cfg.type = type;
+        cfg.dir = type === "num" ? "desc" : "asc";
+      }
+      syncDropdownForTable(tableKey);
+      renderAll();
+    }
 
     function onSortSelectChange(tableKey, val) {
       const cfg = SORT_CFG[tableKey];
@@ -1489,15 +1529,17 @@
       });
     }
 
-    function applyAdaptiveScale() {
-      const vw = window.innerWidth || 1366;
-      const vh = window.innerHeight || 768;
-      const wFactor = vw / 1366;
-      const hFactor = vh / 720;
-      let scale = Math.min(wFactor, hFactor, 1.05);
-      if (vw < 820) scale = 1;
-      scale = Math.max(0.78, Math.min(1.06, Number(scale.toFixed(3))));
-      document.documentElement.style.setProperty("--fit-scale", String(scale));
+    function paintHeaderArrows(tableKey, headRowId) {
+      const cfg = SORT_CFG[tableKey];
+      const tr = document.getElementById(headRowId);
+      if (!tr) return;
+      tr.querySelectorAll("th.hdr-sort").forEach(th => {
+        const key = th.getAttribute("data-key");
+        const active = Boolean(cfg && cfg.col === key && cfg.dir);
+        th.classList.toggle("active", active);
+        const arrow = th.querySelector(".arrow");
+        if (arrow) arrow.textContent = active ? (cfg.dir === "desc" ? "▼" : "▲") : "";
+      });
     }
 
     function applyTheme(mode) {
@@ -1566,7 +1608,6 @@
     }
 
     function syncHeaderOffset() {
-      applyAdaptiveScale();
       const hdr = document.getElementById("fixedHeader");
       const page = document.getElementById("pageWrap");
       if (hdr && page) {
@@ -2017,6 +2058,10 @@
       const st = buildState();
 
       renderOverview(st);
+
+      paintHeaderArrows("rmSummary", "rmSummaryHeadRow");
+      paintHeaderArrows("centres", "centreHeadRow");
+      paintHeaderArrows("rolls", "rollsHeadRow");
 
       document.getElementById("rmCountMeta").textContent = st.rmRows.length + " RMs • Click to filter";
       document.getElementById("txReasonMeta").textContent = st.txReasons.length + " reasons";
