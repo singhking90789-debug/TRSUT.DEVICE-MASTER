@@ -6,169 +6,295 @@
   <title>TrustView Operations Portal</title>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #1e293b;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
       --muted: #64748b;
-      --primary: #1e3a8a;
-      --primary-dark: #172554;
+      --navy: #0f172a;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
       --border: #e2e8f0;
       --success: #15803d;
-      --danger: #b91c1c;
+      --success-bg: #dcfce7;
       --info: #0369a1;
+      --info-bg: #e0f2fe;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
-    header {
-      background: var(--primary);
+
+    * { box-sizing: border-box; font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-size: 13px; }
+
+    .topbar {
+      background: var(--navy);
       color: #ffffff;
       padding: 14px 24px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      border-bottom: 1px solid var(--primary-dark);
+      gap: 14px;
+      border-bottom: 1px solid #1e293b;
     }
-    header h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: 0.2px; }
-    .status-msg { font-size: 12px; color: #dbeafe; margin-top: 2px; }
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    input, select, button {
-      padding: 7px 11px;
+    .brand-title { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, input[type="search"], button {
+      height: 34px;
+      padding: 0 11px;
       border-radius: 6px;
       border: 1px solid #cbd5e1;
-      font-size: 13px;
+      font-size: 12.5px;
+      background: #ffffff;
       color: var(--text);
-      background: #ffffff;
     }
+    input[type="search"] { width: 190px; }
     button {
-      background: #ffffff;
-      color: var(--primary);
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
       font-weight: 600;
       cursor: pointer;
-      border: 1px solid #ffffff;
+      transition: background 0.15s ease;
     }
-    button:hover { background: #e2e8f0; }
-    .container { max-width: 1380px; margin: 20px auto; padding: 0 20px; }
-    .kpis {
+    button:hover { background: #1e40af; }
+    button.ghost {
+      background: transparent;
+      color: #e2e8f0;
+      border-color: #334155;
+      font-weight: 500;
+    }
+    button.ghost:hover { background: #1e293b; color: #ffffff; }
+
+    .wrap { max-width: 1440px; margin: 20px auto; padding: 0 20px; }
+
+    .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 14px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
-    .kpi {
-      background: var(--card);
+    .kpi-card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px 16px;
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
-    .kpi .label { font-size: 12px; color: var(--muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.3px; }
-    .kpi .val { font-size: 24px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
-    .val.ok { color: var(--success); }
-    .val.bad { color: var(--danger); }
-    .val.info { color: var(--info); }
-    .panel {
-      background: var(--card);
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 700;
+      margin-top: 8px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .c-success { color: var(--success); }
+    .c-info { color: var(--info); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 16px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 1060px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 16px;
-      margin-bottom: 20px;
+      border-radius: 10px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
     }
-    .panel h2 { margin: 0 0 12px 0; font-size: 15px; font-weight: 600; color: #0f172a; }
-    .table-wrap { overflow-x: auto; max-height: 480px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
-    th { background: #f8fafc; position: sticky; top: 0; font-weight: 600; color: #334155; }
+    .card-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-alt);
+    }
+    .card-title { font-size: 13.5px; font-weight: 600; color: var(--text); margin: 0; }
+    .card-meta { font-size: 11.5px; color: var(--muted); }
+
+    .scroll-box { overflow: auto; max-height: 460px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      background: var(--surface-alt);
+      color: #475569;
+      font-weight: 600;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    tbody tr.clickable { cursor: pointer; transition: background 0.12s ease; }
+    tbody tr.clickable:hover { background: #f8fafc; }
+    tbody tr.active-row { background: var(--accent-soft); }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .b-ok { background: var(--success-bg); color: var(--success); }
+    .b-na { background: var(--info-bg); color: var(--info); }
+    .b-pend { background: var(--warn-bg); color: var(--warn); }
+
+    .detail-panel { margin-bottom: 24px; display: none; }
+    .detail-panel.open { display: block; }
   </style>
 </head>
 <body>
-  <header>
+  <header class="topbar">
     <div>
-      <h1>TrustView Operations Portal</h1>
-      <div class="status-msg" id="syncInfo">Paste the Apps Script Web App (/exec) URL and click Load Data.</div>
+      <div class="brand-title">TrustView Operations Portal</div>
+      <div class="brand-sub" id="syncStatus">Initializing...</div>
     </div>
-    <div class="controls">
-      <input id="apiUrl" type="text" style="width:320px" placeholder="https://script.google.com/macros/s/.../exec" />
-      <button onclick="loadPortalData()">Load Data</button>
-      <select id="rmFilter" onchange="renderAll()"><option value="">All RMs</option></select>
+    <div class="toolbar">
+      <input id="searchBox" type="search" placeholder="Search code, centre, RM..." oninput="renderAll()" />
+      <select id="rmFilter" onchange="onRmDropdownChange()"><option value="">All RMs</option></select>
       <select id="amFilter" onchange="renderAll()"><option value="">All AMs</option></select>
       <select id="cityFilter" onchange="renderAll()"><option value="">All Cities</option></select>
+      <button class="ghost" onclick="resetFilters()">Reset</button>
+      <button onclick="loadPortalData()">Refresh</button>
     </div>
   </header>
 
-  <div class="container">
-    <div class="kpis">
-      <div class="kpi"><div class="label">Total Unique Roll Nos</div><div class="val" id="kpiTotal">0</div></div>
-      <div class="kpi"><div class="label">Aadhaar Success (Unique)</div><div class="val ok" id="kpiAdhaar">0</div></div>
-      <div class="kpi"><div class="label">Non-Aadhaar Count</div><div class="val info" id="kpiNonAdhaar">0</div></div>
-      <div class="kpi"><div class="label">Failed Only (Unique)</div><div class="val bad" id="kpiFailed">0</div></div>
-      <div class="kpi"><div class="label">Aadhaar Success Rate</div><div class="val ok" id="kpiRate">0.0%</div></div>
-    </div>
+  <main class="wrap">
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Roll Numbers</div>
+        <div class="kpi-value" id="kpiTotal">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Aadhaar Success</div>
+        <div class="kpi-value c-success" id="kpiAdhaar">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Non-Aadhaar Count</div>
+        <div class="kpi-value c-info" id="kpiNonAdhaar">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Aadhaar Success Rate</div>
+        <div class="kpi-value c-success" id="kpiRate">0.0%</div>
+      </div>
+    </section>
 
-    <div class="panel">
-      <h2>Centre-Wise Performance (RM / AM Aligned • Unique Roll No Basis)</h2>
-      <div class="table-wrap">
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">RM Summary (Click to Filter)</h2>
+          <span class="card-meta" id="rmCountMeta">0 RMs</span>
+        </div>
+        <div class="scroll-box">
+          <table>
+            <thead>
+              <tr>
+                <th>RM</th>
+                <th class="num">Centres</th>
+                <th class="num">Rolls</th>
+                <th class="num">Aadhaar %</th>
+              </tr>
+            </thead>
+            <tbody id="rmSummaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Centre-Wise Performance (Click Row for Roll Details)</h2>
+          <span class="card-meta" id="centreCountMeta">0 centres</span>
+        </div>
+        <div class="scroll-box">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>RM</th>
+                <th>AM</th>
+                <th>City</th>
+                <th>Centre Name</th>
+                <th class="num">Roll Nos</th>
+                <th class="num">Aadhaar</th>
+                <th class="num">Non-Aadhaar</th>
+                <th class="num">Aadhaar %</th>
+              </tr>
+            </thead>
+            <tbody id="centreBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="card detail-panel" id="detailPanel">
+      <div class="card-head">
+        <h2 class="card-title" id="detailTitle">Centre Roll Breakdown</h2>
+        <button class="ghost" style="color:#0f172a;border-color:#cbd5e1;height:28px;padding:0 10px" onclick="closeDetail()">Close</button>
+      </div>
+      <div class="scroll-box" style="max-height:340px">
         <table>
           <thead>
             <tr>
-              <th>Centre Code</th>
-              <th>RM</th>
-              <th>AM</th>
-              <th>City</th>
-              <th>Centre Name</th>
-              <th class="num">Unique Rolls</th>
-              <th class="num">Aadhaar Done</th>
-              <th class="num">Non-Aadhaar</th>
-              <th class="num">Failed</th>
-              <th class="num">Aadhaar %</th>
+              <th>Roll No</th>
+              <th>Candidate Name</th>
+              <th>Status</th>
+              <th>Source / Remarks</th>
             </tr>
           </thead>
-          <tbody id="centreBody"></tbody>
+          <tbody id="detailBody"></tbody>
         </table>
       </div>
-    </div>
-
-    <div class="panel">
-      <h2>Top Failure Reasons (Transactions_Raw)</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Failure Reason</th>
-              <th class="num">Failed Attempts</th>
-            </tr>
-          </thead>
-          <tbody id="reasonBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
   <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbw3bmYvz4IIcbg4pEFpNRypE9aasPCmaab7Q-2_yNqZ8iLH_0VyngLg7VYwdkNf-SYg/exec";
     let DATA = { rmMapping: [], nonAadhaar: [], transactions: [] };
+    let selectedCentreKey = null;
+
     const normCode = v => String(v ?? "").trim().replace(/^0+/, "") || "0";
     const fmtCode = v => String(v ?? "").trim().padStart(4, "0");
 
     async function loadPortalData() {
-      const url = document.getElementById("apiUrl").value.trim();
-      if (!url) return alert("Please enter a valid Apps Script Web App (/exec) URL.");
-      localStorage.setItem("tv_api_url", url);
-      document.getElementById("syncInfo").textContent = "Fetching live records from Google Sheets...";
+      document.getElementById("syncStatus").textContent = "Syncing live records...";
       try {
-        const res = await fetch(url);
+        const res = await fetch(API_URL);
         DATA = await res.json();
-        populateFilters();
+        populateDropdowns();
         renderAll();
-        document.getElementById("syncInfo").textContent = "Last synced: " + new Date().toLocaleTimeString();
-      } catch (e) {
-        alert("Failed to load data: " + e.message);
-        document.getElementById("syncInfo").textContent = "Error fetching data";
+        document.getElementById("syncStatus").textContent = "Synced at " + new Date().toLocaleTimeString();
+      } catch (err) {
+        document.getElementById("syncStatus").textContent = "Sync error: " + err.message;
       }
     }
 
-    function populateFilters() {
+    function populateDropdowns() {
       const rms = new Set(), ams = new Set(), cities = new Set();
       (DATA.rmMapping || []).forEach(r => {
         if (r["RM"]) rms.add(String(r["RM"]).trim());
@@ -180,22 +306,65 @@
       fillSelect("cityFilter", [...cities].sort(), "All Cities");
     }
 
-    function fillSelect(id, items, defaultLabel) {
-      const sel = document.getElementById(id);
-      const cur = sel.value;
-      sel.innerHTML = `<option value="">${defaultLabel}</option>` + items.map(x => `<option value="${x}">${x}</option>`).join("");
-      if (items.includes(cur)) sel.value = cur;
+    function fillSelect(id, items, label) {
+      const el = document.getElementById(id);
+      const prev = el.value;
+      el.innerHTML = `<option value="">${label}</option>` + items.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+      if (items.includes(prev)) el.value = prev;
     }
 
-    function renderAll() {
+    function onRmDropdownChange() {
+      selectedCentreKey = null;
+      closeDetail();
+      renderAll();
+    }
+
+    function selectRmFromSummary(rmName) {
+      const el = document.getElementById("rmFilter");
+      el.value = (el.value === rmName) ? "" : rmName;
+      selectedCentreKey = null;
+      closeDetail();
+      renderAll();
+    }
+
+    function selectCentreRow(cKey) {
+      selectedCentreKey = (selectedCentreKey === cKey) ? null : cKey;
+      renderAll();
+      if (selectedCentreKey) openCentreDetail(selectedCentreKey);
+      else closeDetail();
+    }
+
+    function closeDetail() {
+      selectedCentreKey = null;
+      document.getElementById("detailPanel").classList.remove("open");
+    }
+
+    function resetFilters() {
+      document.getElementById("searchBox").value = "";
+      document.getElementById("rmFilter").value = "";
+      document.getElementById("amFilter").value = "";
+      document.getElementById("cityFilter").value = "";
+      closeDetail();
+      renderAll();
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function buildComputedState() {
       const selRm = document.getElementById("rmFilter").value;
       const selAm = document.getElementById("amFilter").value;
       const selCity = document.getElementById("cityFilter").value;
+      const q = document.getElementById("searchBox").value.trim().toLowerCase();
 
       const rmMap = new Map();
       (DATA.rmMapping || []).forEach(r => {
-        const key = normCode(r["Centre Code"]);
-        rmMap.set(key, {
+        const k = normCode(r["Centre Code"]);
+        rmMap.set(k, {
+          key: k,
           code: fmtCode(r["Centre Code"]),
           rm: String(r["RM"] || "").trim(),
           am: String(r["AM"] || "").trim(),
@@ -204,44 +373,20 @@
         });
       });
 
-      const allowedCentres = new Set();
-      const filterActive = Boolean(selRm || selAm || selCity);
-      rmMap.forEach((info, key) => {
-        if ((!selRm || info.rm === selRm) && (!selAm || info.am === selAm) && (!selCity || info.city === selCity)) {
-          allowedCentres.add(key);
-        }
-      });
-
-      const rollSuccess = new Set();
-      const rollSeenTx = new Set();
-      const reasonCounts = new Map();
-      const centreRolls = new Map();
+      const txByCentre = new Map(); // cKey -> Map(roll -> { name, success, reasons: Set })
+      const allTxRollSuccess = new Set();
+      const allTxRolls = new Set();
 
       (DATA.transactions || []).forEach(tx => {
         const cKey = normCode(tx["Centre Code"]);
-        if (filterActive && !allowedCentres.has(cKey)) return;
-
         const roll = String(tx["Roll No"] ?? "").trim();
+        const name = String(tx["Name"] ?? "").trim();
         const resp = String(tx["Response"] ?? "").trim().toUpperCase();
-        const reason = String(tx["Reason"] ?? "").trim() || "Unspecified";
-
-        if (roll) {
-          rollSeenTx.add(roll);
-          if (resp === "SUCCESS") rollSuccess.add(roll);
-
-          if (!centreRolls.has(cKey)) centreRolls.set(cKey, new Map());
-          const cMap = centreRolls.get(cKey);
-          if (resp === "SUCCESS" || !cMap.has(roll)) {
-            cMap.set(roll, resp === "SUCCESS" ? "SUCCESS" : "FAILED");
-          }
-        }
-
-        if (resp !== "SUCCESS") {
-          reasonCounts.set(reason, (reasonCounts.get(reason) || 0) + 1);
-        }
+        const reason = String(tx["Reason"] ?? "").trim();
 
         if (!rmMap.has(cKey) && (tx["Centre Code"] || tx["Centre Name"])) {
           rmMap.set(cKey, {
+            key: cKey,
             code: fmtCode(tx["Centre Code"]),
             rm: "",
             am: "",
@@ -249,95 +394,191 @@
             name: String(tx["Centre Name"] || "").trim()
           });
         }
+
+        if (!roll) return;
+        allTxRolls.add(roll);
+        if (resp === "SUCCESS") allTxRollSuccess.add(roll);
+
+        if (!txByCentre.has(cKey)) txByCentre.set(cKey, new Map());
+        const cMap = txByCentre.get(cKey);
+        if (!cMap.has(roll)) {
+          cMap.set(roll, { name, success: false, reasons: new Set() });
+        }
+        const entry = cMap.get(roll);
+        if (name && !entry.name) entry.name = name;
+        if (resp === "SUCCESS") entry.success = true;
+        else if (reason) entry.reasons.add(reason);
       });
 
-      const nonAdhaarRolls = new Set();
-      const centreNonAdhaar = new Map();
+      const naByCentre = new Map(); // cKey -> Map(roll -> name)
+      const allNaRolls = new Set();
+
       (DATA.nonAadhaar || []).forEach(na => {
         const cKey = normCode(na["Centre Code"]);
-        if (filterActive && !allowedCentres.has(cKey)) return;
         const roll = String(na["Roll No"] ?? "").trim();
+        const name = String(na["name"] ?? na["Name"] ?? "").trim();
         if (!roll) return;
-        nonAdhaarRolls.add(roll);
-        if (!centreNonAdhaar.has(cKey)) centreNonAdhaar.set(cKey, new Set());
-        centreNonAdhaar.get(cKey).add(roll);
+        allNaRolls.add(roll);
+        if (!naByCentre.has(cKey)) naByCentre.set(cKey, new Map());
+        const m = naByCentre.get(cKey);
+        if (!m.has(roll)) m.set(roll, name);
       });
 
-      const allUniqueRolls = new Set([...rollSeenTx, ...nonAdhaarRolls]);
-      let adhaarCount = 0, nonAdhaarCount = 0, failedCount = 0;
+      const matchesFilter = info => {
+        if (selRm && info.rm !== selRm) return false;
+        if (selAm && info.am !== selAm) return false;
+        if (selCity && info.city !== selCity) return false;
+        if (q) {
+          const hay = `${info.code} ${info.rm} ${info.am} ${info.city} ${info.name}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      };
 
-      allUniqueRolls.forEach(roll => {
-        if (rollSuccess.has(roll)) adhaarCount++;
-        else if (nonAdhaarRolls.has(roll)) nonAdhaarCount++;
-        else failedCount++;
-      });
+      const centreKeys = new Set([...rmMap.keys(), ...txByCentre.keys(), ...naByCentre.keys()]);
+      const centreRows = [];
+      const rmStats = new Map();
 
-      const totalRolls = allUniqueRolls.size;
-      const rate = totalRolls ? ((adhaarCount / totalRolls) * 100).toFixed(1) + "%" : "0.0%";
+      let totalRolls = 0, adhaarDone = 0, nonAdhaarDone = 0;
 
-      document.getElementById("kpiTotal").textContent = totalRolls.toLocaleString();
-      document.getElementById("kpiAdhaar").textContent = adhaarCount.toLocaleString();
-      document.getElementById("kpiNonAdhaar").textContent = nonAdhaarCount.toLocaleString();
-      document.getElementById("kpiFailed").textContent = failedCount.toLocaleString();
-      document.getElementById("kpiRate").textContent = rate;
+      centreKeys.forEach(cKey => {
+        const info = rmMap.get(cKey) || { key: cKey, code: fmtCode(cKey), rm: "", am: "", city: "", name: "" };
+        if (!matchesFilter(info)) return;
 
-      const allCentreKeys = new Set([...centreRolls.keys(), ...centreNonAdhaar.keys()]);
-      if (!filterActive) {
-        rmMap.forEach((_, k) => allCentreKeys.add(k));
-      } else {
-        allowedCentres.forEach(k => allCentreKeys.add(k));
-      }
+        const txMap = txByCentre.get(cKey) || new Map();
+        const naMap = naByCentre.get(cKey) || new Map();
+        const rolls = new Set([...txMap.keys(), ...naMap.keys()]);
 
-      const rows = [];
-      allCentreKeys.forEach(cKey => {
-        const info = rmMap.get(cKey) || { code: fmtCode(cKey), rm: "", am: "", city: "", name: "" };
-        if (filterActive && !allowedCentres.has(cKey)) return;
-
-        const txMap = centreRolls.get(cKey) || new Map();
-        const naSet = centreNonAdhaar.get(cKey) || new Set();
-        const cRolls = new Set([...txMap.keys(), ...naSet]);
-
-        let cAdh = 0, cNa = 0, cFail = 0;
-        cRolls.forEach(r => {
-          if (txMap.get(r) === "SUCCESS") cAdh++;
-          else if (naSet.has(r)) cNa++;
-          else cFail++;
+        let cAdh = 0, cNa = 0;
+        rolls.forEach(r => {
+          const txObj = txMap.get(r);
+          if (txObj && txObj.success) cAdh++;
+          else if (naMap.has(r)) cNa++;
         });
 
-        const cTot = cRolls.size;
+        const cTot = rolls.size;
         const cRate = cTot ? (cAdh / cTot) : 0;
-        rows.push({ ...info, tot: cTot, adh: cAdh, na: cNa, fail: cFail, rate: cRate });
+
+        totalRolls += cTot;
+        adhaarDone += cAdh;
+        nonAdhaarDone += cNa;
+
+        centreRows.push({ ...info, tot: cTot, adh: cAdh, na: cNa, rate: cRate });
+
+        const rmKey = info.rm || "Unassigned RM";
+        if (!rmStats.has(rmKey)) {
+          rmStats.set(rmKey, { rm: rmKey, rawRm: info.rm, centres: 0, rolls: 0, adh: 0 });
+        }
+        const rmObj = rmStats.get(rmKey);
+        rmObj.centres += 1;
+        rmObj.rolls += cTot;
+        rmObj.adh += cAdh;
       });
 
-      rows.sort((a, b) => a.rate - b.rate || b.fail - a.fail || a.code.localeCompare(b.code));
+      centreRows.sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
 
-      document.getElementById("centreBody").innerHTML = rows.map(r => `
-        <tr>
-          <td>${r.code}</td>
-          <td>${r.rm}</td>
-          <td>${r.am}</td>
-          <td>${r.city}</td>
-          <td>${r.name}</td>
-          <td class="num">${r.tot.toLocaleString()}</td>
-          <td class="num">${r.adh.toLocaleString()}</td>
-          <td class="num">${r.na.toLocaleString()}</td>
-          <td class="num">${r.fail.toLocaleString()}</td>
-          <td class="num">${(r.rate * 100).toFixed(1)}%</td>
-        </tr>
-      `).join("") || `<tr><td colspan="10">No matching records found.</td></tr>`;
+      const rmRows = [...rmStats.values()].map(r => ({
+        ...r,
+        rate: r.rolls ? (r.adh / r.rolls) : 0
+      })).sort((a, b) => b.rolls - a.rolls || a.rm.localeCompare(b.rm));
 
-      const sortedReasons = [...reasonCounts.entries()].sort((a, b) => b[1] - a[1]);
-      document.getElementById("reasonBody").innerHTML = sortedReasons.map(([reason, cnt], i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td>${reason}</td>
-          <td class="num">${cnt.toLocaleString()}</td>
-        </tr>
-      `).join("") || `<tr><td colspan="3">No failure records found.</td></tr>`;
+      return { selRm, centreRows, rmRows, totalRolls, adhaarDone, nonAdhaarDone, txByCentre, naByCentre, rmMap };
     }
 
-    const savedUrl = localStorage.getItem("tv_api_url");
-    if (savedUrl) document.getElementById("apiUrl").value = savedUrl;
+    function renderAll() {
+      const st = buildComputedState();
+      const rateStr = st.totalRolls ? ((st.adhaarDone / st.totalRolls) * 100).toFixed(1) + "%" : "0.0%";
+
+      document.getElementById("kpiTotal").textContent = st.totalRolls.toLocaleString();
+      document.getElementById("kpiAdhaar").textContent = st.adhaarDone.toLocaleString();
+      document.getElementById("kpiNonAdhaar").textContent = st.nonAdhaarDone.toLocaleString();
+      document.getElementById("kpiRate").textContent = rateStr;
+
+      document.getElementById("rmCountMeta").textContent = st.rmRows.length + " RMs";
+      document.getElementById("centreCountMeta").textContent = st.centreRows.length + " centres";
+
+      document.getElementById("rmSummaryBody").innerHTML = st.rmRows.map(r => {
+        const active = st.selRm && st.selRm === r.rawRm ? "active-row" : "";
+        return `
+          <tr class="clickable ${active}" onclick="selectRmFromSummary('${esc(r.rawRm)}')">
+            <td><strong>${esc(r.rm)}</strong></td>
+            <td class="num">${r.centres.toLocaleString()}</td>
+            <td class="num">${r.rolls.toLocaleString()}</td>
+            <td class="num">${(r.rate * 100).toFixed(1)}%</td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="4">No RM records available.</td></tr>`;
+
+      document.getElementById("centreBody").innerHTML = st.centreRows.map(r => {
+        const active = selectedCentreKey === r.key ? "active-row" : "";
+        return `
+          <tr class="clickable ${active}" onclick="selectCentreRow('${esc(r.key)}')">
+            <td><strong>${esc(r.code)}</strong></td>
+            <td>${esc(r.rm)}</td>
+            <td>${esc(r.am)}</td>
+            <td>${esc(r.city)}</td>
+            <td>${esc(r.name)}</td>
+            <td class="num">${r.tot.toLocaleString()}</td>
+            <td class="num">${r.adh.toLocaleString()}</td>
+            <td class="num">${r.na.toLocaleString()}</td>
+            <td class="num">${(r.rate * 100).toFixed(1)}%</td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="9">No matching centres found.</td></tr>`;
+    }
+
+    function openCentreDetail(cKey) {
+      const st = buildComputedState();
+      const info = st.rmMap.get(cKey) || { code: fmtCode(cKey), name: "" };
+      const txMap = st.txByCentre.get(cKey) || new Map();
+      const naMap = st.naByCentre.get(cKey) || new Map();
+      const rolls = [...new Set([...txMap.keys(), ...naMap.keys()])].sort();
+
+      document.getElementById("detailTitle").textContent =
+        `Centre ${info.code} — ${info.name || "Roll Breakdown"} (${rolls.length} Roll Nos)`;
+
+      const htmlRows = rolls.map(roll => {
+        const txObj = txMap.get(roll);
+        const naName = naMap.get(roll);
+        const candName = (txObj && txObj.name) || naName || "";
+
+        if (txObj && txObj.success) {
+          return `
+            <tr>
+              <td><strong>${esc(roll)}</strong></td>
+              <td>${esc(candName)}</td>
+              <td><span class="badge b-ok">Aadhaar Success</span></td>
+              <td>Verified in Transactions</td>
+            </tr>
+          `;
+        }
+        if (naMap.has(roll)) {
+          return `
+            <tr>
+              <td><strong>${esc(roll)}</strong></td>
+              <td>${esc(candName)}</td>
+              <td><span class="badge b-na">Non-Aadhaar</span></td>
+              <td>Recorded in Non-Aadhaar</td>
+            </tr>
+          `;
+        }
+        const reasons = txObj ? [...txObj.reasons].join(", ") : "";
+        return `
+          <tr>
+            <td><strong>${esc(roll)}</strong></td>
+            <td>${esc(candName)}</td>
+            <td><span class="badge b-pend">Pending / Unmatched</span></td>
+            <td>${esc(reasons || "No success or non-Aadhaar entry")}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("detailBody").innerHTML =
+        htmlRows || `<tr><td colspan="4">No roll numbers found for this centre.</td></tr>`;
+      document.getElementById("detailPanel").classList.add("open");
+    }
+
+    window.addEventListener("DOMContentLoaded", loadPortalData);
   </script>
 </body>
 </html>
