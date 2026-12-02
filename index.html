@@ -499,6 +499,13 @@
       if (/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}(\s+\d{1,2}:\d{2})?/.test(s)) return true;
       return false;
     };
+    const isCodeOrIdValue = val => {
+      const s = String(val ?? "").trim();
+      if (!s) return false;
+      if (/^\d+$/.test(s)) return true;
+      if (!/\s/.test(s) && /^[A-Z0-9_-]{5,}$/i.test(s) && /\d/.test(s)) return true;
+      return false;
+    };
     const pickNonAdhaarReason = obj => {
       if (!obj || typeof obj !== "object") return "Not specified in sheet";
 
@@ -510,7 +517,13 @@
       ];
       for (const k of priorityKeys) {
         const raw = obj[k];
-        if (raw !== undefined && raw !== null && String(raw).trim() !== "" && !isTimestampOrDateValue(raw)) {
+        if (
+          raw !== undefined &&
+          raw !== null &&
+          String(raw).trim() !== "" &&
+          !isTimestampOrDateValue(raw) &&
+          !isCodeOrIdValue(raw)
+        ) {
           return String(raw).trim();
         }
       }
@@ -521,14 +534,20 @@
         "name", "candidate name", "student name", "rm", "am", "city", "centre name",
         "timestamp", "time stamp", "created at", "createdat", "updated at", "updatedat",
         "synced at", "syncedat", "sync time", "date", "time", "created", "updated",
-        "id", "sr no", "srno", "sno", "s no"
+        "id", "sr no", "srno", "sno", "s no", "ref", "ref no", "refno", "reference", "code"
       ]);
 
       for (const [k, v] of Object.entries(obj)) {
         const cleanKey = String(k).toLowerCase().replace(/[^a-z0-9]/g, " ").trim();
         const compactKey = cleanKey.replace(/\s+/g, "");
         if (ignoredKeys.has(cleanKey) || ignoredKeys.has(compactKey)) continue;
-        if (v !== undefined && v !== null && String(v).trim() !== "" && !isTimestampOrDateValue(v)) {
+        if (
+          v !== undefined &&
+          v !== null &&
+          String(v).trim() !== "" &&
+          !isTimestampOrDateValue(v) &&
+          !isCodeOrIdValue(v)
+        ) {
           return String(v).trim();
         }
       }
