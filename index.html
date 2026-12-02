@@ -27,13 +27,18 @@
     }
 
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-size: 13px; overflow-x: hidden; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-size: 13px; }
 
-    /* Top Header Bar */
-    .topbar {
+    /* Frozen Top Header & Filter Strip */
+    .sticky-top {
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 40;
+      background: var(--bg);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    .topbar {
       background: var(--header-bg);
       color: #ffffff;
       border-bottom: 1px solid var(--header-border);
@@ -87,22 +92,20 @@
     .btn-light { background: #ffffff; color: var(--ink); border-color: var(--line); }
     .btn-light:hover { background: var(--surface-hover); }
 
-    /* Main Container */
-    .page { width: 100%; max-width: 1440px; margin: 16px auto 28px; padding: 0 18px; }
-    .page.wide { max-width: 100%; }
-
-    /* Filter Bar */
+    .filter-bar-wrap {
+      padding: 8px 18px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+    }
     .filter-strip {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 9px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
+      padding: 8px 14px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
     }
     .filter-label {
       font-size: 11px;
@@ -114,7 +117,7 @@
     }
     .filter-strip input[type="search"],
     .filter-strip select {
-      height: 31px;
+      height: 30px;
       padding: 0 10px;
       border-radius: 6px;
       border: 1px solid var(--line);
@@ -129,6 +132,10 @@
       border-color: var(--primary);
       background: #ffffff;
     }
+
+    /* Main Container */
+    .page { width: 100%; max-width: 1440px; margin: 16px auto 28px; padding: 0 18px; overflow-x: clip; }
+    .page.wide { max-width: 100%; }
 
     /* KPI Row */
     .kpi-strip {
@@ -256,33 +263,37 @@
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand-group">
-      <div>
-        <div class="brand-title">TrustView Operations Portal</div>
-        <div class="brand-sub" id="syncStatus">Initializing...</div>
+  <div class="sticky-top">
+    <header class="topbar">
+      <div class="brand-group">
+        <div>
+          <div class="brand-title">TrustView Operations Portal</div>
+          <div class="brand-sub" id="syncStatus">Initializing...</div>
+        </div>
+        <nav class="nav-pills" aria-label="Dashboard Sections">
+          <button class="nav-pill active" id="pillOverview" onclick="setView('overview')">Overview</button>
+          <button class="nav-pill" id="pillCentres" onclick="setView('centres')">Centre-Wise</button>
+          <button class="nav-pill" id="pillRmNonAdhaar" onclick="setView('rmNonAdhaar')">RM &amp; Non-Aadhaar</button>
+        </nav>
       </div>
-      <nav class="nav-pills" aria-label="Dashboard Sections">
-        <button class="nav-pill active" id="pillOverview" onclick="setView('overview')">Overview</button>
-        <button class="nav-pill" id="pillCentres" onclick="setView('centres')">Centre-Wise</button>
-        <button class="nav-pill" id="pillRmNonAdhaar" onclick="setView('rmNonAdhaar')">RM &amp; Non-Aadhaar</button>
-      </nav>
+      <div class="header-actions">
+        <button class="btn btn-primary" onclick="loadPortalData()">Refresh Data</button>
+      </div>
+    </header>
+
+    <div class="filter-bar-wrap">
+      <section class="filter-strip">
+        <span class="filter-label">Filters</span>
+        <input id="searchBox" type="search" placeholder="Search code, RM, AM, city, centre..." oninput="renderAll()" />
+        <select id="rmFilter" onchange="onRmSelect()"><option value="">All RMs</option></select>
+        <select id="amFilter" onchange="renderAll()"><option value="">All AMs</option></select>
+        <select id="cityFilter" onchange="renderAll()"><option value="">All Cities</option></select>
+        <button class="btn btn-light" onclick="clearFilters()">Reset</button>
+      </section>
     </div>
-    <div class="header-actions">
-      <button class="btn btn-primary" onclick="loadPortalData()">Refresh Data</button>
-    </div>
-  </header>
+  </div>
 
   <main class="page" id="pageWrap">
-    <section class="filter-strip">
-      <span class="filter-label">Filters</span>
-      <input id="searchBox" type="search" placeholder="Search code, RM, AM, city, centre..." oninput="renderAll()" />
-      <select id="rmFilter" onchange="onRmSelect()"><option value="">All RMs</option></select>
-      <select id="amFilter" onchange="renderAll()"><option value="">All AMs</option></select>
-      <select id="cityFilter" onchange="renderAll()"><option value="">All Cities</option></select>
-      <button class="btn btn-light" onclick="clearFilters()">Reset</button>
-    </section>
-
     <section class="kpi-strip">
       <div class="kpi-box slate">
         <div class="kpi-title">Total Allotted</div>
