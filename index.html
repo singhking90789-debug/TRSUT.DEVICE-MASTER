@@ -149,20 +149,19 @@
       border: 1px solid var(--line);
       border-top: 3px solid var(--primary);
       border-radius: 8px;
-      padding: 10px 14px;
+      padding: 11px 14px;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
     }
     .kpi-box.ok { border-top-color: var(--ok); }
     .kpi-box.info { border-top-color: var(--info); }
     .kpi-box.slate { border-top-color: #475569; }
     .kpi-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); }
-    .kpi-num { font-size: 22px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; color: var(--ink); }
+    .kpi-num { font-size: 23px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; color: var(--ink); }
     .kpi-num.ok { color: var(--ok); }
     .kpi-num.info { color: var(--info); }
-    .kpi-note { font-size: 10.5px; color: var(--ink-muted); margin-top: 2px; }
 
     /* Scrollable Dashboard Content Container */
-    .page { width: 100%; max-width: 1440px; margin: 0 auto 28px; padding: 220px 18px 0; overflow-x: clip; }
+    .page { width: 100%; max-width: 1440px; margin: 0 auto 28px; padding: 200px 18px 0; overflow-x: clip; }
     .page.wide { max-width: 100%; }
 
     /* Overview Two-Column Grid */
@@ -314,22 +313,18 @@
         <div class="kpi-box">
           <div class="kpi-title">Total Present</div>
           <div class="kpi-num" id="kpiTotal">0</div>
-          <div class="kpi-note">Active / synced unique rolls</div>
         </div>
         <div class="kpi-box ok">
           <div class="kpi-title">Aadhaar Success</div>
           <div class="kpi-num ok" id="kpiAdhaar">0</div>
-          <div class="kpi-note">Verified transactions</div>
         </div>
         <div class="kpi-box info">
           <div class="kpi-title">Non-Aadhaar Count</div>
           <div class="kpi-num info" id="kpiNonAdhaar">0</div>
-          <div class="kpi-note">Non-Aadhaar records</div>
         </div>
         <div class="kpi-box ok">
           <div class="kpi-title">Aadhaar Success Rate</div>
           <div class="kpi-num ok" id="kpiRate">0.0%</div>
-          <div class="kpi-note" id="kpiRateSub">Of synced roll numbers</div>
         </div>
       </section>
     </div>
@@ -743,9 +738,6 @@
       document.getElementById("kpiAdhaar").textContent = st.adhaarDone.toLocaleString();
       document.getElementById("kpiNonAdhaar").textContent = st.nonAdhaarDone.toLocaleString();
       document.getElementById("kpiRate").textContent = rateStr;
-      document.getElementById("kpiRateSub").textContent = hasAllotted
-        ? "Of total allotted"
-        : "Of synced roll numbers";
 
       document.getElementById("rmCountMeta").textContent = st.rmRows.length + " RMs • Click to filter";
       document.getElementById("centreCountMeta").textContent = st.centreRows.length + " centres";
