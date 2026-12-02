@@ -411,7 +411,7 @@
                 <tr>
                   <th class="num">#</th>
                   <th>Failed Transaction Reason</th>
-                  <th class="num">Total</th>
+                  <th class="num">Unique Rolls</th>
                   <th class="num">Share %</th>
                 </tr>
               </thead>
@@ -686,7 +686,7 @@
       });
 
       const txByCentre = new Map();
-      const reasonTotalMap = new Map();
+      const succeededCentreRolls = new Set();
 
       (DATA.transactions || []).forEach(tx => {
         const rawCode = pickCode(tx);
@@ -709,6 +709,40 @@
           rmMap.set(cKey, info);
         }
 
+        if (!roll) return;
+        if (!txByCentre.has(cKey)) txByCentre.set(cKey, new Map());
+        const cMap = txByCentre.get(cKey);
+        if (!cMap.has(roll)) {
+          cMap.set(roll, { name, success: false, reasons: new Set() });
+        }
+        const entry = cMap.get(roll);
+        if (name && !entry.name) entry.name = name;
+        if (resp === "SUCCESS") {
+          entry.success = true;
+          succeededCentreRolls.add(`${cKey}::${roll}`);
+        } else if (reason) {
+          entry.reasons.add(reason);
+        }
+      });
+
+      const reasonRollsMap = new Map();
+      (DATA.transactions || []).forEach(tx => {
+        const rawCode = pickCode(tx);
+        const cKey = normCode(rawCode);
+        const roll = pickRollNo(tx);
+        const name = String(tx["Name"] ?? "").trim();
+        const resp = String(tx["Response"] ?? "").trim().toUpperCase();
+        const reason = pickTxReason(tx);
+
+        const info = rmMap.get(cKey) || {
+          key: cKey,
+          code: fmtCode(rawCode),
+          rm: "",
+          am: "",
+          city: "",
+          name: String(tx["Centre Name"] || "").trim()
+        };
+
         const matchesTxFilter = (() => {
           if (selRm && info.rm !== selRm) return false;
           if (selAm && info.am !== selAm) return false;
@@ -720,21 +754,12 @@
           return true;
         })();
 
-        if (matchesTxFilter && resp !== "SUCCESS") {
+        const rollKey = `${cKey}::${roll}`;
+        if (matchesTxFilter && resp !== "SUCCESS" && roll && !succeededCentreRolls.has(rollKey)) {
           const label = reason || (resp ? `${resp} (No reason text)` : "No reason text");
-          reasonTotalMap.set(label, (reasonTotalMap.get(label) || 0) + 1);
+          if (!reasonRollsMap.has(label)) reasonRollsMap.set(label, new Set());
+          reasonRollsMap.get(label).add(rollKey);
         }
-
-        if (!roll) return;
-        if (!txByCentre.has(cKey)) txByCentre.set(cKey, new Map());
-        const cMap = txByCentre.get(cKey);
-        if (!cMap.has(roll)) {
-          cMap.set(roll, { name, success: false, reasons: new Set() });
-        }
-        const entry = cMap.get(roll);
-        if (name && !entry.name) entry.name = name;
-        if (resp === "SUCCESS") entry.success = true;
-        else if (reason) entry.reasons.add(reason);
       });
 
       const naByCentre = new Map();
@@ -831,8 +856,8 @@
         return { ...r, rate: denom ? (r.adh / denom) : 0 };
       }).sort((a, b) => b.allotted - a.allotted || b.rolls - a.rolls || a.rm.localeCompare(b.rm));
 
-      const txReasons = [...reasonTotalMap.entries()]
-        .map(([reason, count]) => ({ reason, count }))
+      const txReasons = [...reasonRollsMap.entries()]
+        .map(([reason, rollSet]) => ({ reason, count: rollSet.size }))
         .sort((a, b) => b.count - a.count || a.reason.localeCompare(b.reason));
 
       return {
@@ -870,9 +895,9 @@
         `;
       }).join("") || `<tr><td colspan="5">No RM records available.</td></tr>`;
 
-      const totalReasonCount = st.txReasons.reduce((acc, item) => acc + item.count, 0);
+      const totalReasonRolls = st.txReasons.reduce((acc, item) => acc + item.count, 0);
       document.getElementById("txReasonBody").innerHTML = st.txReasons.map((item, idx) => {
-        const ratio = totalReasonCount ? (item.count / totalReasonCount) : 0;
+        const ratio = totalReasonRolls ? (item.count / totalReasonRolls) : 0;
         return `
           <tr>
             <td class="num">${idx + 1}</td>
