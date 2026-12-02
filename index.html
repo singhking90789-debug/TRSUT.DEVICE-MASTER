@@ -682,7 +682,7 @@
           else if (naMap.has(r)) cNa++;
         });
 
-        const cTot = rolls.size;
+        const cTot = cAdh + cNa;
         const cAllotted = info.allotted || 0;
         const cDenom = cAllotted > 0 ? cAllotted : cTot;
         const cRate = cDenom ? (cAdh / cDenom) : 0;
