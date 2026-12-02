@@ -310,10 +310,23 @@
 
     .dash-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      grid-template-columns: minmax(350px, 470px) minmax(0, 1fr);
       gap: 16px;
       align-items: start;
       margin-bottom: 18px;
+    }
+
+    .na-side-grid {
+      display: grid;
+      grid-template-columns: minmax(360px, 500px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 1024px) {
+      .dash-grid,
+      .na-side-grid { grid-template-columns: 1fr; }
     }
 
     .panel {
@@ -324,6 +337,10 @@
       overflow: hidden;
       margin-bottom: 18px;
       min-width: 0;
+    }
+
+    .na-side-grid .panel {
+      margin-bottom: 0;
     }
 
     .panel-head {
@@ -353,7 +370,7 @@
 
     .table-scroll {
       overflow: auto;
-      max-height: 500px;
+      max-height: 460px;
     }
 
     .grid-table-wrap {
@@ -519,6 +536,13 @@
     .pill-na { background: var(--info-bg); color: var(--info); }
     .pill-err { background: var(--err-bg); color: var(--err); }
 
+    .empty-side-note {
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 12px;
+    }
+
     .view-pane { display: none; }
     .view-pane.active { display: block; }
     .drawer-panel { display: none; }
@@ -627,11 +651,14 @@
             </table>
           </div>
         </div>
+      </section>
 
+      <!-- BELOW OVERVIEW GRID: NON-AADHAAR UNMATCHED BY RM + SIDE CENTRES & ROLL NUMBERS -->
+      <section class="na-side-grid">
         <div class="panel">
           <div class="panel-head">
             <h2 class="panel-title">Non-Aadhaar Unmatched by RM</h2>
-            <span class="panel-sub" id="naRmSummaryMeta">Click RM to view centres & rolls</span>
+            <span class="panel-sub" id="naRmSummaryMeta">Click RM to view side details</span>
           </div>
           <div class="table-scroll">
             <table>
@@ -645,6 +672,19 @@
               </thead>
               <tbody id="naRmSummaryBody"></tbody>
             </table>
+          </div>
+        </div>
+
+        <div class="panel" id="naSideDetailPanel">
+          <div class="panel-head">
+            <h2 class="panel-title" id="naSideTitle">Unmatched Centres & Roll Numbers</h2>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="panel-sub" id="naSideMeta">Select an RM on the left</span>
+              <button class="btn btn-light" id="naSideClearBtn" style="height:24px;padding:0 9px;display:none" onclick="clearSelectedNaRm()">Clear</button>
+            </div>
+          </div>
+          <div class="table-scroll" id="naSideBodyWrap">
+            <div class="empty-side-note">Left table mein kisi bhi RM par click karein — uske centres aur roll numbers yahan side mein dikhenge.</div>
           </div>
         </div>
       </section>
@@ -735,15 +775,15 @@
       </section>
     </div>
 
-    <!-- BREAKDOWN DRAWER (CENTRE ROLLS OR RM UNMATCHED CENTRES & ROLLS) -->
+    <!-- CENTRE DRILLDOWN DRAWER -->
     <section class="panel drawer-panel" id="drawerPanel">
       <div class="panel-head">
-        <h2 class="panel-title" id="drawerTitle">Breakdown</h2>
+        <h2 class="panel-title" id="drawerTitle">Centre Roll Breakdown</h2>
         <button class="btn btn-light" style="height:26px;padding:0 10px" onclick="closeDrawer()">Close</button>
       </div>
-      <div class="table-scroll" style="max-height:360px">
+      <div class="table-scroll" style="max-height:340px">
         <table>
-          <thead id="drawerHead">
+          <thead>
             <tr>
               <th>Roll No</th>
               <th>Candidate Name</th>
@@ -861,7 +901,6 @@
 
     function onRmSelect() {
       selectedCentreKey = null;
-      selectedNaRm = null;
       closeDrawer();
       renderAll();
     }
@@ -870,21 +909,21 @@
       const el = document.getElementById("rmFilter");
       el.value = (el.value === rmName) ? "" : rmName;
       selectedCentreKey = null;
-      selectedNaRm = null;
       closeDrawer();
       renderAll();
     }
 
-    function toggleNaRmDrawer(rmName) {
-      selectedCentreKey = null;
+    function selectNaRmSide(rmName) {
       selectedNaRm = (selectedNaRm === rmName) ? null : rmName;
       renderAll();
-      if (selectedNaRm) openNaRmDrawer(selectedNaRm);
-      else closeDrawer();
+    }
+
+    function clearSelectedNaRm() {
+      selectedNaRm = null;
+      renderAll();
     }
 
     function toggleCentreDetail(cKey) {
-      selectedNaRm = null;
       selectedCentreKey = (selectedCentreKey === cKey) ? null : cKey;
       renderAll();
       if (selectedCentreKey) openDrawer(selectedCentreKey);
@@ -893,7 +932,6 @@
 
     function closeDrawer() {
       selectedCentreKey = null;
-      selectedNaRm = null;
       document.getElementById("drawerPanel").classList.remove("open");
     }
 
@@ -902,6 +940,7 @@
       document.getElementById("rmFilter").value = "";
       document.getElementById("amFilter").value = "";
       document.getElementById("cityFilter").value = "";
+      selectedNaRm = null;
       closeDrawer();
       renderAll();
     }
@@ -1254,6 +1293,59 @@
       };
     }
 
+    function renderNaSidePanel(st) {
+      const titleEl = document.getElementById("naSideTitle");
+      const metaEl = document.getElementById("naSideMeta");
+      const clearBtn = document.getElementById("naSideClearBtn");
+      const wrapEl = document.getElementById("naSideBodyWrap");
+
+      if (selectedNaRm && !st.naRmRows.some(r => r.rawRm === selectedNaRm)) {
+        selectedNaRm = null;
+      }
+
+      if (!selectedNaRm) {
+        titleEl.textContent = "Unmatched Centres & Roll Numbers";
+        metaEl.textContent = "Select an RM on the left";
+        clearBtn.style.display = "none";
+        wrapEl.innerHTML = `<div class="empty-side-note">Left table mein kisi bhi RM par click karein — uske centres aur roll numbers yahan side mein dikhenge.</div>`;
+        return;
+      }
+
+      const rows = st.naUnmatchedRows.filter(item => item.rm === selectedNaRm);
+      const uniqueCentres = new Set(rows.map(item => item.code).filter(Boolean));
+
+      titleEl.textContent = `${selectedNaRm} — Unmatched Centres & Roll Numbers`;
+      metaEl.textContent = `${uniqueCentres.size} Centres • ${rows.length} Roll Nos`;
+      clearBtn.style.display = "inline-flex";
+
+      wrapEl.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th class="num">#</th>
+              <th>Centre Code</th>
+              <th>Centre Name</th>
+              <th>City</th>
+              <th>Roll No</th>
+              <th>Candidate Name</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((item, idx) => `
+              <tr>
+                <td class="num">${idx + 1}</td>
+                <td><strong>${esc(item.code || "-")}</strong></td>
+                <td class="centre-col">${esc(item.centreName)}</td>
+                <td>${esc(item.city)}</td>
+                <td><strong>${esc(item.roll)}</strong></td>
+                <td>${esc(item.name)}</td>
+              </tr>
+            `).join("") || `<tr><td colspan="6">No unmatched roll numbers found for ${esc(selectedNaRm)}.</td></tr>`}
+          </tbody>
+        </table>
+      `;
+    }
+
     function renderAll() {
       const st = buildState();
       const hasAllotted = st.totalAllotted > 0;
@@ -1304,7 +1396,7 @@
         const active = selectedNaRm && selectedNaRm === r.rawRm ? "row-selected" : "";
         const ratio = totalNaUnmatched ? (r.unmatched / totalNaUnmatched) : 0;
         return `
-          <tr class="row-click ${active}" onclick="toggleNaRmDrawer('${esc(r.rawRm)}')">
+          <tr class="row-click ${active}" onclick="selectNaRmSide('${esc(r.rawRm)}')">
             <td><strong>${esc(r.rm)}</strong></td>
             <td class="num">${r.centres.toLocaleString()}</td>
             <td class="num">${r.unmatched.toLocaleString()}</td>
@@ -1312,6 +1404,8 @@
           </tr>
         `;
       }).join("") || `<tr><td colspan="4">No unmatched Non-Aadhaar records found.</td></tr>`;
+
+      renderNaSidePanel(st);
 
       document.getElementById("centreBody").innerHTML = st.centreRows.map(r => {
         const active = selectedCentreKey === r.key ? "row-selected" : "";
@@ -1365,41 +1459,6 @@
       syncHeaderOffset();
     }
 
-    function openNaRmDrawer(rmName) {
-      const st = buildState();
-      const rows = st.naUnmatchedRows.filter(item => item.rm === rmName);
-      const uniqueCentres = new Set(rows.map(item => item.code).filter(Boolean));
-
-      document.getElementById("drawerTitle").textContent =
-        `${rmName} — Non-Aadhaar Unmatched (${uniqueCentres.size} Centres • ${rows.length} Roll Nos)`;
-
-      document.getElementById("drawerHead").innerHTML = `
-        <tr>
-          <th class="num">#</th>
-          <th>Centre Code</th>
-          <th>Centre Name</th>
-          <th>City</th>
-          <th>Roll No</th>
-          <th>Candidate Name</th>
-          <th>Status</th>
-        </tr>
-      `;
-
-      document.getElementById("drawerBody").innerHTML = rows.map((item, idx) => `
-        <tr>
-          <td class="num">${idx + 1}</td>
-          <td><strong>${esc(item.code || "-")}</strong></td>
-          <td class="centre-col">${esc(item.centreName)}</td>
-          <td>${esc(item.city)}</td>
-          <td><strong>${esc(item.roll)}</strong></td>
-          <td>${esc(item.name)}</td>
-          <td><span class="pill pill-err">Not in Transactions</span></td>
-        </tr>
-      `).join("") || `<tr><td colspan="7">No unmatched roll numbers found for ${esc(rmName)}.</td></tr>`;
-
-      document.getElementById("drawerPanel").classList.add("open");
-    }
-
     function openDrawer(cKey) {
       const st = buildState();
       const info = st.rmMap.get(cKey) || { code: fmtCode(cKey), name: "" };
@@ -1409,15 +1468,6 @@
 
       document.getElementById("drawerTitle").textContent =
         `Centre ${info.code} — ${info.name || "Roll Breakdown"} (${rolls.length} Roll Nos)`;
-
-      document.getElementById("drawerHead").innerHTML = `
-        <tr>
-          <th>Roll No</th>
-          <th>Candidate Name</th>
-          <th>Status</th>
-          <th>Reason / Remarks</th>
-        </tr>
-      `;
 
       const htmlRows = rolls.map(roll => {
         const txObj = txMap.get(roll);
