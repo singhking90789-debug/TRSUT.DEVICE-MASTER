@@ -24,6 +24,8 @@
       --info-bg: #f0f9ff;
       --warn: #d97706;
       --warn-bg: #fffbeb;
+      --err: #dc2626;
+      --err-bg: #fef2f2;
     }
 
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -171,7 +173,7 @@
     }
     .rm-na-grid {
       display: grid;
-      grid-template-columns: 1.35fr 1fr;
+      grid-template-columns: 1.25fr 1fr;
       gap: 14px;
       align-items: start;
       margin-bottom: 16px;
@@ -229,7 +231,7 @@
     td.wrap-col {
       white-space: normal;
       min-width: 200px;
-      max-width: 400px;
+      max-width: 420px;
     }
     .full-grid-table td:not(.centre-col),
     .full-grid-table th { white-space: nowrap; }
@@ -254,6 +256,7 @@
     }
     .pill-ok { background: var(--ok-bg); color: var(--ok); }
     .pill-na { background: var(--info-bg); color: var(--info); }
+    .pill-err { background: var(--err-bg); color: var(--err); }
     .pill-pend { background: var(--warn-bg); color: var(--warn); }
 
     .view-pane { display: none; }
@@ -273,7 +276,7 @@
         <nav class="nav-pills" aria-label="Dashboard Sections">
           <button class="nav-pill active" id="pillOverview" onclick="setView('overview')">Overview</button>
           <button class="nav-pill" id="pillCentres" onclick="setView('centres')">Centre-Wise</button>
-          <button class="nav-pill" id="pillRmNonAdhaar" onclick="setView('rmNonAdhaar')">RM &amp; Non-Aadhaar</button>
+          <button class="nav-pill" id="pillRmNonAdhaar" onclick="setView('rmNonAdhaar')">RM &amp; Reasons</button>
         </nav>
       </div>
       <div class="header-actions">
@@ -401,7 +404,7 @@
       </section>
     </div>
 
-    <!-- RM AADHAAR / NON-AADHAAR & NON-AADHAAR REASONS PANE -->
+    <!-- RM AADHAAR / NON-AADHAAR & TRANSACTION REASONS (COL L) PANE -->
     <div class="view-pane" id="viewRmNonAdhaar">
       <section class="rm-na-grid">
         <div class="panel">
@@ -428,20 +431,20 @@
 
         <div class="panel">
           <div class="panel-head">
-            <h2 class="panel-title">Non-Aadhaar Reasons</h2>
-            <span class="panel-sub" id="naReasonMeta">0 reasons</span>
+            <h2 class="panel-title">Transaction Reasons (Col L)</h2>
+            <span class="panel-sub" id="txReasonMeta">0 reasons</span>
           </div>
           <div class="table-scroll" style="max-height:520px">
             <table>
               <thead>
                 <tr>
                   <th>#</th>
-                  <th>Non-Aadhaar Reason</th>
-                  <th class="num">Count</th>
+                  <th>Reason</th>
+                  <th class="num">Tx Count</th>
                   <th class="num">Share %</th>
                 </tr>
               </thead>
-              <tbody id="naReasonBody"></tbody>
+              <tbody id="txReasonBody"></tbody>
             </table>
           </div>
         </div>
@@ -461,7 +464,7 @@
               <th>Roll No</th>
               <th>Candidate Name</th>
               <th>Status</th>
-              <th>Source / Remarks</th>
+              <th>Reason / Remarks</th>
             </tr>
           </thead>
           <tbody id="drawerBody"></tbody>
@@ -492,67 +495,15 @@
       }
       return 0;
     };
-    const isTimestampOrDateValue = val => {
-      const s = String(val ?? "").trim();
-      if (!s) return false;
-      if (/^\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}/.test(s)) return true;
-      if (/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}(\s+\d{1,2}:\d{2})?/.test(s)) return true;
-      return false;
-    };
-    const isCodeOrIdValue = val => {
-      const s = String(val ?? "").trim();
-      if (!s) return false;
-      if (/^\d+$/.test(s)) return true;
-      if (!/\s/.test(s) && /^[A-Z0-9_-]{5,}$/i.test(s) && /\d/.test(s)) return true;
-      return false;
-    };
-    const pickNonAdhaarReason = obj => {
-      if (!obj || typeof obj !== "object") return "Not specified in sheet";
-
-      const priorityKeys = [
-        "Reason", "reason", "Non-Aadhaar Reason", "Non Aadhaar Reason",
-        "Remarks", "remarks", "Remark", "remark",
-        "Status", "status", "Type", "type", "Category", "category",
-        "Exception", "exception", "Mode", "mode", "Note", "note", "Details", "details"
-      ];
-      for (const k of priorityKeys) {
-        const raw = obj[k];
-        if (
-          raw !== undefined &&
-          raw !== null &&
-          String(raw).trim() !== "" &&
-          !isTimestampOrDateValue(raw) &&
-          !isCodeOrIdValue(raw)
-        ) {
-          return String(raw).trim();
+    const pickTxReason = tx => {
+      if (!tx || typeof tx !== "object") return "";
+      const keys = ["Reason", "reason", "REASON"];
+      for (const k of keys) {
+        if (tx[k] !== undefined && tx[k] !== null && String(tx[k]).trim() !== "") {
+          return String(tx[k]).trim();
         }
       }
-
-      const ignoredKeys = new Set([
-        "centre code", "center code", "centrecode", "centercode",
-        "roll no", "rollno", "roll_no", "roll number",
-        "name", "candidate name", "student name", "rm", "am", "city", "centre name",
-        "timestamp", "time stamp", "created at", "createdat", "updated at", "updatedat",
-        "synced at", "syncedat", "sync time", "date", "time", "created", "updated",
-        "id", "sr no", "srno", "sno", "s no", "ref", "ref no", "refno", "reference", "code"
-      ]);
-
-      for (const [k, v] of Object.entries(obj)) {
-        const cleanKey = String(k).toLowerCase().replace(/[^a-z0-9]/g, " ").trim();
-        const compactKey = cleanKey.replace(/\s+/g, "");
-        if (ignoredKeys.has(cleanKey) || ignoredKeys.has(compactKey)) continue;
-        if (
-          v !== undefined &&
-          v !== null &&
-          String(v).trim() !== "" &&
-          !isTimestampOrDateValue(v) &&
-          !isCodeOrIdValue(v)
-        ) {
-          return String(v).trim();
-        }
-      }
-
-      return "Not specified in sheet";
+      return "";
     };
 
     function setView(viewName) {
@@ -672,23 +623,42 @@
       });
 
       const txByCentre = new Map();
+      const reasonCounts = new Map();
+
       (DATA.transactions || []).forEach(tx => {
         const cKey = normCode(tx["Centre Code"]);
         const roll = String(tx["Roll No"] ?? "").trim();
         const name = String(tx["Name"] ?? "").trim();
         const resp = String(tx["Response"] ?? "").trim().toUpperCase();
-        const reason = String(tx["Reason"] ?? "").trim();
+        const reason = pickTxReason(tx);
 
+        const info = rmMap.get(cKey) || {
+          key: cKey,
+          code: fmtCode(tx["Centre Code"]),
+          rm: "",
+          am: "",
+          city: "",
+          name: String(tx["Centre Name"] || "").trim(),
+          allotted: 0
+        };
         if (!rmMap.has(cKey) && (tx["Centre Code"] || tx["Centre Name"])) {
-          rmMap.set(cKey, {
-            key: cKey,
-            code: fmtCode(tx["Centre Code"]),
-            rm: "",
-            am: "",
-            city: "",
-            name: String(tx["Centre Name"] || "").trim(),
-            allotted: 0
-          });
+          rmMap.set(cKey, info);
+        }
+
+        const matchesTxFilter = (() => {
+          if (selRm && info.rm !== selRm) return false;
+          if (selAm && info.am !== selAm) return false;
+          if (selCity && info.city !== selCity) return false;
+          if (q) {
+            const hay = `${info.code} ${info.rm} ${info.am} ${info.city} ${info.name} ${roll} ${name} ${resp} ${reason}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })();
+
+        if (matchesTxFilter && resp !== "SUCCESS") {
+          const label = reason || (resp ? `${resp} (No reason text)` : "No reason text");
+          reasonCounts.set(label, (reasonCounts.get(label) || 0) + 1);
         }
 
         if (!roll) return;
@@ -704,28 +674,14 @@
       });
 
       const naByCentre = new Map();
-      const naReasonCounts = new Map();
-
       (DATA.nonAadhaar || []).forEach(na => {
         const cKey = normCode(na["Centre Code"]);
         const roll = String(na["Roll No"] ?? "").trim();
         const name = String(na["name"] ?? na["Name"] ?? "").trim();
-        const naReason = pickNonAdhaarReason(na);
-
         if (!roll) return;
         if (!naByCentre.has(cKey)) naByCentre.set(cKey, new Map());
         const m = naByCentre.get(cKey);
-        if (!m.has(roll)) m.set(roll, { name, reason: naReason });
-
-        const info = rmMap.get(cKey) || { rm: "", am: "", city: "", code: fmtCode(cKey), name: "" };
-        if (selRm && info.rm !== selRm) return;
-        if (selAm && info.am !== selAm) return;
-        if (selCity && info.city !== selCity) return;
-        if (q) {
-          const hay = `${info.code} ${info.rm} ${info.am} ${info.city} ${info.name} ${roll} ${name} ${naReason}`.toLowerCase();
-          if (!hay.includes(q)) return;
-        }
-        naReasonCounts.set(naReason, (naReasonCounts.get(naReason) || 0) + 1);
+        if (!m.has(roll)) m.set(roll, name);
       });
 
       const matchesFilter = info => {
@@ -799,12 +755,12 @@
         };
       }).sort((a, b) => b.rolls - a.rolls || a.rm.localeCompare(b.rm));
 
-      const naReasons = [...naReasonCounts.entries()]
+      const txReasons = [...reasonCounts.entries()]
         .map(([reason, count]) => ({ reason, count }))
         .sort((a, b) => b.count - a.count || a.reason.localeCompare(b.reason));
 
       return {
-        selRm, centreRows, rmRows, naReasons,
+        selRm, centreRows, rmRows, txReasons,
         totalAllotted, totalRolls, adhaarDone, nonAdhaarDone,
         txByCentre, naByCentre, rmMap
       };
@@ -832,7 +788,7 @@
       document.getElementById("overviewCentreMeta").textContent = st.centreRows.length + " centres";
       document.getElementById("centreCountMeta").textContent = st.centreRows.length + " centres";
       document.getElementById("rmBreakdownMeta").textContent = st.rmRows.length + " RMs";
-      document.getElementById("naReasonMeta").textContent = st.naReasons.length + " reasons";
+      document.getElementById("txReasonMeta").textContent = st.txReasons.length + " reasons";
 
       document.getElementById("rmSummaryBody").innerHTML = st.rmRows.map(r => {
         const active = st.selRm && st.selRm === r.rawRm ? "row-selected" : "";
@@ -895,9 +851,9 @@
         `;
       }).join("") || `<tr><td colspan="6">No RM records available.</td></tr>`;
 
-      const totalReasonCount = st.naReasons.reduce((acc, item) => acc + item.count, 0);
-      document.getElementById("naReasonBody").innerHTML = st.naReasons.map((item, idx) => {
-        const share = totalReasonCount ? ((item.count / totalReasonCount) * 100).toFixed(1) + "%" : "0.0%";
+      const totalReasonTx = st.txReasons.reduce((acc, item) => acc + item.count, 0);
+      document.getElementById("txReasonBody").innerHTML = st.txReasons.map((item, idx) => {
+        const share = totalReasonTx ? ((item.count / totalReasonTx) * 100).toFixed(1) + "%" : "0.0%";
         return `
           <tr>
             <td>${idx + 1}</td>
@@ -906,7 +862,7 @@
             <td class="num">${share}</td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="4">No Non-Aadhaar reason records found.</td></tr>`;
+      }).join("") || `<tr><td colspan="4">No transaction reason records found.</td></tr>`;
     }
 
     function openDrawer(cKey) {
@@ -921,8 +877,8 @@
 
       const htmlRows = rolls.map(roll => {
         const txObj = txMap.get(roll);
-        const naObj = naMap.get(roll);
-        const candName = (txObj && txObj.name) || (naObj && naObj.name) || "";
+        const naName = naMap.get(roll);
+        const candName = (txObj && txObj.name) || naName || "";
 
         if (txObj && txObj.success) {
           return `
@@ -934,13 +890,14 @@
             </tr>
           `;
         }
-        if (naObj) {
+        if (naMap.has(roll)) {
+          const reasons = txObj ? [...txObj.reasons].join(", ") : "";
           return `
             <tr>
               <td><strong>${esc(roll)}</strong></td>
               <td>${esc(candName)}</td>
               <td><span class="pill pill-na">Non-Aadhaar</span></td>
-              <td>${esc(naObj.reason || "Not specified in sheet")}</td>
+              <td>${esc(reasons || "Recorded in Non-Aadhaar")}</td>
             </tr>
           `;
         }
@@ -949,8 +906,8 @@
           <tr>
             <td><strong>${esc(roll)}</strong></td>
             <td>${esc(candName)}</td>
-            <td><span class="pill pill-pend">Pending / Unmatched</span></td>
-            <td>${esc(reasons || "No success or non-Aadhaar entry")}</td>
+            <td><span class="pill pill-err">Failed / Unmatched</span></td>
+            <td>${esc(reasons || "No reason in Col L")}</td>
           </tr>
         `;
       }).join("");
