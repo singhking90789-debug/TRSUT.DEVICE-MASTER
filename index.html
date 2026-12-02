@@ -64,11 +64,10 @@
       border-radius: 7px;
       border: 1px solid #1e293b;
       gap: 2px;
-      flex-wrap: wrap;
     }
     .nav-pill {
       height: 27px;
-      padding: 0 12px;
+      padding: 0 13px;
       border-radius: 5px;
       border: none;
       background: transparent;
@@ -173,15 +172,8 @@
       align-items: start;
       margin-bottom: 16px;
     }
-    .rm-na-grid {
-      display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      gap: 14px;
-      align-items: start;
-      margin-bottom: 16px;
-    }
     @media (max-width: 1080px) {
-      .dash-grid, .rm-na-grid { grid-template-columns: 1fr; }
+      .dash-grid { grid-template-columns: 1fr; }
     }
 
     .panel {
@@ -233,7 +225,7 @@
     td.wrap-col {
       white-space: normal;
       min-width: 200px;
-      max-width: 420px;
+      max-width: 520px;
     }
     .full-grid-table td:not(.centre-col),
     .full-grid-table th { white-space: nowrap; }
@@ -278,7 +270,6 @@
         <nav class="nav-pills" aria-label="Dashboard Sections">
           <button class="nav-pill active" id="pillOverview" onclick="setView('overview')">Overview</button>
           <button class="nav-pill" id="pillCentres" onclick="setView('centres')">Centre-Wise</button>
-          <button class="nav-pill" id="pillRmNonAdhaar" onclick="setView('rmNonAdhaar')">RM &amp; Reasons</button>
         </nav>
       </div>
       <div class="header-actions">
@@ -375,6 +366,27 @@
           </div>
         </div>
       </section>
+
+      <!-- TRANSACTION REASONS (COL L) IN OVERVIEW -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Transaction Reasons (Col L)</h2>
+          <span class="panel-sub" id="txReasonMeta">0 reasons</span>
+        </div>
+        <div class="table-scroll" style="max-height:380px">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Reason</th>
+                <th class="num">Tx Count</th>
+                <th class="num">Share %</th>
+              </tr>
+            </thead>
+            <tbody id="txReasonBody"></tbody>
+          </table>
+        </div>
+      </section>
     </div>
 
     <!-- CENTRE-WISE FULL PANE -->
@@ -402,53 +414,6 @@
             </thead>
             <tbody id="centreBody"></tbody>
           </table>
-        </div>
-      </section>
-    </div>
-
-    <!-- RM AADHAAR / NON-AADHAAR & TRANSACTION REASONS (COL L) PANE -->
-    <div class="view-pane" id="viewRmNonAdhaar">
-      <section class="rm-na-grid">
-        <div class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">RM-Wise Aadhaar &amp; Non-Aadhaar Data</h2>
-            <span class="panel-sub" id="rmBreakdownMeta">Click RM to filter</span>
-          </div>
-          <div class="table-scroll" style="max-height:520px">
-            <table>
-              <thead>
-                <tr>
-                  <th>RM</th>
-                  <th class="num">Centres</th>
-                  <th class="num">Rolls</th>
-                  <th class="num">Aadhaar</th>
-                  <th class="num">Non-Aadhaar</th>
-                  <th class="num">Non-Aadhaar %</th>
-                </tr>
-              </thead>
-              <tbody id="rmNonAdhaarBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">Transaction Reasons (Col L)</h2>
-            <span class="panel-sub" id="txReasonMeta">0 reasons</span>
-          </div>
-          <div class="table-scroll" style="max-height:520px">
-            <table>
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Reason</th>
-                  <th class="num">Tx Count</th>
-                  <th class="num">Share %</th>
-                </tr>
-              </thead>
-              <tbody id="txReasonBody"></tbody>
-            </table>
-          </div>
         </div>
       </section>
     </div>
@@ -520,11 +485,9 @@
       currentView = viewName;
       document.getElementById("pillOverview").classList.toggle("active", viewName === "overview");
       document.getElementById("pillCentres").classList.toggle("active", viewName === "centres");
-      document.getElementById("pillRmNonAdhaar").classList.toggle("active", viewName === "rmNonAdhaar");
       document.getElementById("viewOverview").classList.toggle("active", viewName === "overview");
       document.getElementById("viewCentres").classList.toggle("active", viewName === "centres");
-      document.getElementById("viewRmNonAdhaar").classList.toggle("active", viewName === "rmNonAdhaar");
-      document.getElementById("pageWrap").classList.toggle("wide", viewName === "centres" || viewName === "rmNonAdhaar");
+      document.getElementById("pageWrap").classList.toggle("wide", viewName === "centres");
       syncHeaderOffset();
     }
 
@@ -743,14 +706,13 @@
 
         const rmKey = info.rm || "Unassigned RM";
         if (!rmStats.has(rmKey)) {
-          rmStats.set(rmKey, { rm: rmKey, rawRm: info.rm, centres: 0, allotted: 0, rolls: 0, adh: 0, na: 0 });
+          rmStats.set(rmKey, { rm: rmKey, rawRm: info.rm, centres: 0, allotted: 0, rolls: 0, adh: 0 });
         }
         const rmObj = rmStats.get(rmKey);
         rmObj.centres += 1;
         rmObj.allotted += cAllotted;
         rmObj.rolls += cTot;
         rmObj.adh += cAdh;
-        rmObj.na += cNa;
       });
 
       if (!filterActive && DATA.totalAllotted !== undefined && DATA.totalAllotted !== null && String(DATA.totalAllotted).trim() !== "") {
@@ -761,11 +723,7 @@
 
       const rmRows = [...rmStats.values()].map(r => {
         const denom = r.allotted > 0 ? r.allotted : r.rolls;
-        return {
-          ...r,
-          rate: denom ? (r.adh / denom) : 0,
-          naRate: r.rolls ? (r.na / r.rolls) : 0
-        };
+        return { ...r, rate: denom ? (r.adh / denom) : 0 };
       }).sort((a, b) => b.rolls - a.rolls || a.rm.localeCompare(b.rm));
 
       const txReasons = [...reasonCounts.entries()]
@@ -800,7 +758,6 @@
       document.getElementById("rmCountMeta").textContent = st.rmRows.length + " RMs • Click to filter";
       document.getElementById("overviewCentreMeta").textContent = st.centreRows.length + " centres";
       document.getElementById("centreCountMeta").textContent = st.centreRows.length + " centres";
-      document.getElementById("rmBreakdownMeta").textContent = st.rmRows.length + " RMs";
       document.getElementById("txReasonMeta").textContent = st.txReasons.length + " reasons";
 
       document.getElementById("rmSummaryBody").innerHTML = st.rmRows.map(r => {
@@ -849,20 +806,6 @@
           </tr>
         `;
       }).join("") || `<tr><td colspan="10">No matching centres found.</td></tr>`;
-
-      document.getElementById("rmNonAdhaarBody").innerHTML = st.rmRows.map(r => {
-        const active = st.selRm && st.selRm === r.rawRm ? "row-selected" : "";
-        return `
-          <tr class="row-click ${active}" onclick="toggleRmFilter('${esc(r.rawRm)}')">
-            <td><strong>${esc(r.rm)}</strong></td>
-            <td class="num">${r.centres.toLocaleString()}</td>
-            <td class="num">${r.rolls.toLocaleString()}</td>
-            <td class="num">${r.adh.toLocaleString()}</td>
-            <td class="num">${r.na.toLocaleString()}</td>
-            <td class="num">${(r.naRate * 100).toFixed(1)}%</td>
-          </tr>
-        `;
-      }).join("") || `<tr><td colspan="6">No RM records available.</td></tr>`;
 
       const totalReasonTx = st.txReasons.reduce((acc, item) => acc + item.count, 0);
       document.getElementById("txReasonBody").innerHTML = st.txReasons.map((item, idx) => {
