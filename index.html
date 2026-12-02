@@ -23,7 +23,7 @@
       --warn-bg: #fef3c7;
     }
 
-    * { box-sizing: border-box; font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); font-size: 13px; }
 
     .topbar {
@@ -57,7 +57,6 @@
       border-color: var(--accent);
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease;
     }
     button:hover { background: #1e40af; }
     button.ghost {
@@ -95,7 +94,6 @@
       font-weight: 700;
       margin-top: 8px;
       font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
     }
     .c-success { color: var(--success); }
     .c-info { color: var(--info); }
@@ -149,7 +147,7 @@
       top: 0;
       z-index: 1;
     }
-    tbody tr.clickable { cursor: pointer; transition: background 0.12s ease; }
+    tbody tr.clickable { cursor: pointer; }
     tbody tr.clickable:hover { background: #f8fafc; }
     tbody tr.active-row { background: var(--accent-soft); }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -373,10 +371,7 @@
         });
       });
 
-      const txByCentre = new Map(); // cKey -> Map(roll -> { name, success, reasons: Set })
-      const allTxRollSuccess = new Set();
-      const allTxRolls = new Set();
-
+      const txByCentre = new Map();
       (DATA.transactions || []).forEach(tx => {
         const cKey = normCode(tx["Centre Code"]);
         const roll = String(tx["Roll No"] ?? "").trim();
@@ -396,9 +391,6 @@
         }
 
         if (!roll) return;
-        allTxRolls.add(roll);
-        if (resp === "SUCCESS") allTxRollSuccess.add(roll);
-
         if (!txByCentre.has(cKey)) txByCentre.set(cKey, new Map());
         const cMap = txByCentre.get(cKey);
         if (!cMap.has(roll)) {
@@ -410,15 +402,12 @@
         else if (reason) entry.reasons.add(reason);
       });
 
-      const naByCentre = new Map(); // cKey -> Map(roll -> name)
-      const allNaRolls = new Set();
-
+      const naByCentre = new Map();
       (DATA.nonAadhaar || []).forEach(na => {
         const cKey = normCode(na["Centre Code"]);
         const roll = String(na["Roll No"] ?? "").trim();
         const name = String(na["name"] ?? na["Name"] ?? "").trim();
         if (!roll) return;
-        allNaRolls.add(roll);
         if (!naByCentre.has(cKey)) naByCentre.set(cKey, new Map());
         const m = naByCentre.get(cKey);
         if (!m.has(roll)) m.set(roll, name);
