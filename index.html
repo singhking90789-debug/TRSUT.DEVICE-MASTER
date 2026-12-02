@@ -303,6 +303,22 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+
+    .hero-kpi.clickable {
+      cursor: pointer;
+    }
+
+    .hero-kpi.clickable:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(7, 17, 32, 0.08);
+    }
+
+    .hero-kpi.active-card {
+      border-color: var(--info);
+      background: #f8fcff;
+      box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.14);
     }
 
     .hero-kpi.slate { border-top-color: var(--navy-950); }
@@ -376,6 +392,16 @@
     .hero-meter-fill.slate { background: var(--navy-900); }
     .hero-meter-fill.ok { background: var(--ok); }
     .hero-meter-fill.info { background: var(--info); }
+
+    /* Non-Aadhaar RM Failure Reasons Panel on Overview */
+    .na-reasons-drawer {
+      display: none;
+      margin-bottom: 18px;
+    }
+
+    .na-reasons-drawer.open {
+      display: flex;
+    }
 
     /* Overview Graph & Progress Sections */
     .overview-charts-grid {
@@ -540,7 +566,6 @@
       transition: width 0.25s ease;
     }
 
-    /* RM Visual Bar Graph in Overview */
     .rm-graph-list {
       padding: 14px 18px 18px;
       display: flex;
@@ -1006,14 +1031,44 @@
           <div class="hero-meter"><div class="hero-meter-fill ok" id="ovAdhaarBar" style="width:0%"></div></div>
         </div>
 
-        <div class="hero-kpi info">
+        <div class="hero-kpi info clickable" id="ovNonAdhaarCard" onclick="toggleNonAdhaarReasonsPanel()" title="Click to view RM-wise failure reasons">
           <div class="hero-kpi-top">
             <span class="hero-kpi-title">Non-Aadhaar</span>
             <span class="hero-kpi-tag" id="ovNonAdhaarPct">0.0%</span>
           </div>
           <div class="hero-kpi-num info" id="ovNonAdhaar">0</div>
-          <div class="hero-kpi-sub" id="ovNonAdhaarSub">0.0% of allotted</div>
+          <div class="hero-kpi-sub" id="ovNonAdhaarSub">Click to view RM failure reasons</div>
           <div class="hero-meter"><div class="hero-meter-fill info" id="ovNonAdhaarBar" style="width:0%"></div></div>
+        </div>
+      </section>
+
+      <!-- RM-WISE FAILURE REASONS PANEL (OPENS ON NON-AADHAAR CARD CLICK) -->
+      <section class="panel na-reasons-drawer" id="naReasonsPanel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="panel-accent-bar err"></span>
+            <h2 class="panel-title" id="naReasonsTitle">RM-Wise Failure Reasons (Non-Aadhaar / Failed Transactions)</h2>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="panel-badge" id="naReasonsMeta">0 items</span>
+            <button class="btn btn-light" style="height:25px;padding:0 10px;font-size:11px" onclick="closeNonAdhaarReasonsPanel()">Close</button>
+          </div>
+        </div>
+        <div class="table-scroll" style="max-height:360px">
+          <table>
+            <thead>
+              <tr>
+                <th class="num">#</th>
+                <th>RM</th>
+                <th>Failure Reason</th>
+                <th class="num">Failed Count</th>
+                <th class="num">Share %</th>
+                <th class="num">Centres</th>
+                <th class="wrap-col">Roll Numbers</th>
+              </tr>
+            </thead>
+            <tbody id="naReasonsBody"></tbody>
+          </table>
         </div>
       </section>
 
@@ -1321,6 +1376,7 @@
     let DATA = { rmMapping: [], nonAadhaar: [], transactions: [], rollReport: [], totalAllotted: null };
     let selectedCentreKey = null;
     let selectedNaRm = null;
+    let showNonAdhaarReasons = false;
     let currentView = "overview";
 
     const normCode = v => String(v ?? "").trim().replace(/^0+/, "") || "0";
@@ -1384,6 +1440,16 @@
       document.getElementById("viewRolls").classList.toggle("active", viewName === "rolls");
       document.getElementById("viewNaUnmatched").classList.toggle("active", viewName === "naUnmatched");
       syncHeaderOffset();
+    }
+
+    function toggleNonAdhaarReasonsPanel() {
+      showNonAdhaarReasons = !showNonAdhaarReasons;
+      renderAll();
+    }
+
+    function closeNonAdhaarReasonsPanel() {
+      showNonAdhaarReasons = false;
+      renderAll();
     }
 
     async function loadPortalData() {
@@ -1565,6 +1631,8 @@
       });
 
       const reasonRollsMap = new Map();
+      const rmReasonMatrixMap = new Map();
+
       (DATA.transactions || []).forEach(tx => {
         const rawCode = pickCode(tx);
         const cKey = normCode(rawCode);
@@ -1599,6 +1667,21 @@
           const label = reason || (resp ? `${resp} (No reason text)` : "No reason text");
           if (!reasonRollsMap.has(label)) reasonRollsMap.set(label, new Set());
           reasonRollsMap.get(label).add(rollKey);
+
+          const matrixKey = `${info.rm}|||${label}`;
+          if (!rmReasonMatrixMap.has(matrixKey)) {
+            rmReasonMatrixMap.set(matrixKey, {
+              rm: info.rm,
+              reason: label,
+              rollKeys: new Set(),
+              centres: new Set(),
+              rolls: new Set()
+            });
+          }
+          const mEntry = rmReasonMatrixMap.get(matrixKey);
+          mEntry.rollKeys.add(rollKey);
+          if (info.code) mEntry.centres.add(info.code);
+          mEntry.rolls.add(roll);
         }
       });
 
@@ -1801,6 +1884,16 @@
         .map(r => ({ rm: r.rm, rawRm: r.rawRm, centres: r.centresSet.size, unmatched: r.unmatched }))
         .sort((a, b) => b.unmatched - a.unmatched || a.rm.localeCompare(b.rm));
 
+      const rmReasonRows = [...rmReasonMatrixMap.values()]
+        .map(item => ({
+          rm: item.rm,
+          reason: item.reason,
+          count: item.rollKeys.size,
+          centresCount: item.centres.size,
+          rollsText: [...item.rolls].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).join(", ")
+        }))
+        .sort((a, b) => b.count - a.count || a.rm.localeCompare(b.rm) || a.reason.localeCompare(b.reason));
+
       const rmRows = [...rmStats.values()].map(r => {
         const denom = r.allotted > 0 ? r.allotted : r.rolls;
         return { ...r, rate: denom ? (r.adh / denom) : 0 };
@@ -1811,7 +1904,7 @@
         .sort((a, b) => b.count - a.count || a.reason.localeCompare(b.reason));
 
       return {
-        selRm, centreRows, rmRows, txReasons, rollRows, naUnmatchedRows, naRmRows,
+        selRm, centreRows, rmRows, txReasons, rmReasonRows, rollRows, naUnmatchedRows, naRmRows,
         totalAllotted, totalRolls, adhaarDone, nonAdhaarDone,
         txByCentre, naByCentre, rmMap
       };
@@ -1827,6 +1920,7 @@
       const adhAllotPct = allot > 0 ? (adh / allot) * 100 : 0;
       const naAllotPct = allot > 0 ? (na / allot) * 100 : 0;
       const adhPresShare = pres > 0 ? (adh / pres) * 100 : 0;
+      const naPresShare = pres > 0 ? (na / pres) * 100 : 0;
 
       document.getElementById("ovAllotted").textContent = allot.toLocaleString();
       document.getElementById("ovPresent").textContent = pres.toLocaleString();
@@ -1839,16 +1933,40 @@
 
       document.getElementById("ovPresentSub").textContent = `${pres.toLocaleString()} of ${allot.toLocaleString()} allotted present`;
       document.getElementById("ovAdhaarSub").textContent = `${adhAllotPct.toFixed(1)}% of allotted (${adhPresShare.toFixed(1)}% of present)`;
-      document.getElementById("ovNonAdhaarSub").textContent = `${naAllotPct.toFixed(1)}% of allotted (${(100 - adhPresShare).toFixed(1)}% of present)`;
+      document.getElementById("ovNonAdhaarSub").textContent = `${naAllotPct.toFixed(1)}% of allotted (${naPresShare.toFixed(1)}% of present) • Click for RM reasons`;
 
       document.getElementById("ovPresentBar").style.width = Math.min(100, presPct).toFixed(1) + "%";
       document.getElementById("ovAdhaarBar").style.width = Math.min(100, adhAllotPct).toFixed(1) + "%";
       document.getElementById("ovNonAdhaarBar").style.width = Math.min(100, naAllotPct).toFixed(1) + "%";
 
+      const naCardEl = document.getElementById("ovNonAdhaarCard");
+      const naPanelEl = document.getElementById("naReasonsPanel");
+      naCardEl.classList.toggle("active-card", showNonAdhaarReasons);
+      naPanelEl.classList.toggle("open", showNonAdhaarReasons);
+
+      if (showNonAdhaarReasons) {
+        const totalReasonCount = st.rmReasonRows.reduce((acc, r) => acc + r.count, 0);
+        document.getElementById("naReasonsMeta").textContent = `${st.rmReasonRows.length} RM-Reason rows • ${totalReasonCount.toLocaleString()} total`;
+        document.getElementById("naReasonsBody").innerHTML = st.rmReasonRows.map((item, idx) => {
+          const ratio = totalReasonCount ? (item.count / totalReasonCount) : 0;
+          return `
+            <tr>
+              <td class="num">${idx + 1}</td>
+              <td><strong>${esc(item.rm)}</strong></td>
+              <td class="wrap-col">${esc(item.reason)}</td>
+              <td class="num"><strong>${item.count.toLocaleString()}</strong></td>
+              <td class="num">${rateCell(ratio)}</td>
+              <td class="num">${item.centresCount.toLocaleString()}</td>
+              <td class="wrap-col">${esc(item.rollsText || "-")}</td>
+            </tr>
+          `;
+        }).join("") || `<tr><td colspan="7">No RM failure reason records found for current filters.</td></tr>`;
+      }
+
       document.getElementById("ovSplitBadge").textContent = `${pres.toLocaleString()} Present`;
       document.getElementById("donutCenterPct").textContent = pres > 0 ? adhPresShare.toFixed(0) + "%" : "0%";
       document.getElementById("legendAdhaar").textContent = `${adh.toLocaleString()} (${pres > 0 ? adhPresShare.toFixed(1) : "0.0"}%)`;
-      document.getElementById("legendNonAdhaar").textContent = `${na.toLocaleString()} (${pres > 0 ? (100 - adhPresShare).toFixed(1) : "0.0"}%)`;
+      document.getElementById("legendNonAdhaar").textContent = `${na.toLocaleString()} (${pres > 0 ? naPresShare.toFixed(1) : "0.0"}%)`;
 
       const donutEl = document.getElementById("presentDonut");
       if (pres > 0) {
