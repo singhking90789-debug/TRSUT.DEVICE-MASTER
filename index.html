@@ -792,34 +792,34 @@
       letter-spacing: 0.05em;
       position: sticky;
       top: 0;
-      z-index: 2;
+      z-index: 5;
       white-space: nowrap;
     }
 
-    th.sortable-th {
+    th.sortable-btn {
       cursor: pointer;
       user-select: none;
-      transition: background-color 0.14s ease, color 0.14s ease;
     }
 
-    th.sortable-th:hover {
+    th.sortable-btn:hover {
       background: var(--navy-800);
       color: #ffffff;
     }
 
-    th.sortable-th.sorted-active {
+    th.sortable-btn.is-sorted {
       color: #ffffff;
       background: var(--navy-800);
     }
 
-    body.dark-mode th.sortable-th.sorted-active {
+    body.dark-mode th.sortable-btn.is-sorted {
       color: #2dd4bf;
     }
 
-    .sort-arrow {
+    .sort-ind {
+      display: inline-block;
       margin-left: 4px;
-      font-size: 9.5px;
-      opacity: 0.85;
+      font-size: 9px;
+      min-width: 8px;
     }
 
     .full-grid-table {
@@ -866,7 +866,7 @@
     .full-grid-table th.sticky-col-1,
     .full-grid-table th.sticky-col-2 {
       background: var(--navy-950);
-      z-index: 4;
+      z-index: 6;
     }
 
     .full-grid-table tbody tr:nth-child(even) td {
@@ -1296,11 +1296,11 @@
               <table>
                 <thead>
                   <tr id="rmSummaryHeadRow">
-                    <th class="sortable-th" data-sort-key="rm" onclick="cycleSort('rmSummary', 'rm', 'text')">RM<span class="sort-arrow"></span></th>
-                    <th class="num sortable-th" data-sort-key="centres" onclick="cycleSort('rmSummary', 'centres', 'num')">Centres<span class="sort-arrow"></span></th>
-                    <th class="num sortable-th" data-sort-key="allotted" onclick="cycleSort('rmSummary', 'allotted', 'num')">Allotted<span class="sort-arrow"></span></th>
-                    <th class="num sortable-th" data-sort-key="rolls" onclick="cycleSort('rmSummary', 'rolls', 'num')">Rolls<span class="sort-arrow"></span></th>
-                    <th class="num sortable-th" data-sort-key="rate" onclick="cycleSort('rmSummary', 'rate', 'num')">Success %<span class="sort-arrow"></span></th>
+                    <th class="sortable-btn" data-col="rm" onclick="event.stopPropagation(); sortTable('rmSummary', 'rm', 'text')">RM<span class="sort-ind" id="sort_rmSummary_rm"></span></th>
+                    <th class="num sortable-btn" data-col="centres" onclick="event.stopPropagation(); sortTable('rmSummary', 'centres', 'num')">Centres<span class="sort-ind" id="sort_rmSummary_centres"></span></th>
+                    <th class="num sortable-btn" data-col="allotted" onclick="event.stopPropagation(); sortTable('rmSummary', 'allotted', 'num')">Allotted<span class="sort-ind" id="sort_rmSummary_allotted"></span></th>
+                    <th class="num sortable-btn" data-col="rolls" onclick="event.stopPropagation(); sortTable('rmSummary', 'rolls', 'num')">Rolls<span class="sort-ind" id="sort_rmSummary_rolls"></span></th>
+                    <th class="num sortable-btn" data-col="rate" onclick="event.stopPropagation(); sortTable('rmSummary', 'rate', 'num')">Success %<span class="sort-ind" id="sort_rmSummary_rate"></span></th>
                   </tr>
                 </thead>
                 <tbody id="rmSummaryBody"></tbody>
@@ -1358,16 +1358,16 @@
             <table class="full-grid-table" id="centreGridTable">
               <thead>
                 <tr id="centreHeadRow">
-                  <th class="sticky-col-1 sortable-th" data-sort-key="code" onclick="cycleSort('centres', 'code', 'num')">Code<span class="sort-arrow"></span></th>
-                  <th class="sticky-col-2 sortable-th" data-sort-key="rm" onclick="cycleSort('centres', 'rm', 'text')">RM<span class="sort-arrow"></span></th>
-                  <th class="sortable-th" data-sort-key="am" onclick="cycleSort('centres', 'am', 'text')">AM<span class="sort-arrow"></span></th>
-                  <th class="sortable-th" data-sort-key="city" onclick="cycleSort('centres', 'city', 'text')">City<span class="sort-arrow"></span></th>
-                  <th class="sortable-th" data-sort-key="name" onclick="cycleSort('centres', 'name', 'text')">Centre Name<span class="sort-arrow"></span></th>
-                  <th class="num sortable-th" data-sort-key="allotted" onclick="cycleSort('centres', 'allotted', 'num')">Allotted<span class="sort-arrow"></span></th>
-                  <th class="num sortable-th" data-sort-key="tot" onclick="cycleSort('centres', 'tot', 'num')">Rolls<span class="sort-arrow"></span></th>
-                  <th class="num sortable-th" data-sort-key="ok" onclick="cycleSort('centres', 'ok', 'num')">Success<span class="sort-arrow"></span></th>
-                  <th class="num sortable-th" data-sort-key="fail" onclick="cycleSort('centres', 'fail', 'num')">Failed<span class="sort-arrow"></span></th>
-                  <th class="num sortable-th" data-sort-key="rate" onclick="cycleSort('centres', 'rate', 'num')">Success %<span class="sort-arrow"></span></th>
+                  <th class="sticky-col-1 sortable-btn" data-col="code" onclick="event.stopPropagation(); sortTable('centres', 'code', 'num')">Code<span class="sort-ind" id="sort_centres_code"></span></th>
+                  <th class="sticky-col-2 sortable-btn" data-col="rm" onclick="event.stopPropagation(); sortTable('centres', 'rm', 'text')">RM<span class="sort-ind" id="sort_centres_rm"></span></th>
+                  <th class="sortable-btn" data-col="am" onclick="event.stopPropagation(); sortTable('centres', 'am', 'text')">AM<span class="sort-ind" id="sort_centres_am"></span></th>
+                  <th class="sortable-btn" data-col="city" onclick="event.stopPropagation(); sortTable('centres', 'city', 'text')">City<span class="sort-ind" id="sort_centres_city"></span></th>
+                  <th class="sortable-btn" data-col="name" onclick="event.stopPropagation(); sortTable('centres', 'name', 'text')">Centre Name<span class="sort-ind" id="sort_centres_name"></span></th>
+                  <th class="num sortable-btn" data-col="allotted" onclick="event.stopPropagation(); sortTable('centres', 'allotted', 'num')">Allotted<span class="sort-ind" id="sort_centres_allotted"></span></th>
+                  <th class="num sortable-btn" data-col="tot" onclick="event.stopPropagation(); sortTable('centres', 'tot', 'num')">Rolls<span class="sort-ind" id="sort_centres_tot"></span></th>
+                  <th class="num sortable-btn" data-col="ok" onclick="event.stopPropagation(); sortTable('centres', 'ok', 'num')">Success<span class="sort-ind" id="sort_centres_ok"></span></th>
+                  <th class="num sortable-btn" data-col="fail" onclick="event.stopPropagation(); sortTable('centres', 'fail', 'num')">Failed<span class="sort-ind" id="sort_centres_fail"></span></th>
+                  <th class="num sortable-btn" data-col="rate" onclick="event.stopPropagation(); sortTable('centres', 'rate', 'num')">Success %<span class="sort-ind" id="sort_centres_rate"></span></th>
                 </tr>
               </thead>
               <tbody id="centreBody"></tbody>
@@ -1390,15 +1390,15 @@
             <table class="full-grid-table" id="rollsGridTable">
               <thead>
                 <tr id="rollsHeadRow">
-                  <th class="sortable-th" data-sort-key="roll" onclick="cycleSort('rolls', 'roll', 'text')">Roll No<span class="sort-arrow"></span></th>
-                  <th class="sortable-th" data-sort-key="name" onclick="cycleSort('rolls', 'name', 'text')">Candidate Name<span class="sort-arrow"></span></th>
-                  <th class="sortable-th" data-sort-key="code" onclick="cycleSort('rolls', 'code', 'num')">Code<span class="sort-arrow"></span></th>
-                  <th class="sortable-th" data-sort-key="rm" onclick="cycleSort('rolls', 'rm', 'text')">RM<span class="sort-arrow"></span></th>
-                  <th class="sortable-th" data-sort-key="am" onclick="cycleSort('rolls', 'am', 'text')">AM<span class="sort-arrow"></span></th>
-                  <th class="sortable-th" data-sort-key="city" onclick="cycleSort('rolls', 'city', 'text')">City<span class="sort-arrow"></span></th>
-                  <th class="sortable-th" data-sort-key="centreName" onclick="cycleSort('rolls', 'centreName', 'text')">Centre Name<span class="sort-arrow"></span></th>
-                  <th class="sortable-th" data-sort-key="statusLabel" onclick="cycleSort('rolls', 'statusLabel', 'text')">Status<span class="sort-arrow"></span></th>
-                  <th class="sortable-th" data-sort-key="remarks" onclick="cycleSort('rolls', 'remarks', 'text')">Reason / Remarks<span class="sort-arrow"></span></th>
+                  <th class="sortable-btn" data-col="roll" onclick="event.stopPropagation(); sortTable('rolls', 'roll', 'text')">Roll No<span class="sort-ind" id="sort_rolls_roll"></span></th>
+                  <th class="sortable-btn" data-col="name" onclick="event.stopPropagation(); sortTable('rolls', 'name', 'text')">Candidate Name<span class="sort-ind" id="sort_rolls_name"></span></th>
+                  <th class="sortable-btn" data-col="code" onclick="event.stopPropagation(); sortTable('rolls', 'code', 'num')">Code<span class="sort-ind" id="sort_rolls_code"></span></th>
+                  <th class="sortable-btn" data-col="rm" onclick="event.stopPropagation(); sortTable('rolls', 'rm', 'text')">RM<span class="sort-ind" id="sort_rolls_rm"></span></th>
+                  <th class="sortable-btn" data-col="am" onclick="event.stopPropagation(); sortTable('rolls', 'am', 'text')">AM<span class="sort-ind" id="sort_rolls_am"></span></th>
+                  <th class="sortable-btn" data-col="city" onclick="event.stopPropagation(); sortTable('rolls', 'city', 'text')">City<span class="sort-ind" id="sort_rolls_city"></span></th>
+                  <th class="sortable-btn" data-col="centreName" onclick="event.stopPropagation(); sortTable('rolls', 'centreName', 'text')">Centre Name<span class="sort-ind" id="sort_rolls_centreName"></span></th>
+                  <th class="sortable-btn" data-col="statusLabel" onclick="event.stopPropagation(); sortTable('rolls', 'statusLabel', 'text')">Status<span class="sort-ind" id="sort_rolls_statusLabel"></span></th>
+                  <th class="sortable-btn" data-col="remarks" onclick="event.stopPropagation(); sortTable('rolls', 'remarks', 'text')">Reason / Remarks<span class="sort-ind" id="sort_rolls_remarks"></span></th>
                 </tr>
               </thead>
               <tbody id="rollWiseBody"></tbody>
@@ -1442,67 +1442,66 @@
     let showTxReasonsModal = false;
     let currentView = "overview";
 
-    const SORT_STATE = {
-      centres: { key: null, type: "num", dir: null },
-      rmSummary: { key: null, type: "num", dir: null },
-      rolls: { key: null, type: "text", dir: null }
+    const SORT_CFG = {
+      centres: { col: null, type: "num", dir: null },
+      rmSummary: { col: null, type: "num", dir: null },
+      rolls: { col: null, type: "text", dir: null }
     };
 
     const normCode = v => String(v ?? "").trim().replace(/^0+/, "") || "0";
     const fmtCode = v => String(v ?? "").trim().padStart(4, "0");
 
-    function cycleSort(tableId, key, type) {
-      const st = SORT_STATE[tableId];
-      if (!st) return;
-      if (st.key !== key) {
-        st.key = key;
-        st.type = type;
-        st.dir = type === "num" ? "desc" : "asc";
-      } else if (st.dir === "desc") {
-        st.dir = "asc";
-      } else if (st.dir === "asc") {
-        st.key = null;
-        st.dir = null;
+    function sortTable(tableKey, col, type) {
+      const cfg = SORT_CFG[tableKey];
+      if (!cfg) return;
+      if (cfg.col !== col) {
+        cfg.col = col;
+        cfg.type = type;
+        cfg.dir = type === "num" ? "desc" : "asc";
+      } else if (cfg.dir === "desc") {
+        cfg.dir = "asc";
+      } else if (cfg.dir === "asc") {
+        cfg.col = null;
+        cfg.dir = null;
       } else {
-        st.dir = type === "num" ? "desc" : "asc";
+        cfg.dir = type === "num" ? "desc" : "asc";
       }
       renderAll();
     }
 
-    function applySortToRows(rows, sortCfg, fallbackCmp) {
-      if (!sortCfg || !sortCfg.key || !sortCfg.dir) {
-        return [...rows].sort(fallbackCmp);
+    function applySort(list, cfg, defaultSortFn) {
+      const copy = [...list];
+      if (!cfg || !cfg.col || !cfg.dir) {
+        return copy.sort(defaultSortFn);
       }
-      const mult = sortCfg.dir === "desc" ? -1 : 1;
-      const key = sortCfg.key;
-      const isNum = sortCfg.type === "num";
-      return [...rows].sort((a, b) => {
-        const av = a[key];
-        const bv = b[key];
-        let cmp = 0;
+      const mult = cfg.dir === "desc" ? -1 : 1;
+      const col = cfg.col;
+      const isNum = cfg.type === "num";
+      return copy.sort((a, b) => {
+        const va = a[col];
+        const vb = b[col];
+        let res = 0;
         if (isNum) {
-          const an = Number(av) || 0;
-          const bn = Number(bv) || 0;
-          cmp = an === bn ? 0 : (an - bn);
+          const na = Number(va) || 0;
+          const nb = Number(vb) || 0;
+          res = na - nb;
         } else {
-          cmp = String(av ?? "").localeCompare(String(bv ?? ""), undefined, { numeric: true, sensitivity: "base" });
+          res = String(va ?? "").localeCompare(String(vb ?? ""), undefined, { numeric: true, sensitivity: "base" });
         }
-        if (cmp !== 0) return cmp * mult;
-        return fallbackCmp(a, b);
+        return res !== 0 ? res * mult : defaultSortFn(a, b);
       });
     }
 
-    function syncSortIndicators(headRowId, sortCfg) {
+    function updateSortUI(tableKey, headRowId) {
+      const cfg = SORT_CFG[tableKey];
       const row = document.getElementById(headRowId);
       if (!row) return;
-      row.querySelectorAll("th.sortable-th").forEach(th => {
-        const k = th.getAttribute("data-sort-key");
-        const arrowEl = th.querySelector(".sort-arrow");
-        const isActive = sortCfg && sortCfg.key === k && sortCfg.dir;
-        th.classList.toggle("sorted-active", Boolean(isActive));
-        if (arrowEl) {
-          arrowEl.textContent = isActive ? (sortCfg.dir === "desc" ? "▼" : "▲") : "";
-        }
+      row.querySelectorAll("th.sortable-btn").forEach(th => {
+        const col = th.getAttribute("data-col");
+        const active = Boolean(cfg && cfg.col === col && cfg.dir);
+        th.classList.toggle("is-sorted", active);
+        const ind = document.getElementById(`sort_${tableKey}_${col}`);
+        if (ind) ind.textContent = active ? (cfg.dir === "desc" ? " ▼" : " ▲") : "";
       });
     }
 
@@ -1701,9 +1700,9 @@
       document.getElementById("amFilter").value = "";
       document.getElementById("cityFilter").value = "";
       selectedModalRm = "";
-      SORT_STATE.centres = { key: null, type: "num", dir: null };
-      SORT_STATE.rmSummary = { key: null, type: "num", dir: null };
-      SORT_STATE.rolls = { key: null, type: "text", dir: null };
+      SORT_CFG.centres = { col: null, type: "num", dir: null };
+      SORT_CFG.rmSummary = { col: null, type: "num", dir: null };
+      SORT_CFG.rolls = { col: null, type: "text", dir: null };
       closeDrawer();
       renderAll();
     }
@@ -1910,26 +1909,26 @@
         rmObj.fail += cFail;
       });
 
-      const sortedCentres = applySortToRows(
+      const sortedCentres = applySort(
         centreRows,
-        SORT_STATE.centres,
+        SORT_CFG.centres,
         (a, b) => a.code.localeCompare(b.code, undefined, { numeric: true })
       );
 
-      const sortedRolls = applySortToRows(
+      const sortedRolls = applySort(
         rollRows,
-        SORT_STATE.rolls,
+        SORT_CFG.rolls,
         (a, b) => a.roll.localeCompare(b.roll, undefined, { numeric: true }) || a.code.localeCompare(b.code, undefined, { numeric: true })
       );
 
-      const rawRmRows = [...rmStats.values()].map(r => {
+      const computedRmRows = [...rmStats.values()].map(r => {
         const denom = r.allotted > 0 ? r.allotted : r.rolls;
         return { ...r, rate: denom ? (r.ok / denom) : 0 };
       });
 
-      const rmRows = applySortToRows(
-        rawRmRows,
-        SORT_STATE.rmSummary,
+      const rmRows = applySort(
+        computedRmRows,
+        SORT_CFG.rmSummary,
         (a, b) => b.allotted - a.allotted || b.rolls - a.rolls || a.rm.localeCompare(b.rm)
       );
 
@@ -2032,9 +2031,9 @@
 
       renderOverview(st);
 
-      syncSortIndicators("rmSummaryHeadRow", SORT_STATE.rmSummary);
-      syncSortIndicators("centreHeadRow", SORT_STATE.centres);
-      syncSortIndicators("rollsHeadRow", SORT_STATE.rolls);
+      updateSortUI("rmSummary", "rmSummaryHeadRow");
+      updateSortUI("centres", "centreHeadRow");
+      updateSortUI("rolls", "rollsHeadRow");
 
       document.getElementById("rmCountMeta").textContent = st.rmRows.length + " RMs • Click to filter";
       document.getElementById("txReasonMeta").textContent = st.txReasons.length + " reasons";
