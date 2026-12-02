@@ -492,6 +492,13 @@
       }
       return 0;
     };
+    const isTimestampOrDateValue = val => {
+      const s = String(val ?? "").trim();
+      if (!s) return false;
+      if (/^\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}/.test(s)) return true;
+      if (/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}(\s+\d{1,2}:\d{2})?/.test(s)) return true;
+      return false;
+    };
     const pickNonAdhaarReason = obj => {
       if (!obj || typeof obj !== "object") return "Not specified in sheet";
 
@@ -502,22 +509,26 @@
         "Exception", "exception", "Mode", "mode", "Note", "note", "Details", "details"
       ];
       for (const k of priorityKeys) {
-        if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") {
-          return String(obj[k]).trim();
+        const raw = obj[k];
+        if (raw !== undefined && raw !== null && String(raw).trim() !== "" && !isTimestampOrDateValue(raw)) {
+          return String(raw).trim();
         }
       }
 
       const ignoredKeys = new Set([
         "centre code", "center code", "centrecode", "centercode",
         "roll no", "rollno", "roll_no", "roll number",
-        "name", "candidate name", "student name", "rm", "am", "city", "centre name"
+        "name", "candidate name", "student name", "rm", "am", "city", "centre name",
+        "timestamp", "time stamp", "created at", "createdat", "updated at", "updatedat",
+        "synced at", "syncedat", "sync time", "date", "time", "created", "updated",
+        "id", "sr no", "srno", "sno", "s no"
       ]);
 
       for (const [k, v] of Object.entries(obj)) {
         const cleanKey = String(k).toLowerCase().replace(/[^a-z0-9]/g, " ").trim();
         const compactKey = cleanKey.replace(/\s+/g, "");
         if (ignoredKeys.has(cleanKey) || ignoredKeys.has(compactKey)) continue;
-        if (v !== undefined && v !== null && String(v).trim() !== "") {
+        if (v !== undefined && v !== null && String(v).trim() !== "" && !isTimestampOrDateValue(v)) {
           return String(v).trim();
         }
       }
