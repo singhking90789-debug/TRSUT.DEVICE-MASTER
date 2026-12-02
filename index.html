@@ -270,6 +270,7 @@
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
+    /* Overview 4 Core KPI Cards */
     .overview-kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -392,15 +393,37 @@
     .hero-meter-fill.ok { background: var(--ok); }
     .hero-meter-fill.err { background: var(--err); }
 
-    .tx-reasons-drawer {
+    /* Separate Popup / Modal Drawer for Reasons & Count */
+    .tx-reasons-modal {
       display: none;
-      margin-bottom: 18px;
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(7, 17, 32, 0.52);
+      backdrop-filter: blur(2px);
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
     }
 
-    .tx-reasons-drawer.open {
+    .tx-reasons-modal.open {
       display: flex;
     }
 
+    .tx-reasons-modal-card {
+      width: 100%;
+      max-width: 780px;
+      max-height: 82vh;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      box-shadow: 0 24px 60px rgba(7, 17, 32, 0.28);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Overview Graph & Progress Sections */
     .overview-charts-grid {
       display: grid;
       grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
@@ -568,7 +591,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      max-height: 430px;
+      max-height: 440px;
       overflow-y: auto;
     }
 
@@ -974,7 +997,37 @@
     </div>
   </div>
 
+  <!-- SEPARATE MODAL / POPUP FOR FAILED REASONS & COUNT -->
+  <div class="tx-reasons-modal" id="txReasonsModal" onclick="if (event.target === this) closeTxReasonsPanel()">
+    <div class="tx-reasons-modal-card">
+      <div class="panel-head">
+        <div class="panel-title-wrap">
+          <span class="panel-accent-bar err"></span>
+          <h2 class="panel-title">Failed Transaction Reasons & Count</h2>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="panel-badge" id="txReasonsPanelMeta">0 reasons</span>
+          <button class="btn btn-light" style="height:26px;padding:0 10px;font-size:11px" onclick="closeTxReasonsPanel()">Close</button>
+        </div>
+      </div>
+      <div class="table-scroll" style="max-height:68vh">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">#</th>
+              <th>Reason</th>
+              <th class="num">Count</th>
+              <th class="num">Share %</th>
+            </tr>
+          </thead>
+          <tbody id="txReasonsPanelBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <main class="page" id="pageWrap">
+    <!-- OVERVIEW TAB: ONLY 4 CARDS + SPLIT GRAPH + OVERALL PROGRESS BARS -->
     <div class="view-pane active" id="viewOverview">
       <section class="overview-kpi-grid">
         <div class="hero-kpi slate">
@@ -1007,40 +1060,14 @@
           <div class="hero-meter"><div class="hero-meter-fill ok" id="ovSuccessBar" style="width:0%"></div></div>
         </div>
 
-        <div class="hero-kpi err clickable" id="ovFailedCard" onclick="toggleTxReasonsPanel()" title="Click to view reasons and count">
+        <div class="hero-kpi err clickable" id="ovFailedCard" onclick="toggleTxReasonsPanel()" title="Click to open reasons & count">
           <div class="hero-kpi-top">
             <span class="hero-kpi-title">Tx Failed</span>
             <span class="hero-kpi-tag" id="ovFailedPct">0.0%</span>
           </div>
           <div class="hero-kpi-num err" id="ovFailed">0</div>
-          <div class="hero-kpi-sub" id="ovFailedSub">Click to view reasons & count</div>
+          <div class="hero-kpi-sub" id="ovFailedSub">Click to open reasons & count</div>
           <div class="hero-meter"><div class="hero-meter-fill err" id="ovFailedBar" style="width:0%"></div></div>
-        </div>
-      </section>
-
-      <section class="panel tx-reasons-drawer" id="txReasonsPanel">
-        <div class="panel-head">
-          <div class="panel-title-wrap">
-            <span class="panel-accent-bar err"></span>
-            <h2 class="panel-title" id="txReasonsPanelTitle">Failed Transaction Reasons & Count</h2>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <span class="panel-badge" id="txReasonsPanelMeta">0 reasons</span>
-            <button class="btn btn-light" style="height:25px;padding:0 10px;font-size:11px" onclick="closeTxReasonsPanel()">Close</button>
-          </div>
-        </div>
-        <div class="table-scroll" style="max-height:360px">
-          <table>
-            <thead>
-              <tr>
-                <th class="num">#</th>
-                <th>Reason</th>
-                <th class="num">Count</th>
-                <th class="num">Share %</th>
-              </tr>
-            </thead>
-            <tbody id="txReasonsPanelBody"></tbody>
-          </table>
         </div>
       </section>
 
@@ -1118,19 +1145,9 @@
           </div>
         </div>
       </section>
-
-      <section class="panel">
-        <div class="panel-head">
-          <div class="panel-title-wrap">
-            <span class="panel-accent-bar info"></span>
-            <h2 class="panel-title">RM-Wise Transaction Progress (Success + Failed vs Allotted)</h2>
-          </div>
-          <span class="panel-badge" id="ovRmGraphBadge">0 RMs</span>
-        </div>
-        <div class="rm-graph-list" id="rmProgressGraphBody"></div>
-      </section>
     </div>
 
+    <!-- SUMMARY TAB: RM SUMMARY + FAILED REASONS + RM-WISE TRANSACTION PROGRESS -->
     <div class="view-pane" id="viewSummary">
       <section class="dash-grid">
         <div class="panel">
@@ -1180,8 +1197,20 @@
           </div>
         </div>
       </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="panel-accent-bar info"></span>
+            <h2 class="panel-title">RM-Wise Transaction Progress (Success + Failed vs Allotted)</h2>
+          </div>
+          <span class="panel-badge" id="ovRmGraphBadge">0 RMs</span>
+        </div>
+        <div class="rm-graph-list" id="rmProgressGraphBody"></div>
+      </section>
     </div>
 
+    <!-- CENTRE-WISE TAB -->
     <div class="view-pane" id="viewCentres">
       <section class="panel">
         <div class="panel-head">
@@ -1213,6 +1242,7 @@
       </section>
     </div>
 
+    <!-- ROLL NUMBER-WISE TAB -->
     <div class="view-pane" id="viewRolls">
       <section class="panel">
         <div class="panel-head">
@@ -1243,6 +1273,7 @@
       </section>
     </div>
 
+    <!-- CENTRE DRILLDOWN DRAWER -->
     <section class="panel drawer-panel" id="drawerPanel">
       <div class="panel-head">
         <div class="panel-title-wrap">
@@ -1271,7 +1302,7 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbw3bmYvz4IIcbg4pEFpNRypE9aasPCmaab7Q-2_yNqZ8iLH_0VyngLg7VYwdkNf-SYg/exec";
     let DATA = { rmMapping: [], transactions: [], rollReport: [], totalAllotted: null };
     let selectedCentreKey = null;
-    let showTxReasonsTable = false;
+    let showTxReasonsModal = false;
     let currentView = "overview";
 
     const normCode = v => String(v ?? "").trim().replace(/^0+/, "") || "0";
@@ -1336,12 +1367,12 @@
     }
 
     function toggleTxReasonsPanel() {
-      showTxReasonsTable = !showTxReasonsTable;
+      showTxReasonsModal = !showTxReasonsModal;
       renderAll();
     }
 
     function closeTxReasonsPanel() {
-      showTxReasonsTable = false;
+      showTxReasonsModal = false;
       renderAll();
     }
 
@@ -1469,7 +1500,6 @@
       });
 
       const txByCentre = new Map();
-      const succeededCentreRolls = new Set();
 
       (DATA.transactions || []).forEach(tx => {
         const rawCode = pickCode(tx);
@@ -1502,7 +1532,6 @@
         if (name && !entry.name) entry.name = name;
         if (resp === "SUCCESS") {
           entry.success = true;
-          succeededCentreRolls.add(`${cKey}::${roll}`);
         } else if (reason) {
           entry.reasons.add(reason);
         }
@@ -1653,18 +1682,18 @@
 
       document.getElementById("ovPresentSub").textContent = `${pres.toLocaleString()} of ${allot.toLocaleString()} allotted in transactions`;
       document.getElementById("ovSuccessSub").textContent = `${okAllotPct.toFixed(1)}% of allotted (${okPresShare.toFixed(1)}% of present)`;
-      document.getElementById("ovFailedSub").textContent = `${failAllotPct.toFixed(1)}% of allotted (${failPresShare.toFixed(1)}% of present) • Click for reasons`;
+      document.getElementById("ovFailedSub").textContent = `${failAllotPct.toFixed(1)}% of allotted (${failPresShare.toFixed(1)}% of present) • Click to open reasons`;
 
       document.getElementById("ovPresentBar").style.width = Math.min(100, presPct).toFixed(1) + "%";
       document.getElementById("ovSuccessBar").style.width = Math.min(100, okAllotPct).toFixed(1) + "%";
       document.getElementById("ovFailedBar").style.width = Math.min(100, failAllotPct).toFixed(1) + "%";
 
       const failCardEl = document.getElementById("ovFailedCard");
-      const reasonsPanelEl = document.getElementById("txReasonsPanel");
-      failCardEl.classList.toggle("active-card", showTxReasonsTable);
-      reasonsPanelEl.classList.toggle("open", showTxReasonsTable);
+      const reasonsModalEl = document.getElementById("txReasonsModal");
+      failCardEl.classList.toggle("active-card", showTxReasonsModal);
+      reasonsModalEl.classList.toggle("open", showTxReasonsModal);
 
-      if (showTxReasonsTable) {
+      if (showTxReasonsModal) {
         const totalReasonCount = st.txReasons.reduce((acc, r) => acc + r.count, 0);
         document.getElementById("txReasonsPanelMeta").textContent = `${st.txReasons.length} reasons • ${totalReasonCount.toLocaleString()} total`;
         document.getElementById("txReasonsPanelBody").innerHTML = st.txReasons.map((item, idx) => {
