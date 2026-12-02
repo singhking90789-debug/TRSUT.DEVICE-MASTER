@@ -11,7 +11,7 @@
   />
   <style>
     :root {
-      --bg: #e6edf5;
+      --bg: #e7eef6;
       --surface: #ffffff;
       --surface-subtle: #f7f9fc;
       --surface-hover: #eef3f9;
@@ -21,28 +21,28 @@
       --navy-950: #071120;
       --navy-900: #0d1d35;
       --navy-800: #162b4d;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --accent-soft: #eff6ff;
+      --accent: #1e3a5f;
+      --accent-hover: #142842;
+      --accent-soft: #eef3f9;
       --line: #d4deea;
       --meter-track: #e2e8f0;
-      --ok: #047857;
-      --ok-bg: #ecfdf5;
-      --info: #0369a1;
-      --info-bg: #f0f9ff;
-      --warn: #b45309;
-      --warn-bg: #fffbeb;
-      --err: #b91c1c;
-      --err-bg: #fef2f2;
-      --active-card-bg: #fffafa;
+      --ok: #1e3a5f;
+      --ok-bg: #eef3f9;
+      --info: #274c77;
+      --info-bg: #eef3f9;
+      --warn: #475569;
+      --warn-bg: #f1f5f9;
+      --err: #9f1239;
+      --err-bg: #fff1f2;
+      --active-card-bg: #fff8f9;
       --panel-head-grad: linear-gradient(180deg, #ffffff 0%, #f3f7fc 100%);
       --modal-backdrop: rgba(7, 17, 32, 0.56);
       --modal-surface-alt: #f4f7fb;
       --chip-bg: #f1f5f9;
       --chip-border: #cbd5e1;
-      --roll-bg: #eff6ff;
-      --roll-border: #bfdbfe;
-      --roll-ink: #1e3a8a;
+      --roll-bg: #eef3f9;
+      --roll-border: #cbd5e1;
+      --roll-ink: #0f172a;
       --badge-bg: #eef3f9;
       --badge-ink: #334155;
       --badge-border: #dce5f0;
@@ -65,28 +65,28 @@
       --navy-950: #040912;
       --navy-900: #091324;
       --navy-800: #11223d;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --accent-soft: rgba(59, 130, 246, 0.18);
+      --accent: #64748b;
+      --accent-hover: #475569;
+      --accent-soft: rgba(148, 163, 184, 0.16);
       --line: #1e3252;
       --meter-track: #1e3252;
-      --ok: #34d399;
-      --ok-bg: rgba(16, 185, 129, 0.16);
-      --info: #38bdf8;
-      --info-bg: rgba(56, 189, 248, 0.16);
-      --warn: #fbbf24;
-      --warn-bg: rgba(245, 158, 11, 0.16);
-      --err: #f87171;
-      --err-bg: rgba(239, 68, 68, 0.16);
-      --active-card-bg: rgba(239, 68, 68, 0.08);
+      --ok: #cbd5e1;
+      --ok-bg: rgba(148, 163, 184, 0.16);
+      --info: #94a3b8;
+      --info-bg: rgba(148, 163, 184, 0.14);
+      --warn: #cbd5e1;
+      --warn-bg: rgba(148, 163, 184, 0.14);
+      --err: #fb7185;
+      --err-bg: rgba(251, 113, 133, 0.15);
+      --active-card-bg: rgba(251, 113, 133, 0.08);
       --panel-head-grad: linear-gradient(180deg, #13233d 0%, #0e1b30 100%);
       --modal-backdrop: rgba(2, 6, 15, 0.76);
       --modal-surface-alt: #091324;
       --chip-bg: #172947;
       --chip-border: #2b4570;
-      --roll-bg: rgba(59, 130, 246, 0.16);
-      --roll-border: rgba(96, 165, 250, 0.35);
-      --roll-ink: #93c5fd;
+      --roll-bg: rgba(148, 163, 184, 0.14);
+      --roll-border: rgba(148, 163, 184, 0.32);
+      --roll-ink: #e2e8f0;
       --badge-bg: #152642;
       --badge-ink: #cbd5e1;
       --badge-border: #253d63;
@@ -160,8 +160,8 @@
       width: 9px;
       height: 9px;
       border-radius: 3px;
-      background: #38bdf8;
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+      background: #94a3b8;
+      box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.22);
       flex-shrink: 0;
     }
 
@@ -243,13 +243,13 @@
     }
 
     .btn-primary {
-      background: var(--accent);
+      background: var(--navy-800);
       color: #ffffff;
-      border-color: rgba(147, 197, 253, 0.35);
+      border-color: rgba(148, 163, 184, 0.35);
     }
 
     .btn-primary:hover {
-      background: var(--accent-hover);
+      background: var(--navy-900);
     }
 
     .btn-theme {
@@ -339,7 +339,7 @@
       outline: none;
       border-color: var(--accent);
       background: var(--surface);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+      box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.16);
     }
 
     /* Frozen Page Container */
@@ -368,7 +368,7 @@
       gap: clamp(8px, 1.1vh, 12px);
     }
 
-    /* Overview 4 Core KPI Cards */
+    /* Overview 4 Core KPI Cards - Unified Cohesive Palette */
     .overview-kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -388,7 +388,7 @@
     .hero-kpi {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-top: 3.5px solid var(--accent);
+      border-top: 3.5px solid #334155;
       border-radius: var(--radius-xl);
       padding: clamp(9px, 1.1vh, 12px) clamp(12px, 1.2vw, 16px);
       box-shadow: var(--shadow-card);
@@ -411,12 +411,17 @@
     .hero-kpi.active-card {
       border-color: var(--err);
       background: var(--active-card-bg);
-      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.14);
+      box-shadow: 0 0 0 3px rgba(159, 18, 57, 0.14);
     }
 
-    .hero-kpi.slate { border-top-color: #0284c7; }
-    .hero-kpi.ok { border-top-color: var(--ok); }
+    .hero-kpi.slate { border-top-color: #0f172a; }
+    .hero-kpi.ok { border-top-color: #334155; }
     .hero-kpi.err { border-top-color: var(--err); }
+
+    body.dark-mode .hero-kpi { border-top-color: #64748b; }
+    body.dark-mode .hero-kpi.slate { border-top-color: #94a3b8; }
+    body.dark-mode .hero-kpi.ok { border-top-color: #cbd5e1; }
+    body.dark-mode .hero-kpi.err { border-top-color: var(--err); }
 
     .hero-kpi-top {
       display: flex;
@@ -446,7 +451,7 @@
       white-space: nowrap;
     }
 
-    .hero-kpi.ok .hero-kpi-tag { background: var(--ok-bg); color: var(--ok); }
+    .hero-kpi.ok .hero-kpi-tag { background: var(--badge-bg); color: var(--badge-ink); }
     .hero-kpi.err .hero-kpi-tag { background: var(--err-bg); color: var(--err); }
 
     .hero-kpi-num {
@@ -457,7 +462,7 @@
       line-height: 1.08;
     }
 
-    .hero-kpi.ok .hero-kpi-num { color: var(--ok); }
+    .hero-kpi.ok .hero-kpi-num { color: var(--ink); }
     .hero-kpi.err .hero-kpi-num { color: var(--err); }
 
     .hero-kpi-sub {
@@ -482,13 +487,18 @@
     .hero-meter-fill {
       height: 100%;
       border-radius: 999px;
-      background: var(--accent);
+      background: #334155;
       transition: width 0.25s ease;
     }
 
-    .hero-meter-fill.slate { background: #0284c7; }
-    .hero-meter-fill.ok { background: var(--ok); }
+    .hero-meter-fill.slate { background: #0f172a; }
+    .hero-meter-fill.ok { background: #334155; }
     .hero-meter-fill.err { background: var(--err); }
+
+    body.dark-mode .hero-meter-fill { background: #64748b; }
+    body.dark-mode .hero-meter-fill.slate { background: #94a3b8; }
+    body.dark-mode .hero-meter-fill.ok { background: #cbd5e1; }
+    body.dark-mode .hero-meter-fill.err { background: var(--err); }
 
     /* Overview Split: Circle Graph Left + Reasons Table Right */
     .overview-charts-grid {
@@ -535,8 +545,12 @@
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      background: conic-gradient(var(--ok) 0% 50%, var(--err) 50% 100%);
+      background: conic-gradient(#1e3a5f 0% 50%, #9f1239 50% 100%);
       box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+    }
+
+    body.dark-mode .donut-ring {
+      background: conic-gradient(#94a3b8 0% 50%, #fb7185 50% 100%);
     }
 
     .donut-ring::before {
@@ -577,7 +591,7 @@
     .donut-stat-val.ok {
       font-size: clamp(14px, 2vh, 17px);
       font-weight: 800;
-      color: var(--ok);
+      color: var(--ink);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
@@ -661,13 +675,18 @@
       width: 4px;
       height: 14px;
       border-radius: 999px;
-      background: var(--accent);
+      background: #334155;
       flex-shrink: 0;
     }
 
     .panel-accent-bar.err { background: var(--err); }
-    .panel-accent-bar.info { background: var(--info); }
-    .panel-accent-bar.ok { background: var(--ok); }
+    .panel-accent-bar.info { background: #334155; }
+    .panel-accent-bar.ok { background: #334155; }
+
+    body.dark-mode .panel-accent-bar { background: #94a3b8; }
+    body.dark-mode .panel-accent-bar.err { background: var(--err); }
+    body.dark-mode .panel-accent-bar.info { background: #94a3b8; }
+    body.dark-mode .panel-accent-bar.ok { background: #94a3b8; }
 
     .panel-title {
       margin: 0;
@@ -866,13 +885,17 @@
     .mini-fill {
       display: block;
       height: 100%;
-      background: var(--accent);
+      background: #334155;
       border-radius: 999px;
       transition: width 0.2s ease;
     }
 
-    .mini-fill.high { background: var(--ok); }
-    .mini-fill.low { background: var(--warn); }
+    .mini-fill.high { background: #1e3a5f; }
+    .mini-fill.low { background: #64748b; }
+
+    body.dark-mode .mini-fill { background: #94a3b8; }
+    body.dark-mode .mini-fill.high { background: #cbd5e1; }
+    body.dark-mode .mini-fill.low { background: #64748b; }
 
     .pill {
       display: inline-block;
@@ -933,8 +956,9 @@
       display: flex;
     }
 
-    .seg-adh { height: 100%; background: var(--ok); }
+    .seg-adh { height: 100%; background: #1e3a5f; }
     .seg-fail { height: 100%; background: var(--err); }
+    body.dark-mode .seg-adh { background: #94a3b8; }
 
     .tx-reasons-modal {
       display: none;
@@ -1896,8 +1920,11 @@
       document.getElementById("donutFailedText").textContent = `${failCount.toLocaleString()} (${pres > 0 ? failPresShare.toFixed(1) : "0.0"}%)`;
 
       const donutEl = document.getElementById("txDonut");
+      const isDark = document.body.classList.contains("dark-mode");
+      const okCol = isDark ? "#94a3b8" : "#1e3a5f";
+      const errCol = isDark ? "#fb7185" : "#9f1239";
       if (pres > 0) {
-        donutEl.style.background = `conic-gradient(var(--ok) 0% ${okPresShare.toFixed(2)}%, var(--err) ${okPresShare.toFixed(2)}% 100%)`;
+        donutEl.style.background = `conic-gradient(${okCol} 0% ${okPresShare.toFixed(2)}%, ${errCol} ${okPresShare.toFixed(2)}% 100%)`;
       } else {
         donutEl.style.background = "var(--meter-track)";
       }
@@ -1929,7 +1956,7 @@
               <span class="rm-bar-pills">
                 <span>Allotted: <strong>${r.allotted.toLocaleString()}</strong></span>
                 <span>Present: <strong>${r.rolls.toLocaleString()}</strong> (${presRatio}%)</span>
-                <span style="color:var(--ok)">Success: <strong>${r.ok.toLocaleString()}</strong></span>
+                <span>Success: <strong>${r.ok.toLocaleString()}</strong></span>
                 <span style="color:var(--err)">Failed: <strong>${r.fail.toLocaleString()}</strong></span>
               </span>
             </div>
