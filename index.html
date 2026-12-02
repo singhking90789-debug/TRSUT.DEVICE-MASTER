@@ -613,8 +613,8 @@
       const selCity = document.getElementById("cityFilter").value;
       const q = document.getElementById("searchBox").value.trim().toLowerCase();
 
-      // Count unique Roll Nos per Centre Code from RollNumber_Report
-      const allottedRollSets = new Map();
+      // Unique Roll Nos per centre from RollNumber_Report
+      const perCentreUniqueRolls = new Map();
       const reportList = DATA.rollReport || DATA.rollNumberReport || [];
 
       reportList.forEach(row => {
@@ -622,11 +622,12 @@
         const rollNo = pickRollNo(row);
         if (!rawCode || !rollNo) return;
         const cKey = normCode(rawCode);
-        if (!allottedRollSets.has(cKey)) allottedRollSets.set(cKey, new Set());
-        allottedRollSets.get(cKey).add(rollNo);
+        if (!perCentreUniqueRolls.has(cKey)) perCentreUniqueRolls.set(cKey, new Set());
+        perCentreUniqueRolls.get(cKey).add(rollNo);
       });
 
-      const getCentreAllotted = cKey => allottedRollSets.has(cKey) ? allottedRollSets.get(cKey).size : 0;
+      const getCentreUniqueAllottedCount = cKey =>
+        perCentreUniqueRolls.has(cKey) ? perCentreUniqueRolls.get(cKey).size : 0;
 
       const rmMap = new Map();
       (DATA.rmMapping || []).forEach(r => {
@@ -639,7 +640,7 @@
           am: String(r["AM"] || "").trim(),
           city: String(r["City"] || "").trim(),
           name: String(r["Centre Name"] || "").trim(),
-          allotted: getCentreAllotted(k)
+          allotted: getCentreUniqueAllottedCount(k)
         });
       });
 
@@ -661,7 +662,7 @@
           am: "",
           city: "",
           name: String(findValByFuzzyKeys(tx, ["Centre Name", "Center Name"]) || "").trim(),
-          allotted: getCentreAllotted(cKey)
+          allotted: getCentreUniqueAllottedCount(cKey)
         };
         if (!rmMap.has(cKey) && (rawCode || info.name)) {
           rmMap.set(cKey, info);
@@ -747,7 +748,7 @@
         ...rmMap.keys(),
         ...txByCentre.keys(),
         ...naByCentre.keys(),
-        ...allottedRollSets.keys()
+        ...perCentreUniqueRolls.keys()
       ]);
       const centreRows = [];
       const rmStats = new Map();
@@ -762,7 +763,7 @@
           am: "",
           city: "",
           name: "",
-          allotted: getCentreAllotted(cKey)
+          allotted: getCentreUniqueAllottedCount(cKey)
         };
         if (!matchesFilter(info)) return;
 
@@ -778,7 +779,7 @@
         });
 
         const cTot = cAdh + cNa;
-        const cAllotted = getCentreAllotted(cKey);
+        const cAllotted = getCentreUniqueAllottedCount(cKey);
         const cDenom = cAllotted > 0 ? cAllotted : cTot;
         const cRate = cDenom ? (cAdh / cDenom) : 0;
 
@@ -902,7 +903,7 @@
             <tr>
               <td><strong>${esc(roll)}</strong></td>
               <td>${esc(candName)}</td>
-              <td><span class="pill pill-ok">Aadhaar Success</span></td>
+              <td><span class="pill pill-ok">Verified</span></td>
               <td>Verified in Transactions</td>
             </tr>
           `;
@@ -913,7 +914,7 @@
             <tr>
               <td><strong>${esc(roll)}</strong></td>
               <td>${esc(candName)}</td>
-              <td><span class="pill pill-na">Non-Aadhaar</span></td>
+              <td><span class="pill pill-na">Non-Verified</span></td>
               <td>${esc(reasons || "Recorded in Non-Aadhaar")}</td>
             </tr>
           `;
