@@ -402,7 +402,7 @@
 
         <div class="panel">
           <div class="panel-head">
-            <h2 class="panel-title">Failed Transaction Reasons (Col L)</h2>
+            <h2 class="panel-title">Failed Transaction Reasons</h2>
             <span class="panel-sub" id="txReasonMeta">0 reasons</span>
           </div>
           <div class="table-scroll">
@@ -411,7 +411,7 @@
                 <tr>
                   <th class="num">#</th>
                   <th>Failed Transaction Reason</th>
-                  <th class="num">Unique Rolls</th>
+                  <th class="num">Total</th>
                   <th class="num">Share %</th>
                 </tr>
               </thead>
@@ -686,7 +686,7 @@
       });
 
       const txByCentre = new Map();
-      const reasonRollsMap = new Map();
+      const reasonTotalMap = new Map();
 
       (DATA.transactions || []).forEach(tx => {
         const rawCode = pickCode(tx);
@@ -720,10 +720,9 @@
           return true;
         })();
 
-        if (matchesTxFilter && resp !== "SUCCESS" && roll) {
+        if (matchesTxFilter && resp !== "SUCCESS") {
           const label = reason || (resp ? `${resp} (No reason text)` : "No reason text");
-          if (!reasonRollsMap.has(label)) reasonRollsMap.set(label, new Set());
-          reasonRollsMap.get(label).add(`${cKey}::${roll}`);
+          reasonTotalMap.set(label, (reasonTotalMap.get(label) || 0) + 1);
         }
 
         if (!roll) return;
@@ -832,8 +831,8 @@
         return { ...r, rate: denom ? (r.adh / denom) : 0 };
       }).sort((a, b) => b.allotted - a.allotted || b.rolls - a.rolls || a.rm.localeCompare(b.rm));
 
-      const txReasons = [...reasonRollsMap.entries()]
-        .map(([reason, rollSet]) => ({ reason, count: rollSet.size }))
+      const txReasons = [...reasonTotalMap.entries()]
+        .map(([reason, count]) => ({ reason, count }))
         .sort((a, b) => b.count - a.count || a.reason.localeCompare(b.reason));
 
       return {
@@ -871,15 +870,15 @@
         `;
       }).join("") || `<tr><td colspan="5">No RM records available.</td></tr>`;
 
-      const totalReasonRolls = st.txReasons.reduce((acc, item) => acc + item.count, 0);
+      const totalReasonCount = st.txReasons.reduce((acc, item) => acc + item.count, 0);
       document.getElementById("txReasonBody").innerHTML = st.txReasons.map((item, idx) => {
-        const share = totalReasonRolls ? ((item.count / totalReasonRolls) * 100).toFixed(1) + "%" : "0.0%";
+        const ratio = totalReasonCount ? (item.count / totalReasonCount) : 0;
         return `
           <tr>
             <td class="num">${idx + 1}</td>
             <td class="wrap-col">${esc(item.reason)}</td>
             <td class="num">${item.count.toLocaleString()}</td>
-            <td class="num">${share}</td>
+            <td class="num">${rateCell(ratio)}</td>
           </tr>
         `;
       }).join("") || `<tr><td colspan="4">No failed transaction reason records found.</td></tr>`;
