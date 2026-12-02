@@ -26,10 +26,11 @@
       --warn-bg: #fffbeb;
       --err: #dc2626;
       --err-bg: #fef2f2;
+      --col1-w: 72px;
     }
 
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-size: 13px; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-size: clamp(12px, 0.9vw, 13px); }
 
     /* Fixed Top Header, Filter Strip & KPI Cards */
     .fixed-header {
@@ -47,16 +48,16 @@
       background: var(--header-bg);
       color: #ffffff;
       border-bottom: 1px solid var(--header-border);
-      padding: 9px 20px;
+      padding: 8px clamp(12px, 1.6vw, 20px);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
-    .brand-group { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
-    .brand-title { font-size: 15px; font-weight: 600; letter-spacing: 0.01em; color: #f8fafc; }
-    .brand-sub { font-size: 11px; color: #94a3b8; margin-top: 1px; }
+    .brand-group { display: flex; align-items: center; gap: clamp(10px, 1.5vw, 20px); flex-wrap: wrap; min-width: 0; }
+    .brand-title { font-size: clamp(13.5px, 1.15vw, 15.5px); font-weight: 600; letter-spacing: 0.01em; color: #f8fafc; white-space: nowrap; }
+    .brand-sub { font-size: 11px; color: #94a3b8; margin-top: 1px; white-space: nowrap; }
 
     .nav-pills {
       display: inline-flex;
@@ -64,32 +65,38 @@
       padding: 3px;
       border-radius: 7px;
       border: 1px solid #1e293b;
-      gap: 2px;
+      gap: 3px;
     }
     .nav-pill {
-      height: 27px;
-      padding: 0 13px;
+      height: clamp(28px, 2.4vw, 32px);
+      padding: 0 clamp(10px, 1.2vw, 15px);
       border-radius: 5px;
       border: none;
       background: transparent;
       color: #cbd5e1;
-      font-size: 12px;
+      font-size: clamp(11.5px, 0.9vw, 12.5px);
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .nav-pill.active { background: #ffffff; color: var(--header-bg); }
 
     .header-actions { display: flex; align-items: center; gap: 8px; }
     .btn {
-      height: 31px;
-      padding: 0 12px;
+      height: clamp(28px, 2.4vw, 32px);
+      padding: 0 clamp(10px, 1.1vw, 14px);
       border-radius: 6px;
       border: 1px solid transparent;
-      font-size: 12px;
+      font-size: clamp(11.5px, 0.9vw, 12.5px);
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .btn-primary { background: var(--primary); color: #ffffff; }
     .btn-primary:hover { background: var(--primary-hover); }
@@ -97,7 +104,7 @@
     .btn-light:hover { background: var(--surface-hover); }
 
     .frozen-body {
-      padding: 8px 18px 10px;
+      padding: 8px clamp(10px, 1.4vw, 18px) 10px;
       background: var(--bg);
     }
 
@@ -105,7 +112,7 @@
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 9px;
-      padding: 7px 14px;
+      padding: 7px clamp(10px, 1.1vw, 14px);
       margin-bottom: 10px;
       display: flex;
       flex-wrap: wrap;
@@ -118,19 +125,22 @@
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--ink-muted);
-      margin-right: 4px;
+      margin-right: 2px;
+      white-space: nowrap;
     }
     .filter-strip input[type="search"],
     .filter-strip select {
-      height: 29px;
+      height: clamp(28px, 2.3vw, 31px);
       padding: 0 10px;
       border-radius: 6px;
       border: 1px solid var(--line);
       background: var(--surface-subtle);
       color: var(--ink);
-      font-size: 12px;
+      font-size: clamp(11.5px, 0.9vw, 12.5px);
+      min-width: 0;
     }
-    .filter-strip input[type="search"] { width: 210px; }
+    .filter-strip input[type="search"] { flex: 1 1 180px; max-width: 260px; }
+    .filter-strip select { flex: 0 1 auto; min-width: 115px; }
     .filter-strip input[type="search"]:focus,
     .filter-strip select:focus {
       outline: none;
@@ -141,38 +151,39 @@
     /* Frozen KPI Row */
     .kpi-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(clamp(140px, 16vw, 195px), 1fr));
+      gap: clamp(8px, 0.9vw, 12px);
     }
     .kpi-box {
       background: var(--surface);
       border: 1px solid var(--line);
       border-top: 3px solid var(--primary);
       border-radius: 8px;
-      padding: 11px 14px;
+      padding: clamp(9px, 0.9vw, 12px) clamp(11px, 1.1vw, 14px);
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+      min-width: 0;
     }
     .kpi-box.ok { border-top-color: var(--ok); }
     .kpi-box.info { border-top-color: var(--info); }
     .kpi-box.slate { border-top-color: #475569; }
-    .kpi-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); }
-    .kpi-num { font-size: 23px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; color: var(--ink); }
+    .kpi-title { font-size: clamp(10px, 0.8vw, 11px); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi-num { font-size: clamp(18px, 1.7vw, 23px); font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; color: var(--ink); }
     .kpi-num.ok { color: var(--ok); }
     .kpi-num.info { color: var(--info); }
 
     /* Scrollable Dashboard Content Container */
-    .page { width: 100%; max-width: 1440px; margin: 0 auto 28px; padding: 200px 18px 0; overflow-x: clip; }
+    .page { width: 100%; max-width: 1440px; margin: 0 auto 28px; padding: 200px clamp(10px, 1.4vw, 18px) 0; overflow-x: clip; }
     .page.wide { max-width: 100%; }
 
     /* Overview Two-Column Grid */
     .dash-grid {
       display: grid;
-      grid-template-columns: 440px 1fr;
+      grid-template-columns: minmax(340px, 440px) minmax(0, 1fr);
       gap: 14px;
       align-items: start;
       margin-bottom: 16px;
     }
-    @media (max-width: 1080px) {
+    @media (max-width: 1024px) {
       .dash-grid { grid-template-columns: 1fr; }
     }
 
@@ -183,9 +194,10 @@
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
       overflow: hidden;
       margin-bottom: 16px;
+      min-width: 0;
     }
     .panel-head {
-      padding: 11px 15px;
+      padding: 10px 14px;
       border-bottom: 1px solid var(--line);
       background: var(--surface-subtle);
       display: flex;
@@ -194,12 +206,12 @@
       gap: 10px;
     }
     .panel-title { margin: 0; font-size: 13px; font-weight: 700; color: var(--ink); }
-    .panel-sub { font-size: 11px; color: var(--ink-muted); }
+    .panel-sub { font-size: 11px; color: var(--ink-muted); white-space: nowrap; }
 
     .table-scroll { overflow: auto; max-height: 480px; }
-    .centre-table-wrap { overflow: auto; max-height: 600px; }
+    .centre-table-wrap { overflow: auto; max-height: calc(100vh - var(--header-h, 210px) - 36px); min-height: 320px; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table { width: 100%; border-collapse: collapse; font-size: clamp(11.5px, 0.9vw, 12.5px); }
     th, td {
       padding: 8px 10px;
       border-bottom: 1px solid var(--line);
@@ -222,11 +234,11 @@
     }
 
     .full-grid-table { table-layout: auto; width: 100%; }
-    .full-grid-table th, .full-grid-table td { padding: 8px 10px; font-size: 12px; }
+    .full-grid-table th, .full-grid-table td { padding: 8px 10px; font-size: clamp(11.5px, 0.88vw, 12.5px); }
     .full-grid-table td.centre-col,
     td.wrap-col {
       white-space: normal;
-      min-width: 220px;
+      min-width: 200px;
       max-width: 520px;
     }
     .full-grid-table td:not(.centre-col),
@@ -237,7 +249,6 @@
     .full-grid-table td.sticky-col-1 {
       position: sticky;
       left: 0;
-      min-width: 72px;
       background: var(--surface);
       z-index: 3;
       box-shadow: 1px 0 0 var(--line);
@@ -245,8 +256,7 @@
     .full-grid-table th.sticky-col-2,
     .full-grid-table td.sticky-col-2 {
       position: sticky;
-      left: 72px;
-      min-width: 145px;
+      left: var(--col1-w, 72px);
       background: var(--surface);
       z-index: 3;
       box-shadow: 2px 0 6px rgba(15, 23, 42, 0.06);
@@ -275,7 +285,7 @@
     .mini-bar {
       position: relative;
       display: inline-block;
-      width: 54px;
+      width: clamp(40px, 4vw, 56px);
       height: 7px;
       background: #e2e8f0;
       border: 1px solid #cbd5e1;
@@ -416,7 +426,7 @@
     <div class="view-pane" id="viewCentres">
       <section class="panel">
         <div class="centre-table-wrap">
-          <table class="full-grid-table">
+          <table class="full-grid-table" id="centreGridTable">
             <thead>
               <tr>
                 <th class="sticky-col-1">Code</th>
@@ -492,12 +502,23 @@
       return "";
     };
 
+    function syncStickyCols() {
+      const col1 = document.querySelector("#centreGridTable th.sticky-col-1");
+      if (col1) {
+        const w = Math.ceil(col1.getBoundingClientRect().width) || 72;
+        document.documentElement.style.setProperty("--col1-w", w + "px");
+      }
+    }
+
     function syncHeaderOffset() {
       const hdr = document.getElementById("fixedHeader");
       const page = document.getElementById("pageWrap");
       if (hdr && page) {
-        page.style.paddingTop = (hdr.offsetHeight + 14) + "px";
+        const h = Math.ceil(hdr.getBoundingClientRect().height) || 190;
+        document.documentElement.style.setProperty("--header-h", h + "px");
+        page.style.paddingTop = (h + 14) + "px";
       }
+      syncStickyCols();
     }
 
     function setView(viewName) {
@@ -875,6 +896,10 @@
     window.addEventListener("resize", syncHeaderOffset);
     window.addEventListener("DOMContentLoaded", () => {
       syncHeaderOffset();
+      const hdr = document.getElementById("fixedHeader");
+      if (hdr && typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(syncHeaderOffset).observe(hdr);
+      }
       loadPortalData();
     });
   </script>
