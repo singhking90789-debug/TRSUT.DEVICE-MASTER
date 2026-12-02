@@ -6,49 +6,59 @@
   <title>TrustView Operations Portal</title>
   <style>
     :root {
-      --bg: #f1f5f9;
+      --bg: #eef2f6;
       --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --text: #0f172a;
-      --muted: #64748b;
-      --navy: #0f172a;
-      --accent: #1d4ed8;
-      --accent-soft: #eff6ff;
-      --border: #e2e8f0;
-      --success: #15803d;
-      --success-bg: #dcfce7;
-      --info: #0369a1;
-      --info-bg: #e0f2fe;
-      --warn: #b45309;
-      --warn-bg: #fef3c7;
+      --surface-subtle: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --ink: #0f172a;
+      --ink-muted: #64748b;
+      --header-bg: #0b172a;
+      --header-border: #1e293b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-tint: #eff6ff;
+      --line: #dbe3ec;
+      --ok: #059669;
+      --ok-bg: #ecfdf5;
+      --info: #0284c7;
+      --info-bg: #f0f9ff;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
     }
 
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-size: 13px; overflow-x: hidden; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-size: 13px; overflow-x: hidden; }
 
+    /* Top Header Bar */
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: var(--navy);
+      z-index: 30;
+      background: var(--header-bg);
       color: #ffffff;
-      padding: 12px 20px;
+      border-bottom: 1px solid var(--header-border);
+      padding: 10px 20px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      border-bottom: 1px solid #1e293b;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
     }
-    .brand-left { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-    .brand-title { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
-    .brand-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .brand-group { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .brand-title { font-size: 15px; font-weight: 600; letter-spacing: 0.01em; color: #f8fafc; }
+    .brand-sub { font-size: 11px; color: #94a3b8; margin-top: 1px; }
 
-    .nav-tabs { display: flex; gap: 6px; background: #1e293b; padding: 3px; border-radius: 7px; }
-    .tab-btn {
-      height: 28px;
-      padding: 0 12px;
+    .nav-pills {
+      display: inline-flex;
+      background: #132238;
+      padding: 3px;
+      border-radius: 7px;
+      border: 1px solid #1e293b;
+      gap: 2px;
+    }
+    .nav-pill {
+      height: 27px;
+      padding: 0 13px;
       border-radius: 5px;
       border: none;
       background: transparent;
@@ -57,200 +67,239 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .tab-btn.active { background: #ffffff; color: var(--navy); }
+    .nav-pill.active { background: #ffffff; color: var(--header-bg); }
 
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    select, input[type="search"], button.ctrl-btn {
-      height: 32px;
-      padding: 0 10px;
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      height: 31px;
+      padding: 0 12px;
       border-radius: 6px;
-      border: 1px solid #cbd5e1;
-      font-size: 12.5px;
-      background: #ffffff;
-      color: var(--text);
-    }
-    input[type="search"] { width: 180px; }
-    button.ctrl-btn {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
+      border: 1px solid transparent;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
-    button.ctrl-btn:hover { background: #1e40af; }
-    button.ctrl-btn.ghost {
-      background: transparent;
-      color: #e2e8f0;
-      border-color: #334155;
-      font-weight: 500;
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: transparent; color: #e2e8f0; border-color: #334155; font-weight: 500; }
+    .btn-outline:hover { background: #1e293b; color: #ffffff; }
+    .btn-light { background: #ffffff; color: var(--ink); border-color: var(--line); }
+    .btn-light:hover { background: var(--surface-hover); }
+
+    /* Main Container */
+    .page { width: 100%; max-width: 1440px; margin: 16px auto 28px; padding: 0 18px; }
+    .page.wide { max-width: 100%; }
+
+    /* Filter Bar */
+    .filter-strip {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
     }
-    button.ctrl-btn.ghost:hover { background: #1e293b; color: #ffffff; }
+    .filter-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-right: 4px;
+    }
+    .filter-strip input[type="search"],
+    .filter-strip select {
+      height: 31px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-size: 12px;
+    }
+    .filter-strip input[type="search"] { width: 210px; }
+    .filter-strip input[type="search"]:focus,
+    .filter-strip select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #ffffff;
+    }
 
-    .wrap { width: 100%; max-width: 1440px; margin: 18px auto; padding: 0 18px; }
-    .wrap.full-width { max-width: 100%; }
-
-    .kpi-grid {
+    /* KPI Row */
+    .kpi-strip {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }
-    .kpi-card {
+    .kpi-box {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--primary);
+      border-radius: 9px;
+      padding: 13px 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
     }
-    .kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-    .kpi-value { font-size: 24px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
-    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
-    .c-success { color: var(--success); }
-    .c-info { color: var(--info); }
+    .kpi-box.ok { border-top-color: var(--ok); }
+    .kpi-box.info { border-top-color: var(--info); }
+    .kpi-box.slate { border-top-color: #475569; }
+    .kpi-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); }
+    .kpi-num { font-size: 25px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; color: var(--ink); }
+    .kpi-num.ok { color: var(--ok); }
+    .kpi-num.info { color: var(--info); }
+    .kpi-note { font-size: 11px; color: var(--ink-muted); margin-top: 3px; }
 
-    .overview-grid {
+    /* Classic Dashboard Grid */
+    .dash-grid {
       display: grid;
-      grid-template-columns: 390px 1fr;
-      gap: 16px;
+      grid-template-columns: 400px 1fr;
+      gap: 14px;
       align-items: start;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     @media (max-width: 1080px) {
-      .overview-grid { grid-template-columns: 1fr; }
+      .dash-grid { grid-template-columns: 1fr; }
     }
 
-    .card {
+    .panel {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
       overflow: hidden;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
-    .card-head {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
+    .panel-head {
+      padding: 11px 15px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-subtle);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      background: var(--surface-alt);
     }
-    .card-title { font-size: 13.5px; font-weight: 600; color: var(--text); margin: 0; }
-    .card-meta { font-size: 11.5px; color: var(--muted); }
+    .panel-title { margin: 0; font-size: 13px; font-weight: 700; color: var(--ink); }
+    .panel-sub { font-size: 11px; color: var(--ink-muted); }
 
-    .scroll-y { overflow-y: auto; overflow-x: hidden; max-height: 460px; }
+    .table-scroll { overflow-y: auto; overflow-x: hidden; max-height: 450px; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td {
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      vertical-align: middle;
-    }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
     th {
-      background: var(--surface-alt);
+      background: var(--surface-subtle);
       color: #475569;
-      font-weight: 600;
-      font-size: 11px;
+      font-size: 10.5px;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
       position: sticky;
       top: 0;
       z-index: 2;
     }
 
-    /* Full-width Centre-Wise tab table fits without horizontal scroll */
-    .full-table { table-layout: fixed; width: 100%; }
-    .full-table th, .full-table td {
+    .full-grid-table { table-layout: fixed; width: 100%; }
+    .full-grid-table th, .full-grid-table td {
       white-space: normal;
       word-break: break-word;
       padding: 8px 8px;
       font-size: 12px;
     }
 
-    tbody tr.clickable { cursor: pointer; }
-    tbody tr.clickable:hover { background: #f8fafc; }
-    tbody tr.active-row { background: var(--accent-soft); }
+    tbody tr.row-click { cursor: pointer; }
+    tbody tr.row-click:hover { background: var(--surface-hover); }
+    tbody tr.row-selected { background: var(--primary-tint); }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
 
-    .badge {
+    /* Rate Mini Bar */
+    .rate-wrap { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; width: 100%; }
+    .mini-bar { width: 42px; height: 5px; background: #e2e8f0; border-radius: 99px; overflow: hidden; flex-shrink: 0; }
+    .mini-fill { height: 100%; background: var(--primary); border-radius: 99px; }
+    .mini-fill.high { background: var(--ok); }
+
+    .pill {
       display: inline-block;
       padding: 2px 8px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 600;
     }
-    .b-ok { background: var(--success-bg); color: var(--success); }
-    .b-na { background: var(--info-bg); color: var(--info); }
-    .b-pend { background: var(--warn-bg); color: var(--warn); }
+    .pill-ok { background: var(--ok-bg); color: var(--ok); }
+    .pill-na { background: var(--info-bg); color: var(--info); }
+    .pill-pend { background: var(--warn-bg); color: var(--warn); }
 
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
-
-    .detail-panel { display: none; }
-    .detail-panel.open { display: block; }
+    .view-pane { display: none; }
+    .view-pane.active { display: block; }
+    .drawer-panel { display: none; }
+    .drawer-panel.open { display: block; }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand-left">
+    <div class="brand-group">
       <div>
         <div class="brand-title">TrustView Operations Portal</div>
         <div class="brand-sub" id="syncStatus">Initializing...</div>
       </div>
-      <nav class="nav-tabs" aria-label="Portal Views">
-        <button class="tab-btn active" id="tabBtnOverview" onclick="switchTab('overview')">Overview</button>
-        <button class="tab-btn" id="tabBtnCentres" onclick="switchTab('centres')">Centre-Wise</button>
+      <nav class="nav-pills" aria-label="Dashboard Sections">
+        <button class="nav-pill active" id="pillOverview" onclick="setView('overview')">Overview</button>
+        <button class="nav-pill" id="pillCentres" onclick="setView('centres')">Centre-Wise</button>
       </nav>
     </div>
-    <div class="toolbar">
-      <input id="searchBox" type="search" placeholder="Search code, centre, RM..." oninput="renderAll()" />
-      <select id="rmFilter" onchange="onRmDropdownChange()"><option value="">All RMs</option></select>
-      <select id="amFilter" onchange="renderAll()"><option value="">All AMs</option></select>
-      <select id="cityFilter" onchange="renderAll()"><option value="">All Cities</option></select>
-      <button class="ctrl-btn ghost" onclick="resetFilters()">Reset</button>
-      <button class="ctrl-btn" onclick="loadPortalData()">Refresh</button>
+    <div class="header-actions">
+      <button class="btn btn-primary" onclick="loadPortalData()">Refresh Data</button>
     </div>
   </header>
 
-  <main class="wrap" id="mainWrap">
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">Total Allotted</div>
-        <div class="kpi-value" id="kpiAllotted">0</div>
-        <div class="kpi-sub" id="kpiAllottedSub">Awaiting allotted field in sheet</div>
+  <main class="page" id="pageWrap">
+    <section class="filter-strip">
+      <span class="filter-label">Filters</span>
+      <input id="searchBox" type="search" placeholder="Search code, RM, AM, city, centre..." oninput="renderAll()" />
+      <select id="rmFilter" onchange="onRmSelect()"><option value="">All RMs</option></select>
+      <select id="amFilter" onchange="renderAll()"><option value="">All AMs</option></select>
+      <select id="cityFilter" onchange="renderAll()"><option value="">All Cities</option></select>
+      <button class="btn btn-light" onclick="clearFilters()">Reset</button>
+    </section>
+
+    <section class="kpi-strip">
+      <div class="kpi-box slate">
+        <div class="kpi-title">Total Allotted</div>
+        <div class="kpi-num" id="kpiAllotted">0</div>
+        <div class="kpi-note" id="kpiAllottedSub">Awaiting allotted field in sheet</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Total Roll Numbers</div>
-        <div class="kpi-value" id="kpiTotal">0</div>
-        <div class="kpi-sub">Active / synced unique rolls</div>
+      <div class="kpi-box">
+        <div class="kpi-title">Total Roll Numbers</div>
+        <div class="kpi-num" id="kpiTotal">0</div>
+        <div class="kpi-note">Active / synced unique rolls</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Aadhaar Success</div>
-        <div class="kpi-value c-success" id="kpiAdhaar">0</div>
-        <div class="kpi-sub">Verified transactions</div>
+      <div class="kpi-box ok">
+        <div class="kpi-title">Aadhaar Success</div>
+        <div class="kpi-num ok" id="kpiAdhaar">0</div>
+        <div class="kpi-note">Verified transactions</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Non-Aadhaar Count</div>
-        <div class="kpi-value c-info" id="kpiNonAdhaar">0</div>
-        <div class="kpi-sub">Non-Aadhaar records</div>
+      <div class="kpi-box info">
+        <div class="kpi-title">Non-Aadhaar Count</div>
+        <div class="kpi-num info" id="kpiNonAdhaar">0</div>
+        <div class="kpi-note">Non-Aadhaar records</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Aadhaar Success Rate</div>
-        <div class="kpi-value c-success" id="kpiRate">0.0%</div>
-        <div class="kpi-sub" id="kpiRateSub">Of synced roll numbers</div>
+      <div class="kpi-box ok">
+        <div class="kpi-title">Aadhaar Success Rate</div>
+        <div class="kpi-num ok" id="kpiRate">0.0%</div>
+        <div class="kpi-note" id="kpiRateSub">Of synced roll numbers</div>
       </div>
     </section>
 
-    <!-- TAB 1: OVERVIEW -->
-    <div class="tab-pane active" id="paneOverview">
-      <section class="overview-grid">
-        <div class="card">
-          <div class="card-head">
-            <h2 class="card-title">RM Summary (Click to Filter)</h2>
-            <span class="card-meta" id="rmCountMeta">0 RMs</span>
+    <!-- OVERVIEW PANE -->
+    <div class="view-pane active" id="viewOverview">
+      <section class="dash-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">RM Summary</h2>
+            <span class="panel-sub" id="rmCountMeta">Click row to filter</span>
           </div>
-          <div class="scroll-y">
+          <div class="table-scroll">
             <table>
               <thead>
                 <tr>
@@ -266,12 +315,12 @@
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-head">
-            <h2 class="card-title">Centre Snapshot (Click Row for Roll Details)</h2>
-            <span class="card-meta" id="overviewCentreMeta">0 centres</span>
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Centre Performance Snapshot</h2>
+            <span class="panel-sub" id="overviewCentreMeta">Click row for rolls</span>
           </div>
-          <div class="scroll-y">
+          <div class="table-scroll">
             <table>
               <thead>
                 <tr>
@@ -292,15 +341,15 @@
       </section>
     </div>
 
-    <!-- TAB 2: FULL CENTRE-WISE VIEW (NO HORIZONTAL SCROLL) -->
-    <div class="tab-pane" id="paneCentres">
-      <section class="card">
-        <div class="card-head">
-          <h2 class="card-title">Centre-Wise Performance (Full View • Click Row for Roll Details)</h2>
-          <span class="card-meta" id="centreCountMeta">0 centres</span>
+    <!-- CENTRE-WISE FULL PANE -->
+    <div class="view-pane" id="viewCentres">
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Centre-Wise Performance (Full Sheet View)</h2>
+          <span class="panel-sub" id="centreCountMeta">0 centres</span>
         </div>
-        <div class="scroll-y" style="max-height:560px">
-          <table class="full-table">
+        <div class="table-scroll" style="max-height:560px">
+          <table class="full-grid-table">
             <colgroup>
               <col style="width:7%" />
               <col style="width:11%" />
@@ -308,10 +357,10 @@
               <col style="width:10%" />
               <col style="width:28%" />
               <col style="width:6%" />
-              <col style="width:7%" />
-              <col style="width:7%" />
-              <col style="width:7%" />
-              <col style="width:7%" />
+              <col style="width:6%" />
+              <col style="width:6%" />
+              <col style="width:6%" />
+              <col style="width:8%" />
             </colgroup>
             <thead>
               <tr>
@@ -324,7 +373,7 @@
                 <th class="num">Rolls</th>
                 <th class="num">Aadhaar</th>
                 <th class="num">Non-Aad</th>
-                <th class="num">Adh %</th>
+                <th class="num">Aadhaar %</th>
               </tr>
             </thead>
             <tbody id="centreBody"></tbody>
@@ -333,13 +382,13 @@
       </section>
     </div>
 
-    <!-- DRILLDOWN PANEL -->
-    <section class="card detail-panel" id="detailPanel">
-      <div class="card-head">
-        <h2 class="card-title" id="detailTitle">Centre Roll Breakdown</h2>
-        <button class="ctrl-btn ghost" style="color:#0f172a;border-color:#cbd5e1;height:28px;padding:0 10px" onclick="closeDetail()">Close</button>
+    <!-- DRILLDOWN BREAKDOWN -->
+    <section class="panel drawer-panel" id="drawerPanel">
+      <div class="panel-head">
+        <h2 class="panel-title" id="drawerTitle">Centre Roll Breakdown</h2>
+        <button class="btn btn-light" style="height:26px;padding:0 10px" onclick="closeDrawer()">Close</button>
       </div>
-      <div class="scroll-y" style="max-height:340px">
+      <div class="table-scroll" style="max-height:340px">
         <table>
           <thead>
             <tr>
@@ -349,7 +398,7 @@
               <th>Source / Remarks</th>
             </tr>
           </thead>
-          <tbody id="detailBody"></tbody>
+          <tbody id="drawerBody"></tbody>
         </table>
       </div>
     </section>
@@ -359,7 +408,7 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbw3bmYvz4IIcbg4pEFpNRypE9aasPCmaab7Q-2_yNqZ8iLH_0VyngLg7VYwdkNf-SYg/exec";
     let DATA = { rmMapping: [], nonAadhaar: [], transactions: [], totalAllotted: null };
     let selectedCentreKey = null;
-    let activeTab = "overview";
+    let currentView = "overview";
 
     const normCode = v => String(v ?? "").trim().replace(/^0+/, "") || "0";
     const fmtCode = v => String(v ?? "").trim().padStart(4, "0");
@@ -378,13 +427,13 @@
       return 0;
     };
 
-    function switchTab(tabName) {
-      activeTab = tabName;
-      document.getElementById("tabBtnOverview").classList.toggle("active", tabName === "overview");
-      document.getElementById("tabBtnCentres").classList.toggle("active", tabName === "centres");
-      document.getElementById("paneOverview").classList.toggle("active", tabName === "overview");
-      document.getElementById("paneCentres").classList.toggle("active", tabName === "centres");
-      document.getElementById("mainWrap").classList.toggle("full-width", tabName === "centres");
+    function setView(viewName) {
+      currentView = viewName;
+      document.getElementById("pillOverview").classList.toggle("active", viewName === "overview");
+      document.getElementById("pillCentres").classList.toggle("active", viewName === "centres");
+      document.getElementById("viewOverview").classList.toggle("active", viewName === "overview");
+      document.getElementById("viewCentres").classList.toggle("active", viewName === "centres");
+      document.getElementById("pageWrap").classList.toggle("wide", viewName === "centres");
     }
 
     async function loadPortalData() {
@@ -392,7 +441,7 @@
       try {
         const res = await fetch(API_URL);
         DATA = await res.json();
-        populateDropdowns();
+        populateFilters();
         renderAll();
         document.getElementById("syncStatus").textContent = "Synced at " + new Date().toLocaleTimeString();
       } catch (err) {
@@ -400,7 +449,7 @@
       }
     }
 
-    function populateDropdowns() {
+    function populateFilters() {
       const rms = new Set(), ams = new Set(), cities = new Set();
       (DATA.rmMapping || []).forEach(r => {
         if (r["RM"]) rms.add(String(r["RM"]).trim());
@@ -419,38 +468,38 @@
       if (items.includes(prev)) el.value = prev;
     }
 
-    function onRmDropdownChange() {
+    function onRmSelect() {
       selectedCentreKey = null;
-      closeDetail();
+      closeDrawer();
       renderAll();
     }
 
-    function selectRmFromSummary(rmName) {
+    function toggleRmFilter(rmName) {
       const el = document.getElementById("rmFilter");
       el.value = (el.value === rmName) ? "" : rmName;
       selectedCentreKey = null;
-      closeDetail();
+      closeDrawer();
       renderAll();
     }
 
-    function selectCentreRow(cKey) {
+    function toggleCentreDetail(cKey) {
       selectedCentreKey = (selectedCentreKey === cKey) ? null : cKey;
       renderAll();
-      if (selectedCentreKey) openCentreDetail(selectedCentreKey);
-      else closeDetail();
+      if (selectedCentreKey) openDrawer(selectedCentreKey);
+      else closeDrawer();
     }
 
-    function closeDetail() {
+    function closeDrawer() {
       selectedCentreKey = null;
-      document.getElementById("detailPanel").classList.remove("open");
+      document.getElementById("drawerPanel").classList.remove("open");
     }
 
-    function resetFilters() {
+    function clearFilters() {
       document.getElementById("searchBox").value = "";
       document.getElementById("rmFilter").value = "";
       document.getElementById("amFilter").value = "";
       document.getElementById("cityFilter").value = "";
-      closeDetail();
+      closeDrawer();
       renderAll();
     }
 
@@ -460,7 +509,18 @@
       }[m]));
     }
 
-    function buildComputedState() {
+    function rateCell(rateRatio) {
+      const pct = Math.max(0, Math.min(100, rateRatio * 100));
+      const highClass = pct >= 70 ? "high" : "";
+      return `
+        <span class="rate-wrap">
+          <span class="mini-bar"><span class="mini-fill ${highClass}" style="width:${pct.toFixed(0)}%"></span></span>
+          <span>${pct.toFixed(1)}%</span>
+        </span>
+      `;
+    }
+
+    function buildState() {
       const selRm = document.getElementById("rmFilter").value;
       const selAm = document.getElementById("amFilter").value;
       const selCity = document.getElementById("cityFilter").value;
@@ -594,7 +654,7 @@
     }
 
     function renderAll() {
-      const st = buildComputedState();
+      const st = buildState();
       const hasAllotted = st.totalAllotted > 0;
       const denom = hasAllotted ? st.totalAllotted : st.totalRolls;
       const rateStr = denom ? ((st.adhaarDone / denom) * 100).toFixed(1) + "%" : "0.0%";
@@ -611,27 +671,27 @@
         ? "Of total allotted"
         : "Of synced roll numbers";
 
-      document.getElementById("rmCountMeta").textContent = st.rmRows.length + " RMs";
+      document.getElementById("rmCountMeta").textContent = st.rmRows.length + " RMs • Click to filter";
       document.getElementById("overviewCentreMeta").textContent = st.centreRows.length + " centres";
       document.getElementById("centreCountMeta").textContent = st.centreRows.length + " centres";
 
       document.getElementById("rmSummaryBody").innerHTML = st.rmRows.map(r => {
-        const active = st.selRm && st.selRm === r.rawRm ? "active-row" : "";
+        const active = st.selRm && st.selRm === r.rawRm ? "row-selected" : "";
         return `
-          <tr class="clickable ${active}" onclick="selectRmFromSummary('${esc(r.rawRm)}')">
+          <tr class="row-click ${active}" onclick="toggleRmFilter('${esc(r.rawRm)}')">
             <td><strong>${esc(r.rm)}</strong></td>
             <td class="num">${r.centres.toLocaleString()}</td>
             <td class="num">${r.allotted.toLocaleString()}</td>
             <td class="num">${r.rolls.toLocaleString()}</td>
-            <td class="num">${(r.rate * 100).toFixed(1)}%</td>
+            <td class="num">${rateCell(r.rate)}</td>
           </tr>
         `;
       }).join("") || `<tr><td colspan="5">No RM records available.</td></tr>`;
 
       document.getElementById("overviewCentreBody").innerHTML = st.centreRows.map(r => {
-        const active = selectedCentreKey === r.key ? "active-row" : "";
+        const active = selectedCentreKey === r.key ? "row-selected" : "";
         return `
-          <tr class="clickable ${active}" onclick="selectCentreRow('${esc(r.key)}')">
+          <tr class="row-click ${active}" onclick="toggleCentreDetail('${esc(r.key)}')">
             <td><strong>${esc(r.code)}</strong></td>
             <td>${esc(r.rm)}</td>
             <td>${esc(r.am)}</td>
@@ -639,15 +699,15 @@
             <td class="num">${r.tot.toLocaleString()}</td>
             <td class="num">${r.adh.toLocaleString()}</td>
             <td class="num">${r.na.toLocaleString()}</td>
-            <td class="num">${(r.rate * 100).toFixed(1)}%</td>
+            <td class="num">${rateCell(r.rate)}</td>
           </tr>
         `;
       }).join("") || `<tr><td colspan="8">No matching centres found.</td></tr>`;
 
       document.getElementById("centreBody").innerHTML = st.centreRows.map(r => {
-        const active = selectedCentreKey === r.key ? "active-row" : "";
+        const active = selectedCentreKey === r.key ? "row-selected" : "";
         return `
-          <tr class="clickable ${active}" onclick="selectCentreRow('${esc(r.key)}')">
+          <tr class="row-click ${active}" onclick="toggleCentreDetail('${esc(r.key)}')">
             <td><strong>${esc(r.code)}</strong></td>
             <td>${esc(r.rm)}</td>
             <td>${esc(r.am)}</td>
@@ -657,20 +717,20 @@
             <td class="num">${r.tot.toLocaleString()}</td>
             <td class="num">${r.adh.toLocaleString()}</td>
             <td class="num">${r.na.toLocaleString()}</td>
-            <td class="num">${(r.rate * 100).toFixed(1)}%</td>
+            <td class="num">${rateCell(r.rate)}</td>
           </tr>
         `;
       }).join("") || `<tr><td colspan="10">No matching centres found.</td></tr>`;
     }
 
-    function openCentreDetail(cKey) {
-      const st = buildComputedState();
+    function openDrawer(cKey) {
+      const st = buildState();
       const info = st.rmMap.get(cKey) || { code: fmtCode(cKey), name: "" };
       const txMap = st.txByCentre.get(cKey) || new Map();
       const naMap = st.naByCentre.get(cKey) || new Map();
       const rolls = [...new Set([...txMap.keys(), ...naMap.keys()])].sort();
 
-      document.getElementById("detailTitle").textContent =
+      document.getElementById("drawerTitle").textContent =
         `Centre ${info.code} — ${info.name || "Roll Breakdown"} (${rolls.length} Roll Nos)`;
 
       const htmlRows = rolls.map(roll => {
@@ -683,7 +743,7 @@
             <tr>
               <td><strong>${esc(roll)}</strong></td>
               <td>${esc(candName)}</td>
-              <td><span class="badge b-ok">Aadhaar Success</span></td>
+              <td><span class="pill pill-ok">Aadhaar Success</span></td>
               <td>Verified in Transactions</td>
             </tr>
           `;
@@ -693,7 +753,7 @@
             <tr>
               <td><strong>${esc(roll)}</strong></td>
               <td>${esc(candName)}</td>
-              <td><span class="badge b-na">Non-Aadhaar</span></td>
+              <td><span class="pill pill-na">Non-Aadhaar</span></td>
               <td>Recorded in Non-Aadhaar</td>
             </tr>
           `;
@@ -703,15 +763,15 @@
           <tr>
             <td><strong>${esc(roll)}</strong></td>
             <td>${esc(candName)}</td>
-            <td><span class="badge b-pend">Pending / Unmatched</span></td>
+            <td><span class="pill pill-pend">Pending / Unmatched</span></td>
             <td>${esc(reasons || "No success or non-Aadhaar entry")}</td>
           </tr>
         `;
       }).join("");
 
-      document.getElementById("detailBody").innerHTML =
+      document.getElementById("drawerBody").innerHTML =
         htmlRows || `<tr><td colspan="4">No roll numbers found for this centre.</td></tr>`;
-      document.getElementById("detailPanel").classList.add("open");
+      document.getElementById("drawerPanel").classList.add("open");
     }
 
     window.addEventListener("DOMContentLoaded", loadPortalData);
