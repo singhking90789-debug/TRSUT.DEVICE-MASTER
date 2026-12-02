@@ -645,7 +645,6 @@
       const q = document.getElementById("searchBox").value.trim().toLowerCase();
       const filterActive = Boolean(selRm || selAm || selCity || q);
 
-      // Map allotted roll numbers per centre from RollNumber_Report
       const allottedExplicitMap = new Map();
       const allottedRollSets = new Map();
       const reportList = DATA.rollReport || DATA.rollNumberReport || [];
@@ -809,15 +808,17 @@
 
         centreRows.push({ ...info, allotted: cAllotted, tot: cTot, adh: cAdh, na: cNa, rate: cRate });
 
-        const rmKey = info.rm || "Unassigned RM";
-        if (!rmStats.has(rmKey)) {
-          rmStats.set(rmKey, { rm: rmKey, rawRm: info.rm, centres: 0, allotted: 0, rolls: 0, adh: 0 });
+        if (info.rm) {
+          const rmKey = info.rm;
+          if (!rmStats.has(rmKey)) {
+            rmStats.set(rmKey, { rm: rmKey, rawRm: info.rm, centres: 0, allotted: 0, rolls: 0, adh: 0 });
+          }
+          const rmObj = rmStats.get(rmKey);
+          rmObj.centres += 1;
+          rmObj.allotted += cAllotted;
+          rmObj.rolls += cTot;
+          rmObj.adh += cAdh;
         }
-        const rmObj = rmStats.get(rmKey);
-        rmObj.centres += 1;
-        rmObj.allotted += cAllotted;
-        rmObj.rolls += cTot;
-        rmObj.adh += cAdh;
       });
 
       if (!filterActive && totalAllotted === 0 && DATA.totalAllotted !== undefined && DATA.totalAllotted !== null && String(DATA.totalAllotted).trim() !== "") {
