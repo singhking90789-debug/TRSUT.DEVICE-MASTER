@@ -310,10 +310,9 @@
         <div class="kpi-box slate">
           <div class="kpi-title">Total Allotted</div>
           <div class="kpi-num" id="kpiAllotted">0</div>
-          <div class="kpi-note" id="kpiAllottedSub">Awaiting allotted field in sheet</div>
         </div>
         <div class="kpi-box">
-          <div class="kpi-title">Total Roll Numbers</div>
+          <div class="kpi-title">Total Present</div>
           <div class="kpi-num" id="kpiTotal">0</div>
           <div class="kpi-note">Active / synced unique rolls</div>
         </div>
@@ -740,9 +739,6 @@
       const rateStr = denom ? ((st.adhaarDone / denom) * 100).toFixed(1) + "%" : "0.0%";
 
       document.getElementById("kpiAllotted").textContent = st.totalAllotted.toLocaleString();
-      document.getElementById("kpiAllottedSub").textContent = hasAllotted
-        ? "From sheet allotted records"
-        : "Add Total Allotted in sheet/API to populate";
       document.getElementById("kpiTotal").textContent = st.totalRolls.toLocaleString();
       document.getElementById("kpiAdhaar").textContent = st.adhaarDone.toLocaleString();
       document.getElementById("kpiNonAdhaar").textContent = st.nonAdhaarDone.toLocaleString();
