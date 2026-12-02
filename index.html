@@ -504,7 +504,7 @@
       flex: 1 1 auto;
     }
 
-    /* Overview Split: Circle Graph Left + Reasons Table Right (Fits remaining viewport height) */
+    /* Overview Split: Circle Graph Left + Reasons Table Right (Card height stays fixed) */
     .overview-charts-grid {
       display: grid;
       grid-template-columns: minmax(0, 350px) minmax(0, 1fr);
@@ -530,7 +530,7 @@
     }
 
     .chart-card-body {
-      padding: 12px 14px;
+      padding: 6px 8px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -540,10 +540,10 @@
     }
 
     .donut-ring {
-      width: min(215px, 28vh);
-      height: min(215px, 28vh);
-      min-width: 164px;
-      min-height: 164px;
+      width: min(265px, 34vh);
+      height: min(265px, 34vh);
+      min-width: 190px;
+      min-height: 190px;
       border-radius: 50%;
       position: relative;
       display: grid;
@@ -569,7 +569,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       line-height: 1.15;
     }
 
@@ -581,7 +581,7 @@
     }
 
     .donut-stat-label {
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -589,7 +589,7 @@
     }
 
     .donut-stat-val.ok {
-      font-size: clamp(13px, 1.8vh, 15.5px);
+      font-size: clamp(14px, 2vh, 17px);
       font-weight: 800;
       color: var(--ok);
       font-variant-numeric: tabular-nums;
@@ -597,7 +597,7 @@
     }
 
     .donut-stat-val.err {
-      font-size: clamp(13px, 1.8vh, 15.5px);
+      font-size: clamp(14px, 2vh, 17px);
       font-weight: 800;
       color: var(--err);
       font-variant-numeric: tabular-nums;
@@ -605,7 +605,7 @@
     }
 
     .donut-divider {
-      width: 64px;
+      width: 72px;
       height: 1px;
       background: var(--line);
     }
