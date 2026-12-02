@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TrustView Operations Portal</title>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg: #eef2f6;
@@ -472,8 +471,6 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbw3bmYvz4IIcbg4pEFpNRypE9aasPCmaab7Q-2_yNqZ8iLH_0VyngLg7VYwdkNf-SYg/exec";
-    const ROLL_REPORT_URL = "https://trustview.in/api/exa/exceldownload?shift=67054&type=roll_no";
-
     let DATA = { rmMapping: [], nonAadhaar: [], transactions: [], rollReport: [], totalAllotted: null };
     let selectedCentreKey = null;
     let currentView = "overview";
@@ -496,10 +493,7 @@
     };
     const pickAllotted = obj => {
       if (!obj || typeof obj !== "object") return 0;
-      const keys = [
-        "Total Allotted", "totalAllotted", "Allotted", "allotted",
-        "Allotted Count", "Total Candidates", "Roll Count", "Total Rolls", "Rolls"
-      ];
+      const keys = ["Total Allotted", "totalAllotted", "Allotted", "allotted", "Allotted Count", "Total Candidates"];
       for (const k of keys) {
         if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") {
           return toNum(obj[k]);
@@ -527,37 +521,6 @@
       }
       return "";
     };
-
-    function parseSpreadsheetBuffer(arrayBuffer) {
-      if (typeof XLSX === "undefined") return [];
-      const wb = XLSX.read(new Uint8Array(arrayBuffer), { type: "array" });
-      const firstSheet = wb.SheetNames[0];
-      if (!firstSheet) return [];
-      return XLSX.utils.sheet_to_json(wb.Sheets[firstSheet], { defval: "" });
-    }
-
-    async function fetchRollReportFromUrl() {
-      if (!ROLL_REPORT_URL) return { rows: [], error: "" };
-      try {
-        const res = await fetch(ROLL_REPORT_URL, { credentials: "include" });
-        if (!res.ok) {
-          return { rows: [], error: `Roll report HTTP ${res.status}` };
-        }
-        const ct = (res.headers.get("content-type") || "").toLowerCase();
-        if (ct.includes("application/json")) {
-          const json = await res.json();
-          const rows = Array.isArray(json)
-            ? json
-            : (json.data || json.rows || json.rollReport || json.records || []);
-          return { rows: Array.isArray(rows) ? rows : [], error: "" };
-        }
-        const buf = await res.arrayBuffer();
-        const rows = parseSpreadsheetBuffer(buf);
-        return { rows, error: "" };
-      } catch (err) {
-        return { rows: [], error: "Roll report fetch blocked/failed (CORS/auth)" };
-      }
-    }
 
     function syncStickyCols() {
       const col1 = document.querySelector("#centreGridTable th.sticky-col-1");
@@ -591,25 +554,11 @@
     async function loadPortalData() {
       document.getElementById("syncStatus").textContent = "Syncing live records...";
       try {
-        const [apiRes, rollReportRes] = await Promise.all([
-          fetch(API_URL).then(r => r.json()),
-          fetchRollReportFromUrl()
-        ]);
-
-        DATA = {
-          ...apiRes,
-          rollReport: rollReportRes.rows.length
-            ? rollReportRes.rows
-            : (apiRes.rollReport || apiRes.rollNumberReport || [])
-        };
-
+        const res = await fetch(API_URL);
+        DATA = await res.json();
         populateFilters();
         renderAll();
-
-        const timeStr = new Date().toLocaleTimeString();
-        document.getElementById("syncStatus").textContent = rollReportRes.error
-          ? `Synced at ${timeStr} • ${rollReportRes.error}`
-          : `Synced at ${timeStr}`;
+        document.getElementById("syncStatus").textContent = "Synced at " + new Date().toLocaleTimeString();
       } catch (err) {
         document.getElementById("syncStatus").textContent = "Sync error: " + err.message;
       } finally {
@@ -696,6 +645,7 @@
       const q = document.getElementById("searchBox").value.trim().toLowerCase();
       const filterActive = Boolean(selRm || selAm || selCity || q);
 
+      // Map allotted roll numbers per centre from RollNumber_Report
       const allottedExplicitMap = new Map();
       const allottedRollSets = new Map();
       const reportList = DATA.rollReport || DATA.rollNumberReport || [];
@@ -879,7 +829,7 @@
       const rmRows = [...rmStats.values()].map(r => {
         const denom = r.allotted > 0 ? r.allotted : r.rolls;
         return { ...r, rate: denom ? (r.adh / denom) : 0 };
-      }).sort((a, b) => b.rolls - a.rolls || a.rm.localeCompare(b.rm));
+      }).sort((a, b) => b.allotted - a.allotted || b.rolls - a.rolls || a.rm.localeCompare(b.rm));
 
       const txReasons = [...reasonRollsMap.entries()]
         .map(([reason, rollSet]) => ({ reason, count: rollSet.size }))
