@@ -393,7 +393,7 @@
     .hero-meter-fill.ok { background: var(--ok); }
     .hero-meter-fill.err { background: var(--err); }
 
-    /* Card View for RM-Wise Failure Reasons */
+    /* Table Panel for Reasons & Count on Card Click */
     .tx-reasons-drawer {
       display: none;
       margin-bottom: 18px;
@@ -401,101 +401,6 @@
 
     .tx-reasons-drawer.open {
       display: flex;
-    }
-
-    .rm-reason-cards-grid {
-      padding: 16px;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 14px;
-      max-height: 520px;
-      overflow-y: auto;
-      background: #f6f9fc;
-    }
-
-    .rm-failure-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-top: 3px solid var(--err);
-      border-radius: var(--radius-lg);
-      padding: 13px 14px;
-      box-shadow: 0 2px 6px rgba(7, 17, 32, 0.04);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .rm-failure-card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .rm-failure-name {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--navy-950);
-    }
-
-    .rm-failure-total-pill {
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: var(--err-bg);
-      color: var(--err);
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .rm-reason-rows {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .rm-reason-item {
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: var(--surface-subtle);
-      border: 1px solid #e2e8f0;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .rm-reason-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .rm-reason-text {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink);
-      line-height: 1.35;
-      overflow-wrap: break-word;
-    }
-
-    .rm-reason-count {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--navy-950);
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .rm-reason-sub {
-      font-size: 11px;
-      color: var(--ink-muted);
-      line-height: 1.35;
-      overflow-wrap: break-word;
     }
 
     /* Overview Graph & Progress Sections */
@@ -589,4 +494,1396 @@
       padding: 7px 10px;
       border-radius: 8px;
       background: var(--surface-subtle);
-      border: 1
+      border: 1px solid var(--line);
+    }
+
+    .legend-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .legend-val {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--navy-950);
+    }
+
+    .progress-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .progress-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .progress-label {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .progress-stat {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--navy-900);
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      background: #e9eff6;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #dbe4ef;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .rm-graph-list {
+      padding: 14px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 430px;
+      overflow-y: auto;
+    }
+
+    .rm-bar-item {
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .rm-bar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rm-bar-name {
+      font-weight: 700;
+      color: var(--navy-950);
+      font-size: 12.5px;
+    }
+
+    .rm-bar-pills {
+      display: inline-flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+    }
+
+    .rm-stacked-bar {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .seg-adh {
+      height: 100%;
+      background: var(--ok);
+      transition: width 0.25s ease;
+    }
+
+    .seg-fail {
+      height: 100%;
+      background: var(--err);
+      transition: width 0.25s ease;
+    }
+
+    /* Main Content */
+    .page {
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto 32px;
+      padding: 155px clamp(12px, 1.6vw, 22px) 0;
+      overflow-x: hidden;
+    }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
+      margin-bottom: 18px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    @media (max-width: 1024px) {
+      .dash-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      margin-bottom: 18px;
+      min-width: 0;
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dash-grid .panel {
+      margin-bottom: 0;
+    }
+
+    .panel-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, #ffffff 0%, #f4f7fb 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .panel-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .panel-accent-bar {
+      width: 4px;
+      height: 15px;
+      border-radius: 999px;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .panel-accent-bar.err { background: var(--err); }
+    .panel-accent-bar.info { background: var(--info); }
+    .panel-accent-bar.ok { background: var(--ok); }
+
+    .panel-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy-950);
+      letter-spacing: -0.005em;
+      overflow-wrap: break-word;
+    }
+
+    .panel-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #eef3f9;
+      color: #334155;
+      border: 1px solid #dce5f0;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    .table-scroll {
+      overflow: auto;
+      max-height: 440px;
+      max-width: 100%;
+      flex: 1 1 auto;
+    }
+
+    .grid-table-wrap {
+      overflow: auto;
+      max-height: calc(100vh - var(--header-h, 160px) - 42px);
+      min-height: 320px;
+      max-width: 100%;
+      flex: 1 1 auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: clamp(11.5px, 0.9vw, 12.5px);
+    }
+
+    th, td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+
+    th {
+      background: var(--navy-950);
+      color: #e2e8f0;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      white-space: nowrap;
+    }
+
+    .full-grid-table {
+      table-layout: auto;
+      width: 100%;
+    }
+
+    .full-grid-table th,
+    .full-grid-table td {
+      padding: 9px 12px;
+      font-size: clamp(11.5px, 0.88vw, 12.5px);
+    }
+
+    .full-grid-table td.centre-col,
+    td.wrap-col {
+      white-space: normal;
+      min-width: 180px;
+      max-width: 440px;
+    }
+
+    .full-grid-table td:not(.centre-col):not(.wrap-col),
+    .full-grid-table th {
+      white-space: nowrap;
+    }
+
+    .full-grid-table th.sticky-col-1,
+    .full-grid-table td.sticky-col-1 {
+      position: sticky;
+      left: 0;
+      background: var(--surface);
+      z-index: 3;
+      box-shadow: 1px 0 0 var(--line);
+    }
+
+    .full-grid-table th.sticky-col-2,
+    .full-grid-table td.sticky-col-2 {
+      position: sticky;
+      left: var(--col1-w, 76px);
+      background: var(--surface);
+      z-index: 3;
+      box-shadow: 3px 0 8px rgba(7, 17, 32, 0.06);
+    }
+
+    .full-grid-table th.sticky-col-1,
+    .full-grid-table th.sticky-col-2 {
+      background: var(--navy-950);
+      z-index: 4;
+    }
+
+    .full-grid-table tbody tr:nth-child(even) td {
+      background: #fbfdff;
+    }
+
+    .full-grid-table tbody tr:nth-child(even) td.sticky-col-1,
+    .full-grid-table tbody tr:nth-child(even) td.sticky-col-2 {
+      background: #fbfdff;
+    }
+
+    .full-grid-table tbody tr.row-click:hover td,
+    .full-grid-table tbody tr.row-click:hover td.sticky-col-1,
+    .full-grid-table tbody tr.row-click:hover td.sticky-col-2 {
+      background: var(--surface-hover);
+    }
+
+    .full-grid-table tbody tr.row-selected td,
+    .full-grid-table tbody tr.row-selected td.sticky-col-1,
+    .full-grid-table tbody tr.row-selected td.sticky-col-2 {
+      background: var(--accent-soft);
+    }
+
+    tbody tr.row-click {
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    tbody tr.row-click:hover {
+      background: var(--surface-hover);
+    }
+
+    tbody tr.row-selected {
+      background: var(--accent-soft);
+    }
+
+    .num {
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .code-chip {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      font-weight: 700;
+      font-size: 11px;
+      color: var(--navy-950);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .roll-chip {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      font-weight: 700;
+      font-size: 11px;
+      color: #1e3a8a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rate-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .mini-bar {
+      position: relative;
+      display: inline-block;
+      width: clamp(40px, 3.8vw, 56px);
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .mini-fill {
+      display: block;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .mini-fill.high { background: var(--ok); }
+    .mini-fill.low { background: var(--warn); }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .pill-ok { background: var(--ok-bg); color: var(--ok); }
+    .pill-err { background: var(--err-bg); color: var(--err); }
+
+    .empty-side-note {
+      padding: 32px 18px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 12px;
+      line-height: 1.5;
+      background: linear-gradient(180deg, #ffffff 0%, #fafcff 100%);
+      height: 100%;
+      min-height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-wrap: break-word;
+    }
+
+    .view-pane { display: none; max-width: 100%; overflow-x: hidden; }
+    .view-pane.active { display: block; }
+    .drawer-panel { display: none; }
+    .drawer-panel.open { display: flex; }
+  </style>
+</head>
+<body>
+  <div class="fixed-header" id="fixedHeader">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <div>
+            <div class="brand-title">MasterView</div>
+            <div class="brand-sub" id="syncStatus">Initializing...</div>
+          </div>
+        </div>
+        <nav class="nav-pills" aria-label="Dashboard Sections">
+          <button class="nav-pill active" id="pillOverview" onclick="setView('overview')">Overview</button>
+          <button class="nav-pill" id="pillSummary" onclick="setView('summary')">Summary</button>
+          <button class="nav-pill" id="pillCentres" onclick="setView('centres')">Centre-Wise</button>
+          <button class="nav-pill" id="pillRolls" onclick="setView('rolls')">Roll Number-Wise</button>
+        </nav>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary" onclick="loadPortalData()">Refresh Data</button>
+      </div>
+    </header>
+
+    <div class="frozen-body">
+      <section class="filter-strip">
+        <span class="filter-label">Filters</span>
+        <input id="searchBox" type="search" placeholder="Search roll no, code, RM, AM, city, name..." oninput="renderAll()" />
+        <select id="rmFilter" onchange="onRmSelect()"><option value="">All RMs</option></select>
+        <select id="amFilter" onchange="renderAll()"><option value="">All AMs</option></select>
+        <select id="cityFilter" onchange="renderAll()"><option value="">All Cities</option></select>
+        <button class="btn btn-light" onclick="clearFilters()">Reset</button>
+      </section>
+    </div>
+  </div>
+
+  <main class="page" id="pageWrap">
+    <div class="view-pane active" id="viewOverview">
+      <section class="overview-kpi-grid">
+        <div class="hero-kpi slate">
+          <div class="hero-kpi-top">
+            <span class="hero-kpi-title">Total Allotted</span>
+            <span class="hero-kpi-tag">100% Base</span>
+          </div>
+          <div class="hero-kpi-num" id="ovAllotted">0</div>
+          <div class="hero-kpi-sub" id="ovAllottedSub">Unique allotted roll numbers</div>
+          <div class="hero-meter"><div class="hero-meter-fill slate" style="width:100%"></div></div>
+        </div>
+
+        <div class="hero-kpi">
+          <div class="hero-kpi-top">
+            <span class="hero-kpi-title">Total Present</span>
+            <span class="hero-kpi-tag" id="ovPresentPct">0.0%</span>
+          </div>
+          <div class="hero-kpi-num" id="ovPresent">0</div>
+          <div class="hero-kpi-sub" id="ovPresentSub">0 of 0 allotted in transactions</div>
+          <div class="hero-meter"><div class="hero-meter-fill" id="ovPresentBar" style="width:0%"></div></div>
+        </div>
+
+        <div class="hero-kpi ok">
+          <div class="hero-kpi-top">
+            <span class="hero-kpi-title">Tx Success</span>
+            <span class="hero-kpi-tag" id="ovSuccessPct">0.0%</span>
+          </div>
+          <div class="hero-kpi-num ok" id="ovSuccess">0</div>
+          <div class="hero-kpi-sub" id="ovSuccessSub">0.0% of allotted</div>
+          <div class="hero-meter"><div class="hero-meter-fill ok" id="ovSuccessBar" style="width:0%"></div></div>
+        </div>
+
+        <div class="hero-kpi err clickable" id="ovFailedCard" onclick="toggleTxReasonsPanel()" title="Click to view reasons and count">
+          <div class="hero-kpi-top">
+            <span class="hero-kpi-title">Tx Failed</span>
+            <span class="hero-kpi-tag" id="ovFailedPct">0.0%</span>
+          </div>
+          <div class="hero-kpi-num err" id="ovFailed">0</div>
+          <div class="hero-kpi-sub" id="ovFailedSub">Click to view reasons & count</div>
+          <div class="hero-meter"><div class="hero-meter-fill err" id="ovFailedBar" style="width:0%"></div></div>
+        </div>
+      </section>
+
+      <section class="panel tx-reasons-drawer" id="txReasonsPanel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="panel-accent-bar err"></span>
+            <h2 class="panel-title" id="txReasonsPanelTitle">Failed Transaction Reasons & Count</h2>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="panel-badge" id="txReasonsPanelMeta">0 reasons</span>
+            <button class="btn btn-light" style="height:25px;padding:0 10px;font-size:11px" onclick="closeTxReasonsPanel()">Close</button>
+          </div>
+        </div>
+        <div class="table-scroll" style="max-height:360px">
+          <table>
+            <thead>
+              <tr>
+                <th class="num">#</th>
+                <th>Reason</th>
+                <th class="num">Count</th>
+                <th class="num">Share %</th>
+              </tr>
+            </thead>
+            <tbody id="txReasonsPanelBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="overview-charts-grid">
+        <div class="panel" style="margin-bottom:0">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <span class="panel-accent-bar ok"></span>
+              <h2 class="panel-title">Transaction Split Graph</h2>
+            </div>
+            <span class="panel-badge" id="ovSplitBadge">0 Present</span>
+          </div>
+          <div class="chart-card-body">
+            <div class="donut-layout">
+              <div class="donut-ring" id="txDonut">
+                <div class="donut-center">
+                  <strong id="donutCenterPct">0%</strong>
+                  <span>Success</span>
+                </div>
+              </div>
+              <div class="legend-list">
+                <div class="legend-item">
+                  <span class="legend-left"><span class="legend-swatch" style="background:var(--ok)"></span>Tx Success</span>
+                  <span class="legend-val" id="legendSuccess">0</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-left"><span class="legend-swatch" style="background:var(--err)"></span>Tx Failed</span>
+                  <span class="legend-val" id="legendFailed">0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom:0">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <span class="panel-accent-bar"></span>
+              <h2 class="panel-title">Overall Progress Bars</h2>
+            </div>
+            <span class="panel-badge" id="ovProgressBadge">vs Total Allotted</span>
+          </div>
+          <div class="chart-card-body">
+            <div class="progress-stack">
+              <div class="progress-row">
+                <div class="progress-row-head">
+                  <span class="progress-label">Total Present Progress</span>
+                  <span class="progress-stat" id="progPresentText">0 / 0 (0.0%)</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="progPresentFill" style="width:0%;background:var(--accent)"></div>
+                </div>
+              </div>
+
+              <div class="progress-row">
+                <div class="progress-row-head">
+                  <span class="progress-label">Transaction Success Progress</span>
+                  <span class="progress-stat" id="progSuccessText">0 / 0 (0.0%)</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="progSuccessFill" style="width:0%;background:var(--ok)"></div>
+                </div>
+              </div>
+
+              <div class="progress-row">
+                <div class="progress-row-head">
+                  <span class="progress-label">Transaction Failed Progress</span>
+                  <span class="progress-stat" id="progFailedText">0 / 0 (0.0%)</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="progFailedFill" style="width:0%;background:var(--err)"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="panel-accent-bar info"></span>
+            <h2 class="panel-title">RM-Wise Transaction Progress (Success + Failed vs Allotted)</h2>
+          </div>
+          <span class="panel-badge" id="ovRmGraphBadge">0 RMs</span>
+        </div>
+        <div class="rm-graph-list" id="rmProgressGraphBody"></div>
+      </section>
+    </div>
+
+    <div class="view-pane" id="viewSummary">
+      <section class="dash-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <span class="panel-accent-bar"></span>
+              <h2 class="panel-title">RM Summary</h2>
+            </div>
+            <span class="panel-badge" id="rmCountMeta">Click row to filter</span>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>RM</th>
+                  <th class="num">Centres</th>
+                  <th class="num">Allotted</th>
+                  <th class="num">Rolls</th>
+                  <th class="num">Success %</th>
+                </tr>
+              </thead>
+              <tbody id="rmSummaryBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <span class="panel-accent-bar err"></span>
+              <h2 class="panel-title">Failed Transaction Reasons</h2>
+            </div>
+            <span class="panel-badge" id="txReasonMeta">0 reasons</span>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th class="num">#</th>
+                  <th>Reason</th>
+                  <th class="num">Count</th>
+                  <th class="num">Share %</th>
+                </tr>
+              </thead>
+              <tbody id="txReasonBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="view-pane" id="viewCentres">
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="panel-accent-bar"></span>
+            <h2 class="panel-title">Centre-Wise Performance</h2>
+          </div>
+          <span class="panel-badge" id="centreCountMeta">0 centres • Click row for roll breakdown</span>
+        </div>
+        <div class="grid-table-wrap">
+          <table class="full-grid-table" id="centreGridTable">
+            <thead>
+              <tr>
+                <th class="sticky-col-1">Code</th>
+                <th class="sticky-col-2">RM</th>
+                <th>AM</th>
+                <th>City</th>
+                <th>Centre Name</th>
+                <th class="num">Allotted</th>
+                <th class="num">Rolls</th>
+                <th class="num">Success</th>
+                <th class="num">Failed</th>
+                <th class="num">Success %</th>
+              </tr>
+            </thead>
+            <tbody id="centreBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div class="view-pane" id="viewRolls">
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="panel-accent-bar info"></span>
+            <h2 class="panel-title">Roll Number-Wise Transaction Records</h2>
+          </div>
+          <span class="panel-badge" id="rollTabMeta">0 roll numbers</span>
+        </div>
+        <div class="grid-table-wrap">
+          <table class="full-grid-table">
+            <thead>
+              <tr>
+                <th>Roll No</th>
+                <th>Candidate Name</th>
+                <th>Code</th>
+                <th>RM</th>
+                <th>AM</th>
+                <th>City</th>
+                <th>Centre Name</th>
+                <th>Status</th>
+                <th>Reason / Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="rollWiseBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel drawer-panel" id="drawerPanel">
+      <div class="panel-head">
+        <div class="panel-title-wrap">
+          <span class="panel-accent-bar info"></span>
+          <h2 class="panel-title" id="drawerTitle">Centre Roll Breakdown</h2>
+        </div>
+        <button class="btn btn-light" style="height:26px;padding:0 10px" onclick="closeDrawer()">Close</button>
+      </div>
+      <div class="table-scroll" style="max-height:340px">
+        <table>
+          <thead>
+            <tr>
+              <th>Roll No</th>
+              <th>Candidate Name</th>
+              <th>Status</th>
+              <th>Reason / Remarks</th>
+            </tr>
+          </thead>
+          <tbody id="drawerBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbw3bmYvz4IIcbg4pEFpNRypE9aasPCmaab7Q-2_yNqZ8iLH_0VyngLg7VYwdkNf-SYg/exec";
+    let DATA = { rmMapping: [], transactions: [], rollReport: [], totalAllotted: null };
+    let selectedCentreKey = null;
+    let showTxReasonsTable = false;
+    let currentView = "overview";
+
+    const normCode = v => String(v ?? "").trim().replace(/^0+/, "") || "0";
+    const fmtCode = v => String(v ?? "").trim().padStart(4, "0");
+
+    function findValByFuzzyKeys(obj, candidates) {
+      if (!obj || typeof obj !== "object") return "";
+      for (const k of candidates) {
+        if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") {
+          return obj[k];
+        }
+      }
+      const normMap = new Map();
+      Object.keys(obj).forEach(key => {
+        const cleanKey = String(key).toLowerCase().replace(/[^a-z0-9]/g, "");
+        if (!normMap.has(cleanKey) && obj[key] !== undefined && obj[key] !== null && String(obj[key]).trim() !== "") {
+          normMap.set(cleanKey, obj[key]);
+        }
+      });
+      for (const k of candidates) {
+        const cleanK = String(k).toLowerCase().replace(/[^a-z0-9]/g, "");
+        if (normMap.has(cleanK)) return normMap.get(cleanK);
+      }
+      return "";
+    }
+
+    const pickCode = obj => findValByFuzzyKeys(obj, ["Centre Code", "Center Code", "centre_code", "center_code", "Code", "code"]);
+    const pickRollNo = obj => String(findValByFuzzyKeys(obj, ["Roll No", "RollNo", "roll_no", "Roll Number", "rollNumber", "Candidate Roll No"]) || "").trim();
+    const pickTxReason = tx => String(findValByFuzzyKeys(tx, ["Reason", "reason", "REASON", "Failure Reason", "Remarks"]) || "").trim();
+
+    function syncStickyCols() {
+      const col1 = document.querySelector("#centreGridTable th.sticky-col-1");
+      if (col1) {
+        const w = Math.ceil(col1.getBoundingClientRect().width) || 76;
+        document.documentElement.style.setProperty("--col1-w", w + "px");
+      }
+    }
+
+    function syncHeaderOffset() {
+      const hdr = document.getElementById("fixedHeader");
+      const page = document.getElementById("pageWrap");
+      if (hdr && page) {
+        const h = Math.ceil(hdr.getBoundingClientRect().height) || 150;
+        document.documentElement.style.setProperty("--header-h", h + "px");
+        page.style.paddingTop = (h + 16) + "px";
+      }
+      syncStickyCols();
+    }
+
+    function setView(viewName) {
+      currentView = viewName;
+      document.getElementById("pillOverview").classList.toggle("active", viewName === "overview");
+      document.getElementById("pillSummary").classList.toggle("active", viewName === "summary");
+      document.getElementById("pillCentres").classList.toggle("active", viewName === "centres");
+      document.getElementById("pillRolls").classList.toggle("active", viewName === "rolls");
+
+      document.getElementById("viewOverview").classList.toggle("active", viewName === "overview");
+      document.getElementById("viewSummary").classList.toggle("active", viewName === "summary");
+      document.getElementById("viewCentres").classList.toggle("active", viewName === "centres");
+      document.getElementById("viewRolls").classList.toggle("active", viewName === "rolls");
+      syncHeaderOffset();
+    }
+
+    function toggleTxReasonsPanel() {
+      showTxReasonsTable = !showTxReasonsTable;
+      renderAll();
+    }
+
+    function closeTxReasonsPanel() {
+      showTxReasonsTable = false;
+      renderAll();
+    }
+
+    async function loadPortalData() {
+      document.getElementById("syncStatus").textContent = "Syncing live records...";
+      try {
+        const res = await fetch(API_URL);
+        DATA = await res.json();
+        populateFilters();
+        renderAll();
+        document.getElementById("syncStatus").textContent = "Synced at " + new Date().toLocaleTimeString();
+      } catch (err) {
+        document.getElementById("syncStatus").textContent = "Sync error: " + err.message;
+      } finally {
+        syncHeaderOffset();
+      }
+    }
+
+    function populateFilters() {
+      const rms = new Set(), ams = new Set(), cities = new Set();
+      (DATA.rmMapping || []).forEach(r => {
+        if (r["RM"]) rms.add(String(r["RM"]).trim());
+        if (r["AM"]) ams.add(String(r["AM"]).trim());
+        if (r["City"]) cities.add(String(r["City"]).trim());
+      });
+      fillSelect("rmFilter", [...rms].sort(), "All RMs");
+      fillSelect("amFilter", [...ams].sort(), "All AMs");
+      fillSelect("cityFilter", [...cities].sort(), "All Cities");
+    }
+
+    function fillSelect(id, items, label) {
+      const el = document.getElementById(id);
+      const prev = el.value;
+      el.innerHTML = `<option value="">${label}</option>` + items.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+      if (items.includes(prev)) el.value = prev;
+    }
+
+    function onRmSelect() {
+      selectedCentreKey = null;
+      closeDrawer();
+      renderAll();
+    }
+
+    function toggleRmFilter(rmName) {
+      const el = document.getElementById("rmFilter");
+      el.value = (el.value === rmName) ? "" : rmName;
+      selectedCentreKey = null;
+      closeDrawer();
+      renderAll();
+    }
+
+    function toggleCentreDetail(cKey) {
+      selectedCentreKey = (selectedCentreKey === cKey) ? null : cKey;
+      renderAll();
+      if (selectedCentreKey) openDrawer(selectedCentreKey);
+      else closeDrawer();
+    }
+
+    function closeDrawer() {
+      selectedCentreKey = null;
+      document.getElementById("drawerPanel").classList.remove("open");
+    }
+
+    function clearFilters() {
+      document.getElementById("searchBox").value = "";
+      document.getElementById("rmFilter").value = "";
+      document.getElementById("amFilter").value = "";
+      document.getElementById("cityFilter").value = "";
+      closeDrawer();
+      renderAll();
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function rateCell(rateRatio) {
+      const rawPct = Math.max(0, Math.min(100, (Number(rateRatio) || 0) * 100));
+      const widthCss = rawPct > 0 ? Math.max(6, rawPct).toFixed(1) + "%" : "0%";
+      const toneClass = rawPct >= 70 ? "high" : (rawPct < 40 ? "low" : "");
+      return `
+        <span class="rate-wrap">
+          <span class="mini-bar"><span class="mini-fill ${toneClass}" style="width:${widthCss}"></span></span>
+          <span>${rawPct.toFixed(1)}%</span>
+        </span>
+      `;
+    }
+
+    function buildState() {
+      const selRm = document.getElementById("rmFilter").value;
+      const selAm = document.getElementById("amFilter").value;
+      const selCity = document.getElementById("cityFilter").value;
+      const q = document.getElementById("searchBox").value.trim().toLowerCase();
+
+      const perCentreUniqueRolls = new Map();
+      const reportList = DATA.rollReport || DATA.rollNumberReport || [];
+
+      reportList.forEach(row => {
+        const rawCode = pickCode(row);
+        const rollNo = pickRollNo(row);
+        if (!rawCode || !rollNo) return;
+        const cKey = normCode(rawCode);
+        if (!perCentreUniqueRolls.has(cKey)) perCentreUniqueRolls.set(cKey, new Set());
+        perCentreUniqueRolls.get(cKey).add(rollNo);
+      });
+
+      const getCentreUniqueAllottedCount = cKey =>
+        perCentreUniqueRolls.has(cKey) ? perCentreUniqueRolls.get(cKey).size : 0;
+
+      const rmMap = new Map();
+      (DATA.rmMapping || []).forEach(r => {
+        const rawCode = pickCode(r);
+        const k = normCode(rawCode);
+        rmMap.set(k, {
+          key: k,
+          code: fmtCode(rawCode),
+          rm: String(r["RM"] || "").trim(),
+          am: String(r["AM"] || "").trim(),
+          city: String(r["City"] || "").trim(),
+          name: String(r["Centre Name"] || "").trim(),
+          allotted: getCentreUniqueAllottedCount(k)
+        });
+      });
+
+      const txByCentre = new Map();
+      const succeededCentreRolls = new Set();
+
+      (DATA.transactions || []).forEach(tx => {
+        const rawCode = pickCode(tx);
+        const cKey = normCode(rawCode);
+        const roll = pickRollNo(tx);
+        const name = String(findValByFuzzyKeys(tx, ["Name", "name", "Candidate Name"]) || "").trim();
+        const resp = String(findValByFuzzyKeys(tx, ["Response", "response", "Status", "status"]) || "").trim().toUpperCase();
+        const reason = pickTxReason(tx);
+
+        const info = rmMap.get(cKey) || {
+          key: cKey,
+          code: fmtCode(rawCode),
+          rm: "",
+          am: "",
+          city: "",
+          name: String(findValByFuzzyKeys(tx, ["Centre Name", "Center Name"]) || "").trim(),
+          allotted: getCentreUniqueAllottedCount(cKey)
+        };
+        if (!rmMap.has(cKey) && (rawCode || info.name)) {
+          rmMap.set(cKey, info);
+        }
+
+        if (!roll) return;
+        if (!txByCentre.has(cKey)) txByCentre.set(cKey, new Map());
+        const cMap = txByCentre.get(cKey);
+        if (!cMap.has(roll)) {
+          cMap.set(roll, { name, success: false, reasons: new Set() });
+        }
+        const entry = cMap.get(roll);
+        if (name && !entry.name) entry.name = name;
+        if (resp === "SUCCESS") {
+          entry.success = true;
+          succeededCentreRolls.add(`${cKey}::${roll}`);
+        } else if (reason) {
+          entry.reasons.add(reason);
+        }
+      });
+
+      const reasonRollsMap = new Map();
+      (DATA.transactions || []).forEach(tx => {
+        const rawCode = pickCode(tx);
+        const cKey = normCode(rawCode);
+        const roll = pickRollNo(tx);
+        const name = String(findValByFuzzyKeys(tx, ["Name", "name", "Candidate Name"]) || "").trim();
+        const resp = String(findValByFuzzyKeys(tx, ["Response", "response", "Status", "status"]) || "").trim().toUpperCase();
+        const reason = pickTxReason(tx);
+
+        const info = rmMap.get(cKey) || {
+          key: cKey,
+          code: fmtCode(rawCode),
+          rm: "",
+          am: "",
+          city: "",
+          name: String(findValByFuzzyKeys(tx, ["Centre Name", "Center Name"]) || "").trim()
+        };
+
+        const matchesTxFilter = (() => {
+          if (!info.rm) return false;
+          if (selRm && info.rm !== selRm) return false;
+          if (selAm && info.am !== selAm) return false;
+          if (selCity && info.city !== selCity) return false;
+          if (q) {
+            const hay = `${info.code} ${info.rm} ${info.am} ${info.city} ${info.name} ${roll} ${name} ${resp} ${reason}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })();
+
+        const rollKey = `${cKey}::${roll}`;
+        if (matchesTxFilter && resp !== "SUCCESS" && roll && !succeededCentreRolls.has(rollKey)) {
+          const label = reason || (resp ? `${resp} (No reason text)` : "No reason text");
+          if (!reasonRollsMap.has(label)) reasonRollsMap.set(label, new Set());
+          reasonRollsMap.get(label).add(rollKey);
+        }
+      });
+
+      const matchesFilter = info => {
+        if (!info.rm) return false;
+        if (selRm && info.rm !== selRm) return false;
+        if (selAm && info.am !== selAm) return false;
+        if (selCity && info.city !== selCity) return false;
+        if (q) {
+          const hay = `${info.code} ${info.rm} ${info.am} ${info.city} ${info.name}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      };
+
+      const centreKeys = new Set([
+        ...rmMap.keys(),
+        ...txByCentre.keys(),
+        ...perCentreUniqueRolls.keys()
+      ]);
+      const centreRows = [];
+      const rmStats = new Map();
+      const rollRows = [];
+
+      let totalAllotted = 0, totalPresent = 0, txSuccessTotal = 0, txFailedTotal = 0;
+
+      centreKeys.forEach(cKey => {
+        const info = rmMap.get(cKey) || {
+          key: cKey,
+          code: fmtCode(cKey),
+          rm: "",
+          am: "",
+          city: "",
+          name: "",
+          allotted: getCentreUniqueAllottedCount(cKey)
+        };
+        if (!matchesFilter(info)) return;
+
+        const txMap = txByCentre.get(cKey) || new Map();
+        const rolls = [...txMap.keys()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+        let cOk = 0, cFail = 0;
+        rolls.forEach(r => {
+          const txObj = txMap.get(r);
+          const reasonsText = txObj ? [...txObj.reasons].join(", ") : "";
+          if (txObj && txObj.success) {
+            cOk++;
+            rollRows.push({
+              roll: r,
+              name: txObj.name || "",
+              code: info.code,
+              rm: info.rm,
+              am: info.am,
+              city: info.city,
+              centreName: info.name,
+              statusType: "ok",
+              statusLabel: "Success",
+              remarks: "Verified in Transactions"
+            });
+          } else {
+            cFail++;
+            rollRows.push({
+              roll: r,
+              name: (txObj && txObj.name) || "",
+              code: info.code,
+              rm: info.rm,
+              am: info.am,
+              city: info.city,
+              centreName: info.name,
+              statusType: "err",
+              statusLabel: "Failed",
+              remarks: reasonsText || "No reason text"
+            });
+          }
+        });
+
+        const cTot = cOk + cFail;
+        const cAllotted = getCentreUniqueAllottedCount(cKey);
+        const cDenom = cAllotted > 0 ? cAllotted : cTot;
+        const cRate = cDenom ? (cOk / cDenom) : 0;
+
+        totalAllotted += cAllotted;
+        totalPresent += cTot;
+        txSuccessTotal += cOk;
+        txFailedTotal += cFail;
+
+        centreRows.push({ ...info, allotted: cAllotted, tot: cTot, ok: cOk, fail: cFail, rate: cRate });
+
+        const rmKey = info.rm;
+        if (!rmStats.has(rmKey)) {
+          rmStats.set(rmKey, { rm: rmKey, rawRm: info.rm, centres: 0, allotted: 0, rolls: 0, ok: 0, fail: 0 });
+        }
+        const rmObj = rmStats.get(rmKey);
+        rmObj.centres += 1;
+        rmObj.allotted += cAllotted;
+        rmObj.rolls += cTot;
+        rmObj.ok += cOk;
+        rmObj.fail += cFail;
+      });
+
+      centreRows.sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
+      rollRows.sort((a, b) => a.roll.localeCompare(b.roll, undefined, { numeric: true }) || a.code.localeCompare(b.code, undefined, { numeric: true }));
+
+      const rmRows = [...rmStats.values()].map(r => {
+        const denom = r.allotted > 0 ? r.allotted : r.rolls;
+        return { ...r, rate: denom ? (r.ok / denom) : 0 };
+      }).sort((a, b) => b.allotted - a.allotted || b.rolls - a.rolls || a.rm.localeCompare(b.rm));
+
+      const txReasons = [...reasonRollsMap.entries()]
+        .map(([reason, rollSet]) => ({ reason, count: rollSet.size }))
+        .sort((a, b) => b.count - a.count || a.reason.localeCompare(b.reason));
+
+      return {
+        selRm, centreRows, rmRows, txReasons, rollRows,
+        totalAllotted, totalPresent, txSuccessTotal, txFailedTotal,
+        txByCentre, rmMap
+      };
+    }
+
+    function renderOverview(st) {
+      const allot = st.totalAllotted;
+      const pres = st.totalPresent;
+      const okCount = st.txSuccessTotal;
+      const failCount = st.txFailedTotal;
+
+      const presPct = allot > 0 ? (pres / allot) * 100 : 0;
+      const okAllotPct = allot > 0 ? (okCount / allot) * 100 : 0;
+      const failAllotPct = allot > 0 ? (failCount / allot) * 100 : 0;
+      const okPresShare = pres > 0 ? (okCount / pres) * 100 : 0;
+      const failPresShare = pres > 0 ? (failCount / pres) * 100 : 0;
+
+      document.getElementById("ovAllotted").textContent = allot.toLocaleString();
+      document.getElementById("ovPresent").textContent = pres.toLocaleString();
+      document.getElementById("ovSuccess").textContent = okCount.toLocaleString();
+      document.getElementById("ovFailed").textContent = failCount.toLocaleString();
+
+      document.getElementById("ovPresentPct").textContent = presPct.toFixed(1) + "%";
+      document.getElementById("ovSuccessPct").textContent = okAllotPct.toFixed(1) + "%";
+      document.getElementById("ovFailedPct").textContent = failAllotPct.toFixed(1) + "%";
+
+      document.getElementById("ovPresentSub").textContent = `${pres.toLocaleString()} of ${allot.toLocaleString()} allotted in transactions`;
+      document.getElementById("ovSuccessSub").textContent = `${okAllotPct.toFixed(1)}% of allotted (${okPresShare.toFixed(1)}% of present)`;
+      document.getElementById("ovFailedSub").textContent = `${failAllotPct.toFixed(1)}% of allotted (${failPresShare.toFixed(1)}% of present) • Click for reasons`;
+
+      document.getElementById("ovPresentBar").style.width = Math.min(100, presPct).toFixed(1) + "%";
+      document.getElementById("ovSuccessBar").style.width = Math.min(100, okAllotPct).toFixed(1) + "%";
+      document.getElementById("ovFailedBar").style.width = Math.min(100, failAllotPct).toFixed(1) + "%";
+
+      const failCardEl = document.getElementById("ovFailedCard");
+      const reasonsPanelEl = document.getElementById("txReasonsPanel");
+      failCardEl.classList.toggle("active-card", showTxReasonsTable);
+      reasonsPanelEl.classList.toggle("open", showTxReasonsTable);
+
+      if (showTxReasonsTable) {
+        const totalReasonCount = st.txReasons.reduce((acc, r) => acc + r.count, 0);
+        document.getElementById("txReasonsPanelMeta").textContent = `${st.txReasons.length} reasons • ${totalReasonCount.toLocaleString()} total`;
+        document.getElementById("txReasonsPanelBody").innerHTML = st.txReasons.map((item, idx) => {
+          const ratio = totalReasonCount ? (item.count / totalReasonCount) : 0;
+          return `
+            <tr>
+              <td class="num">${idx + 1}</td>
+              <td class="wrap-col">${esc(item.reason)}</td>
+              <td class="num"><strong>${item.count.toLocaleString()}</strong></td>
+              <td class="num">${rateCell(ratio)}</td>
+            </tr>
+          `;
+        }).join("") || `<tr><td colspan="4">No failed transaction reasons found.</td></tr>`;
+      }
+
+      document.getElementById("ovSplitBadge").textContent = `${pres.toLocaleString()} Present`;
+      document.getElementById("donutCenterPct").textContent = pres > 0 ? okPresShare.toFixed(0) + "%" : "0%";
+      document.getElementById("legendSuccess").textContent = `${okCount.toLocaleString()} (${pres > 0 ? okPresShare.toFixed(1) : "0.0"}%)`;
+      document.getElementById("legendFailed").textContent = `${failCount.toLocaleString()} (${pres > 0 ? failPresShare.toFixed(1) : "0.0"}%)`;
+
+      const donutEl = document.getElementById("txDonut");
+      if (pres > 0) {
+        donutEl.style.background = `conic-gradient(var(--ok) 0% ${okPresShare.toFixed(2)}%, var(--err) ${okPresShare.toFixed(2)}% 100%)`;
+      } else {
+        donutEl.style.background = "#e2e8f0";
+      }
+
+      document.getElementById("progPresentText").textContent = `${pres.toLocaleString()} / ${allot.toLocaleString()} (${presPct.toFixed(1)}%)`;
+      document.getElementById("progSuccessText").textContent = `${okCount.toLocaleString()} / ${allot.toLocaleString()} (${okAllotPct.toFixed(1)}%)`;
+      document.getElementById("progFailedText").textContent = `${failCount.toLocaleString()} / ${allot.toLocaleString()} (${failAllotPct.toFixed(1)}%)`;
+
+      document.getElementById("progPresentFill").style.width = Math.min(100, presPct).toFixed(1) + "%";
+      document.getElementById("progSuccessFill").style.width = Math.min(100, okAllotPct).toFixed(1) + "%";
+      document.getElementById("progFailedFill").style.width = Math.min(100, failAllotPct).toFixed(1) + "%";
+
+      document.getElementById("ovRmGraphBadge").textContent = `${st.rmRows.length} RMs`;
+      document.getElementById("rmProgressGraphBody").innerHTML = st.rmRows.map(r => {
+        const base = r.allotted > 0 ? r.allotted : Math.max(1, r.rolls);
+        const okW = Math.min(100, (r.ok / base) * 100);
+        const failW = Math.min(100 - okW, (r.fail / base) * 100);
+        const presRatio = r.allotted > 0 ? ((r.rolls / r.allotted) * 100).toFixed(1) : "0.0";
+        return `
+          <div class="rm-bar-item">
+            <div class="rm-bar-top">
+              <span class="rm-bar-name">${esc(r.rm)}</span>
+              <span class="rm-bar-pills">
+                <span>Allotted: <strong>${r.allotted.toLocaleString()}</strong></span>
+                <span>Present: <strong>${r.rolls.toLocaleString()}</strong> (${presRatio}%)</span>
+                <span style="color:var(--ok)">Success: <strong>${r.ok.toLocaleString()}</strong></span>
+                <span style="color:var(--err)">Failed: <strong>${r.fail.toLocaleString()}</strong></span>
+              </span>
+            </div>
+            <div class="rm-stacked-bar" title="Success ${okW.toFixed(1)}% + Failed ${failW.toFixed(1)}%">
+              <div class="seg-adh" style="width:${okW.toFixed(2)}%"></div>
+              <div class="seg-fail" style="width:${failW.toFixed(2)}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("") || `<div class="empty-side-note">No RM data available for selected filters.</div>`;
+    }
+
+    function renderAll() {
+      const st = buildState();
+
+      renderOverview(st);
+
+      document.getElementById("rmCountMeta").textContent = st.rmRows.length + " RMs • Click to filter";
+      document.getElementById("txReasonMeta").textContent = st.txReasons.length + " reasons";
+      document.getElementById("centreCountMeta").textContent = st.centreRows.length + " centres • Click row for roll breakdown";
+      document.getElementById("rollTabMeta").textContent = st.rollRows.length.toLocaleString() + " roll numbers";
+
+      document.getElementById("rmSummaryBody").innerHTML = st.rmRows.map(r => {
+        const active = st.selRm && st.selRm === r.rawRm ? "row-selected" : "";
+        return `
+          <tr class="row-click ${active}" onclick="toggleRmFilter('${esc(r.rawRm)}')">
+            <td><strong>${esc(r.rm)}</strong></td>
+            <td class="num">${r.centres.toLocaleString()}</td>
+            <td class="num">${r.allotted.toLocaleString()}</td>
+            <td class="num">${r.rolls.toLocaleString()}</td>
+            <td class="num">${rateCell(r.rate)}</td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="5">No RM records available.</td></tr>`;
+
+      const totalReasonRolls = st.txReasons.reduce((acc, item) => acc + item.count, 0);
+      document.getElementById("txReasonBody").innerHTML = st.txReasons.map((item, idx) => {
+        const ratio = totalReasonRolls ? (item.count / totalReasonRolls) : 0;
+        return `
+          <tr>
+            <td class="num">${idx + 1}</td>
+            <td class="wrap-col">${esc(item.reason)}</td>
+            <td class="num"><strong>${item.count.toLocaleString()}</strong></td>
+            <td class="num">${rateCell(ratio)}</td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="4">No failed transaction reason records found.</td></tr>`;
+
+      document.getElementById("centreBody").innerHTML = st.centreRows.map(r => {
+        const active = selectedCentreKey === r.key ? "row-selected" : "";
+        return `
+          <tr class="row-click ${active}" onclick="toggleCentreDetail('${esc(r.key)}')">
+            <td class="sticky-col-1"><span class="code-chip">${esc(r.code)}</span></td>
+            <td class="sticky-col-2">${esc(r.rm)}</td>
+            <td>${esc(r.am)}</td>
+            <td>${esc(r.city)}</td>
+            <td class="centre-col">${esc(r.name)}</td>
+            <td class="num">${r.allotted.toLocaleString()}</td>
+            <td class="num">${r.tot.toLocaleString()}</td>
+            <td class="num">${r.ok.toLocaleString()}</td>
+            <td class="num">${r.fail.toLocaleString()}</td>
+            <td class="num">${rateCell(r.rate)}</td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="10">No matching centres found.</td></tr>`;
+
+      document.getElementById("rollWiseBody").innerHTML = st.rollRows.map(item => {
+        const pillClass = item.statusType === "ok" ? "pill-ok" : "pill-err";
+        return `
+          <tr>
+            <td><span class="roll-chip">${esc(item.roll)}</span></td>
+            <td>${esc(item.name)}</td>
+            <td><span class="code-chip">${esc(item.code)}</span></td>
+            <td>${esc(item.rm)}</td>
+            <td>${esc(item.am)}</td>
+            <td>${esc(item.city)}</td>
+            <td class="centre-col">${esc(item.centreName)}</td>
+            <td><span class="pill ${pillClass}">${esc(item.statusLabel)}</span></td>
+            <td class="wrap-col">${esc(item.remarks)}</td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="9">No matching roll number records found.</td></tr>`;
+
+      syncHeaderOffset();
+    }
+
+    function openDrawer(cKey) {
+      const st = buildState();
+      const info = st.rmMap.get(cKey) || { code: fmtCode(cKey), name: "" };
+      const txMap = st.txByCentre.get(cKey) || new Map();
+      const rolls = [...txMap.keys()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+      document.getElementById("drawerTitle").textContent =
+        `Centre ${info.code} — ${info.name || "Roll Breakdown"} (${rolls.length} Roll Nos)`;
+
+      const htmlRows = rolls.map(roll => {
+        const txObj = txMap.get(roll);
+        const candName = (txObj && txObj.name) || "";
+        const reasons = txObj ? [...txObj.reasons].join(", ") : "";
+
+        if (txObj && txObj.success) {
+          return `
+            <tr>
+              <td><span class="roll-chip">${esc(roll)}</span></td>
+              <td>${esc(candName)}</td>
+              <td><span class="pill pill-ok">Success</span></td>
+              <td>Verified in Transactions</td>
+            </tr>
+          `;
+        }
+        return `
+          <tr>
+            <td><span class="roll-chip">${esc(roll)}</span></td>
+            <td>${esc(candName)}</td>
+            <td><span class="pill pill-err">Failed</span></td>
+            <td>${esc(reasons || "No reason text")}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("drawerBody").innerHTML =
+        htmlRows || `<tr><td colspan="4">No roll numbers found for this centre.</td></tr>`;
+      document.getElementById("drawerPanel").classList.add("open");
+    }
+
+    window.addEventListener("resize", syncHeaderOffset);
+    window.addEventListener("DOMContentLoaded", () => {
+      syncHeaderOffset();
+      const hdr = document.getElementById("fixedHeader");
+      if (hdr && typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(syncHeaderOffset).observe(hdr);
+      }
+      loadPortalData();
+    });
+  </script>
+</body>
+</html>
