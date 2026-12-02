@@ -31,7 +31,7 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-size: 13px; }
 
-    /* Frozen Top Header, Filter Strip & KPI Cards */
+    /* Fixed Top Header, Filter Strip & KPI Cards */
     .fixed-header {
       position: fixed;
       top: 0;
@@ -168,7 +168,7 @@
     /* Overview Two-Column Grid */
     .dash-grid {
       display: grid;
-      grid-template-columns: 430px 1fr;
+      grid-template-columns: 440px 1fr;
       gap: 14px;
       align-items: start;
       margin-bottom: 16px;
@@ -234,9 +234,9 @@
     tbody tr.row-click { cursor: pointer; }
     tbody tr.row-click:hover { background: var(--surface-hover); }
     tbody tr.row-selected { background: var(--primary-tint); }
-    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .num { text-align: center; font-variant-numeric: tabular-nums; }
 
-    .rate-wrap { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; width: 100%; white-space: nowrap; }
+    .rate-wrap { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; white-space: nowrap; }
     .mini-bar { width: 38px; height: 5px; background: #e2e8f0; border-radius: 99px; overflow: hidden; flex-shrink: 0; }
     .mini-fill { height: 100%; background: var(--primary); border-radius: 99px; }
     .mini-fill.high { background: var(--ok); }
@@ -352,7 +352,7 @@
             <table>
               <thead>
                 <tr>
-                  <th>#</th>
+                  <th class="num">#</th>
                   <th>Failed Transaction Reason</th>
                   <th class="num">Tx Count</th>
                   <th class="num">Share %</th>
@@ -753,7 +753,7 @@
         const share = totalReasonTx ? ((item.count / totalReasonTx) * 100).toFixed(1) + "%" : "0.0%";
         return `
           <tr>
-            <td>${idx + 1}</td>
+            <td class="num">${idx + 1}</td>
             <td class="wrap-col">${esc(item.reason)}</td>
             <td class="num">${item.count.toLocaleString()}</td>
             <td class="num">${share}</td>
