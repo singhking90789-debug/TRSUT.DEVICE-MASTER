@@ -239,7 +239,8 @@
     }
 
     .filter-strip input[type="search"],
-    .filter-strip select {
+    .filter-strip select,
+    .modal-select {
       height: clamp(29px, 2.4vw, 32px);
       padding: 0 11px;
       border-radius: var(--radius-md);
@@ -263,14 +264,14 @@
     }
 
     .filter-strip input[type="search"]:focus,
-    .filter-strip select:focus {
+    .filter-strip select:focus,
+    .modal-select:focus {
       outline: none;
       border-color: var(--accent);
       background: #ffffff;
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
-    /* Overview 4 Core KPI Cards */
     .overview-kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -393,15 +394,15 @@
     .hero-meter-fill.ok { background: var(--ok); }
     .hero-meter-fill.err { background: var(--err); }
 
-    /* Separate Popup / Modal Drawer for Reasons & Count */
+    /* Separate Popup / Modal Drawer for Reasons & Count + RM-Wise */
     .tx-reasons-modal {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 90;
-      background: rgba(7, 17, 32, 0.52);
+      background: rgba(7, 17, 32, 0.54);
       backdrop-filter: blur(2px);
-      padding: 20px;
+      padding: 18px;
       align-items: center;
       justify-content: center;
     }
@@ -412,8 +413,8 @@
 
     .tx-reasons-modal-card {
       width: 100%;
-      max-width: 780px;
-      max-height: 82vh;
+      max-width: 1060px;
+      max-height: 86vh;
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius-xl);
@@ -423,7 +424,42 @@
       flex-direction: column;
     }
 
-    /* Overview Graph & Progress Sections */
+    .modal-body-scroll {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      background: #f6f9fc;
+      flex: 1 1 auto;
+    }
+
+    .modal-sub-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(7, 17, 32, 0.04);
+    }
+
+    .modal-sub-head {
+      padding: 10px 14px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .modal-sub-title {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy-950);
+    }
+
     .overview-charts-grid {
       display: grid;
       grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
@@ -997,31 +1033,66 @@
     </div>
   </div>
 
-  <!-- SEPARATE MODAL / POPUP FOR FAILED REASONS & COUNT -->
+  <!-- SEPARATE MODAL / POPUP FOR FAILED REASONS & COUNT (OVERALL + RM-WISE) -->
   <div class="tx-reasons-modal" id="txReasonsModal" onclick="if (event.target === this) closeTxReasonsPanel()">
     <div class="tx-reasons-modal-card">
       <div class="panel-head">
         <div class="panel-title-wrap">
           <span class="panel-accent-bar err"></span>
-          <h2 class="panel-title">Failed Transaction Reasons & Count</h2>
+          <h2 class="panel-title">Failed Transaction Reasons & RM-Wise Count</h2>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <span class="panel-badge" id="txReasonsPanelMeta">0 reasons</span>
           <button class="btn btn-light" style="height:26px;padding:0 10px;font-size:11px" onclick="closeTxReasonsPanel()">Close</button>
         </div>
       </div>
-      <div class="table-scroll" style="max-height:68vh">
-        <table>
-          <thead>
-            <tr>
-              <th class="num">#</th>
-              <th>Reason</th>
-              <th class="num">Count</th>
-              <th class="num">Share %</th>
-            </tr>
-          </thead>
-          <tbody id="txReasonsPanelBody"></tbody>
-        </table>
+
+      <div class="modal-body-scroll">
+        <div class="modal-sub-card">
+          <div class="modal-sub-head">
+            <h3 class="modal-sub-title">Overall Reasons & Count</h3>
+            <span class="panel-badge" id="modalOverallReasonBadge">0 total</span>
+          </div>
+          <div class="table-scroll" style="max-height:240px">
+            <table>
+              <thead>
+                <tr>
+                  <th class="num">#</th>
+                  <th>Reason</th>
+                  <th class="num">Count</th>
+                  <th class="num">Share %</th>
+                </tr>
+              </thead>
+              <tbody id="txReasonsPanelBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="modal-sub-card">
+          <div class="modal-sub-head">
+            <h3 class="modal-sub-title">RM-Wise Failed Reasons & Count</h3>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <select class="modal-select" id="modalRmSelect" onchange="renderAll()">
+                <option value="">All RMs</option>
+              </select>
+              <span class="panel-badge" id="modalRmReasonBadge">0 rows</span>
+            </div>
+          </div>
+          <div class="table-scroll" style="max-height:300px">
+            <table>
+              <thead>
+                <tr>
+                  <th class="num">#</th>
+                  <th>RM</th>
+                  <th>Reason</th>
+                  <th class="num">Count</th>
+                  <th class="num">Share %</th>
+                </tr>
+              </thead>
+              <tbody id="txRmReasonsPanelBody"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1060,7 +1131,7 @@
           <div class="hero-meter"><div class="hero-meter-fill ok" id="ovSuccessBar" style="width:0%"></div></div>
         </div>
 
-        <div class="hero-kpi err clickable" id="ovFailedCard" onclick="toggleTxReasonsPanel()" title="Click to open reasons & count">
+        <div class="hero-kpi err clickable" id="ovFailedCard" onclick="toggleTxReasonsPanel()" title="Click to open reasons & RM-wise count">
           <div class="hero-kpi-top">
             <span class="hero-kpi-title">Tx Failed</span>
             <span class="hero-kpi-tag" id="ovFailedPct">0.0%</span>
@@ -1401,10 +1472,12 @@
       fillSelect("rmFilter", [...rms].sort(), "All RMs");
       fillSelect("amFilter", [...ams].sort(), "All AMs");
       fillSelect("cityFilter", [...cities].sort(), "All Cities");
+      fillSelect("modalRmSelect", [...rms].sort(), "All RMs");
     }
 
     function fillSelect(id, items, label) {
       const el = document.getElementById(id);
+      if (!el) return;
       const prev = el.value;
       el.innerHTML = `<option value="">${label}</option>` + items.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
       if (items.includes(prev)) el.value = prev;
@@ -1441,6 +1514,8 @@
       document.getElementById("rmFilter").value = "";
       document.getElementById("amFilter").value = "";
       document.getElementById("cityFilter").value = "";
+      const mRm = document.getElementById("modalRmSelect");
+      if (mRm) mRm.value = "";
       closeDrawer();
       renderAll();
     }
@@ -1558,6 +1633,7 @@
       const rmStats = new Map();
       const rollRows = [];
       const reasonRollsMap = new Map();
+      const rmReasonRollsMap = new Map();
 
       let totalAllotted = 0, totalPresent = 0, txSuccessTotal = 0, txFailedTotal = 0;
 
@@ -1600,6 +1676,12 @@
             const rollKey = `${cKey}::${r}`;
             if (!reasonRollsMap.has(primaryReason)) reasonRollsMap.set(primaryReason, new Set());
             reasonRollsMap.get(primaryReason).add(rollKey);
+
+            const rmReasonKey = `${info.rm}|||${primaryReason}`;
+            if (!rmReasonRollsMap.has(rmReasonKey)) {
+              rmReasonRollsMap.set(rmReasonKey, { rm: info.rm, reason: primaryReason, rollSet: new Set() });
+            }
+            rmReasonRollsMap.get(rmReasonKey).rollSet.add(rollKey);
 
             rollRows.push({
               roll: r,
@@ -1652,8 +1734,12 @@
         .map(([reason, rollSet]) => ({ reason, count: rollSet.size }))
         .sort((a, b) => b.count - a.count || a.reason.localeCompare(b.reason));
 
+      const txRmReasons = [...rmReasonRollsMap.values()]
+        .map(item => ({ rm: item.rm, reason: item.reason, count: item.rollSet.size }))
+        .sort((a, b) => b.count - a.count || a.rm.localeCompare(b.rm) || a.reason.localeCompare(b.reason));
+
       return {
-        selRm, centreRows, rmRows, txReasons, rollRows,
+        selRm, centreRows, rmRows, txReasons, txRmReasons, rollRows,
         totalAllotted, totalPresent, txSuccessTotal, txFailedTotal,
         txByCentre, rmMap
       };
@@ -1682,7 +1768,7 @@
 
       document.getElementById("ovPresentSub").textContent = `${pres.toLocaleString()} of ${allot.toLocaleString()} allotted in transactions`;
       document.getElementById("ovSuccessSub").textContent = `${okAllotPct.toFixed(1)}% of allotted (${okPresShare.toFixed(1)}% of present)`;
-      document.getElementById("ovFailedSub").textContent = `${failAllotPct.toFixed(1)}% of allotted (${failPresShare.toFixed(1)}% of present) • Click to open reasons`;
+      document.getElementById("ovFailedSub").textContent = `${failAllotPct.toFixed(1)}% of allotted (${failPresShare.toFixed(1)}% of present) • Click for reasons`;
 
       document.getElementById("ovPresentBar").style.width = Math.min(100, presPct).toFixed(1) + "%";
       document.getElementById("ovSuccessBar").style.width = Math.min(100, okAllotPct).toFixed(1) + "%";
@@ -1696,6 +1782,8 @@
       if (showTxReasonsModal) {
         const totalReasonCount = st.txReasons.reduce((acc, r) => acc + r.count, 0);
         document.getElementById("txReasonsPanelMeta").textContent = `${st.txReasons.length} reasons • ${totalReasonCount.toLocaleString()} total`;
+        document.getElementById("modalOverallReasonBadge").textContent = `${totalReasonCount.toLocaleString()} total`;
+
         document.getElementById("txReasonsPanelBody").innerHTML = st.txReasons.map((item, idx) => {
           const ratio = totalReasonCount ? (item.count / totalReasonCount) : 0;
           return `
@@ -1707,6 +1795,29 @@
             </tr>
           `;
         }).join("") || `<tr><td colspan="4">No failed transaction reasons found.</td></tr>`;
+
+        const modalRmSel = document.getElementById("modalRmSelect");
+        const activeModalRm = modalRmSel ? modalRmSel.value : "";
+        const filteredRmReasons = activeModalRm
+          ? st.txRmReasons.filter(r => r.rm === activeModalRm)
+          : st.txRmReasons;
+        const rmReasonTotal = filteredRmReasons.reduce((acc, r) => acc + r.count, 0);
+
+        document.getElementById("modalRmReasonBadge").textContent =
+          `${filteredRmReasons.length} rows • ${rmReasonTotal.toLocaleString()} count`;
+
+        document.getElementById("txRmReasonsPanelBody").innerHTML = filteredRmReasons.map((item, idx) => {
+          const ratio = rmReasonTotal ? (item.count / rmReasonTotal) : 0;
+          return `
+            <tr>
+              <td class="num">${idx + 1}</td>
+              <td><strong>${esc(item.rm)}</strong></td>
+              <td class="wrap-col">${esc(item.reason)}</td>
+              <td class="num"><strong>${item.count.toLocaleString()}</strong></td>
+              <td class="num">${rateCell(ratio)}</td>
+            </tr>
+          `;
+        }).join("") || `<tr><td colspan="5">No RM-wise failed reason records found.</td></tr>`;
       }
 
       document.getElementById("ovSplitBadge").textContent = `${pres.toLocaleString()} Present`;
