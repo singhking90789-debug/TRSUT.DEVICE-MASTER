@@ -355,7 +355,6 @@
       box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.16);
     }
 
-    /* Edge-to-Edge Full Viewport Page */
     .page {
       width: 100vw;
       height: 100vh;
@@ -496,7 +495,6 @@
     body.dark-mode .hero-meter-fill.ok { background: #5eead4; }
     body.dark-mode .hero-meter-fill.err { background: var(--err); }
 
-    /* Full-Width Split Grid */
     .overview-charts-grid {
       display: grid;
       grid-template-columns: minmax(290px, 26vw) minmax(0, 1fr);
@@ -711,6 +709,13 @@
       overflow-wrap: break-word;
     }
 
+    .panel-right-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
     .panel-badge {
       display: inline-flex;
       align-items: center;
@@ -782,6 +787,12 @@
     .full-grid-table {
       table-layout: auto;
       width: 100%;
+    }
+
+    .full-grid-table th,
+    .full-grid-table td {
+      padding: 7.5px 11px;
+      font-size: 12px;
     }
 
     .full-grid-table td.centre-col,
@@ -1317,7 +1328,7 @@
       </section>
     </div>
 
-    <!-- ROLL NUMBER-WISE TAB -->
+    <!-- ROLL NUMBER-WISE TAB (PAGINATED FOR 3 LAKH+ RECORDS) -->
     <div class="view-pane" id="viewRolls">
       <section class="panel">
         <div class="panel-head">
@@ -1325,7 +1336,12 @@
             <span class="panel-accent-bar info"></span>
             <h2 class="panel-title">Roll Number-Wise Transaction Records</h2>
           </div>
-          <span class="panel-badge" id="rollTabMeta">0 roll numbers</span>
+          <div class="panel-right-tools">
+            <span class="panel-badge" id="rollTabMeta">0 roll numbers</span>
+            <button class="btn btn-light" id="prevRollPageBtn" style="height:24px;padding:0 9px;font-size:11px" onclick="changeRollPage(-1)">Prev</button>
+            <span class="panel-badge" id="rollPageInfo">Page 1 / 1</span>
+            <button class="btn btn-light" id="nextRollPageBtn" style="height:24px;padding:0 9px;font-size:11px" onclick="changeRollPage(1)">Next</button>
+          </div>
         </div>
         <div class="grid-table-wrap">
           <table class="full-grid-table" id="rollsGridTable">
@@ -1376,11 +1392,13 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbw3bmYvz4IIcbg4pEFpNRypE9aasPCmaab7Q-2_yNqZ8iLH_0VyngLg7VYwdkNf-SYg/exec";
     const THEME_STORAGE_KEY = "masterview_theme_mode";
+    const ROLL_PAGE_SIZE = 500;
     let DATA = { rmMapping: [], transactions: [], rollReport: [], totalAllotted: null };
     let selectedCentreKey = null;
     let selectedModalRm = "";
     let showTxReasonsModal = false;
     let currentView = "overview";
+    let rollPage = 1;
 
     const SORT_STATE = {
       centres: { k: null, t: "num", d: null },
@@ -1390,6 +1408,11 @@
 
     const normCode = v => String(v ?? "").trim().replace(/^0+/, "") || "0";
     const fmtCode = v => String(v ?? "").trim().padStart(4, "0");
+
+    function changeRollPage(delta) {
+      rollPage = Math.max(1, rollPage + delta);
+      renderAll();
+    }
 
     function handleHeaderClick(tableKey, thEl) {
       const k = thEl.getAttribute("data-k");
@@ -1403,6 +1426,7 @@
         st.t = t;
         st.d = t === "num" ? "desc" : "asc";
       }
+      rollPage = 1;
       renderAll();
     }
 
@@ -1568,6 +1592,10 @@
       try {
         const res = await fetch(API_URL);
         DATA = await res.json();
+        if (DATA && DATA.ok === false) {
+          throw new Error(DATA.error || "API returned ok: false");
+        }
+        rollPage = 1;
         populateFilters();
         renderAll();
         document.getElementById("syncStatus").textContent = "Synced at " + new Date().toLocaleTimeString();
@@ -1600,6 +1628,7 @@
 
     function onRmSelect() {
       selectedCentreKey = null;
+      rollPage = 1;
       closeDrawer();
       renderAll();
     }
@@ -1608,6 +1637,7 @@
       const el = document.getElementById("rmFilter");
       el.value = (el.value === rmName) ? "" : rmName;
       selectedCentreKey = null;
+      rollPage = 1;
       closeDrawer();
       renderAll();
     }
@@ -1630,6 +1660,7 @@
       document.getElementById("amFilter").value = "";
       document.getElementById("cityFilter").value = "";
       selectedModalRm = "";
+      rollPage = 1;
       SORT_STATE.centres = { k: null, t: "num", d: null };
       SORT_STATE.rmSummary = { k: null, t: "num", d: null };
       SORT_STATE.rolls = { k: null, t: "text", d: null };
@@ -1664,20 +1695,23 @@
       const perCentreUniqueRolls = new Map();
       const reportList = DATA.rollReport || DATA.rollNumberReport || [];
 
-      reportList.forEach(row => {
+      for (let i = 0; i < reportList.length; i++) {
+        const row = reportList[i];
         const rawCode = pickCode(row);
         const rollNo = pickRollNo(row);
-        if (!rawCode || !rollNo) return;
+        if (!rawCode || !rollNo) continue;
         const cKey = normCode(rawCode);
         if (!perCentreUniqueRolls.has(cKey)) perCentreUniqueRolls.set(cKey, new Set());
         perCentreUniqueRolls.get(cKey).add(rollNo);
-      });
+      }
 
       const getCentreUniqueAllottedCount = cKey =>
         perCentreUniqueRolls.has(cKey) ? perCentreUniqueRolls.get(cKey).size : 0;
 
       const rmMap = new Map();
-      (DATA.rmMapping || []).forEach(r => {
+      const mapList = DATA.rmMapping || [];
+      for (let i = 0; i < mapList.length; i++) {
+        const r = mapList[i];
         const rawCode = pickCode(r);
         const k = normCode(rawCode);
         rmMap.set(k, {
@@ -1689,11 +1723,13 @@
           name: String(r["Centre Name"] || "").trim(),
           allotted: getCentreUniqueAllottedCount(k)
         });
-      });
+      }
 
       const txByCentre = new Map();
+      const txList = DATA.transactions || [];
 
-      (DATA.transactions || []).forEach(tx => {
+      for (let i = 0; i < txList.length; i++) {
+        const tx = txList[i];
         const rawCode = pickCode(tx);
         const cKey = normCode(rawCode);
         const roll = pickRollNo(tx);
@@ -1714,7 +1750,7 @@
           rmMap.set(cKey, info);
         }
 
-        if (!roll) return;
+        if (!roll) continue;
         if (!txByCentre.has(cKey)) txByCentre.set(cKey, new Map());
         const cMap = txByCentre.get(cKey);
         if (!cMap.has(roll)) {
@@ -1727,7 +1763,7 @@
         } else if (reason) {
           entry.reasons.add(reason);
         }
-      });
+      }
 
       const matchesFilter = info => {
         if (!info.rm) return false;
@@ -1770,7 +1806,8 @@
         const rolls = [...txMap.keys()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
         let cOk = 0, cFail = 0;
-        rolls.forEach(r => {
+        for (let i = 0; i < rolls.length; i++) {
+          const r = rolls[i];
           const txObj = txMap.get(r);
           const reasonsText = txObj ? [...txObj.reasons].join(", ") : "";
           if (txObj && txObj.success) {
@@ -1813,7 +1850,7 @@
               remarks: primaryReason
             });
           }
-        });
+        }
 
         const cTot = cOk + cFail;
         const cAllotted = getCentreUniqueAllottedCount(cKey);
@@ -2014,7 +2051,17 @@
         `;
       }).join("") || `<tr><td colspan="10">No matching centres found.</td></tr>`;
 
-      document.getElementById("rollWiseBody").innerHTML = st.rollRows.map(item => {
+      const totalRolls = st.rollRows.length;
+      const totalPages = Math.max(1, Math.ceil(totalRolls / ROLL_PAGE_SIZE));
+      if (rollPage > totalPages) rollPage = totalPages;
+      const startIdx = (rollPage - 1) * ROLL_PAGE_SIZE;
+      const pageRolls = st.rollRows.slice(startIdx, startIdx + ROLL_PAGE_SIZE);
+
+      document.getElementById("rollPageInfo").textContent = `Page ${rollPage} / ${totalPages}`;
+      document.getElementById("prevRollPageBtn").disabled = rollPage <= 1;
+      document.getElementById("nextRollPageBtn").disabled = rollPage >= totalPages;
+
+      document.getElementById("rollWiseBody").innerHTML = pageRolls.map(item => {
         const pillClass = item.statusType === "ok" ? "pill-ok" : "pill-err";
         return `
           <tr>
